@@ -1,0 +1,139 @@
+// Database schema. SQLite by default (single-file DB, zero setup on the VPS).
+// To move to PostgreSQL: change `provider`, swap the adapter in src/lib/db.ts,
+// and run `npx prisma migrate dev` to create a fresh migration history.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model AdminUser {
+  id             String    @id @default(cuid())
+  email          String    @unique
+  name           String
+  passwordHash   String
+  role           String    @default("EDITOR") // SUPER_ADMIN | EDITOR
+  isActive       Boolean   @default(true)
+  // Bumping tokenVersion invalidates every issued session (logout everywhere).
+  tokenVersion   Int       @default(0)
+  failedAttempts Int       @default(0)
+  lockedUntil    DateTime?
+  lastLoginAt    DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  activities     ActivityLog[]
+}
+
+model Category {
+  id             String    @id @default(cuid())
+  name           String
+  slug           String    @unique
+  description    String    @default("")
+  image          String?
+  order          Int       @default(0)
+  isActive       Boolean   @default(true)
+  seoTitle       String?
+  seoDescription String?
+  seoKeywords    String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  products       Product[]
+}
+
+model Product {
+  id               String    @id @default(cuid())
+  name             String
+  slug             String    @unique
+  code             String?   // model / SKU number shown on the page
+  tagline          String    @default("")
+  shortDescription String    @default("")
+  description      String    @default("")
+  categoryId       String?
+  category         Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  coverImage       String?
+  gallery          Json      @default("[]") // string[]
+  modelUrl         String?   // .glb file
+  modelScale       Float     @default(1)
+  features         Json      @default("[]") // { title, description }[]
+  specs            Json      @default("[]") // { label, value }[]
+  finishes         Json      @default("[]") // { name, hex }[]
+  highlights       Json      @default("[]") // scroll story: { title, body, image? }[]
+  isFeatured       Boolean   @default(false)
+  isPublished      Boolean   @default(true)
+  order            Int       @default(0)
+  seoTitle         String?
+  seoDescription   String?
+  seoKeywords      String?
+  ogImage          String?
+  canonicalUrl     String?
+  noIndex          Boolean   @default(false)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([categoryId])
+  @@index([isPublished, order])
+}
+
+model HeroSlide {
+  id             String   @id @default(cuid())
+  eyebrow        String   @default("")
+  title          String
+  subtitle       String   @default("")
+  mediaType      String   @default("IMAGE") // IMAGE | VIDEO | MODEL
+  mediaUrl       String?
+  posterUrl      String?
+  ctaLabel       String?
+  ctaHref        String?
+  overlayOpacity Float    @default(0.45)
+  align          String   @default("left") // left | center
+  order          Int      @default(0)
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+// Key/value settings; each value is a JSON group validated by zod in src/lib/settings.
+model Setting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+// Per-page SEO for static routes ("/", "/products", "/about", "/contact").
+model PageSeo {
+  path        String   @id
+  title       String?
+  description String?
+  keywords    String?
+  ogImage     String?
+  noIndex     Boolean  @default(false)
+  updatedAt   DateTime @updatedAt
+}
+
+model MediaAsset {
+  id        String   @id @default(cuid())
+  url       String   @unique
+  fileName  String
+  mimeType  String
+  size      Int
+  kind      String   // image | video | model
+  alt       String   @default("")
+  createdAt DateTime @default(now())
+}
+
+model ActivityLog {
+  id        String     @id @default(cuid())
+  userId    String?
+  user      AdminUser? @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action    String
+  entity    String
+  entityId  String?
+  summary   String     @default("")
+  createdAt DateTime   @default(now())
+
+  @@index([createdAt])
+}

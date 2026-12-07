@@ -1,0 +1,180 @@
+// Settings shapes + defaults. Shared by server (validation) and admin forms.
+import { z } from "zod";
+
+export const FONT_OPTIONS = [
+  "inter",
+  "manrope",
+  "outfit",
+  "sora",
+  "space-grotesk",
+  "playfair",
+  "cormorant",
+  "dm-serif",
+] as const;
+export type FontKey = (typeof FONT_OPTIONS)[number];
+
+export const FONT_LABELS: Record<FontKey, string> = {
+  inter: "Inter (clean sans)",
+  manrope: "Manrope (modern sans)",
+  outfit: "Outfit (geometric sans)",
+  sora: "Sora (techy sans)",
+  "space-grotesk": "Space Grotesk (editorial sans)",
+  playfair: "Playfair Display (luxury serif)",
+  cormorant: "Cormorant Garamond (elegant serif)",
+  "dm-serif": "DM Serif Display (bold serif)",
+};
+
+const str = (d = "") => z.string().trim().max(5000).catch(d).default(d);
+const hex = (d: string) =>
+  z
+    .string()
+    .regex(/^#[0-9a-fA-F]{6}$/)
+    .catch(d)
+    .default(d);
+
+export const HOME_SECTIONS = [
+  "marquee",
+  "showcase",
+  "categories",
+  "story",
+  "gallery",
+  "stats",
+  "cta",
+] as const;
+export type HomeSectionId = (typeof HOME_SECTIONS)[number];
+
+export const HOME_SECTION_LABELS: Record<HomeSectionId, string> = {
+  marquee: "Scrolling marquee strip",
+  showcase: "3D product showcase (scroll story)",
+  categories: "Collections grid",
+  story: "Brand story / about block",
+  gallery: "Horizontal product gallery",
+  stats: "Numbers / stats",
+  cta: "Call to action",
+};
+
+export const settingsSchemas = {
+  brand: z.object({
+    siteName: str("AQUAVIA"),
+    tagline: str("Sanitaryware & bath design, crafted in ceramic."),
+    logoUrl: str(""),
+    faviconUrl: str(""),
+    footerText: str("Premium ceramic sanitaryware, faucets and surfaces for modern washrooms."),
+  }),
+  theme: z.object({
+    mode: z.enum(["dark", "light"]).catch("dark").default("dark"),
+    background: hex("#0b0c0e"),
+    surface: hex("#15171b"),
+    foreground: hex("#f3efe8"),
+    muted: hex("#9a958c"),
+    primary: hex("#d6b98c"),
+    accent: hex("#7fb2c9"),
+    fontHeading: z.enum(FONT_OPTIONS).catch("cormorant").default("cormorant"),
+    fontBody: z.enum(FONT_OPTIONS).catch("manrope").default("manrope"),
+    radius: z.coerce.number().min(0).max(40).catch(18).default(18),
+    smoothScroll: z.boolean().catch(true).default(true),
+    enable3d: z.boolean().catch(true).default(true),
+    grain: z.boolean().catch(true).default(true),
+  }),
+  contact: z.object({
+    email: str("hello@example.com"),
+    phone: str("+91 00000 00000"),
+    whatsapp: str(""),
+    address: str("Showroom address, City, State, Country"),
+    hours: str("Mon – Sat · 10:00 – 19:00"),
+    mapEmbedUrl: str(""),
+  }),
+  social: z.object({
+    instagram: str(""),
+    facebook: str(""),
+    youtube: str(""),
+    linkedin: str(""),
+    x: str(""),
+    pinterest: str(""),
+  }),
+  seo: z.object({
+    defaultTitle: str("AQUAVIA — Premium Ceramic Sanitaryware"),
+    titleTemplate: str("%s | AQUAVIA"),
+    defaultDescription: str(
+      "Explore premium ceramic wash basins, water closets, faucets, showers, bathtubs and tiles. Designed for modern washrooms.",
+    ),
+    keywords: str("sanitaryware, ceramic wash basin, water closet, faucets, shower, bathtub, bathroom tiles, washroom design"),
+    ogImage: str("/seed/og-default.jpg"),
+    twitterHandle: str(""),
+    googleVerification: str(""),
+    bingVerification: str(""),
+    organizationName: str("AQUAVIA"),
+    gaMeasurementId: str(""),
+    allowIndexing: z.boolean().catch(true).default(true),
+  }),
+  home: z.object({
+    sections: z
+      .array(z.object({ id: z.enum(HOME_SECTIONS), enabled: z.boolean() }))
+      .catch(HOME_SECTIONS.map((id) => ({ id, enabled: true })))
+      .default(HOME_SECTIONS.map((id) => ({ id, enabled: true }))),
+    marqueeItems: z
+      .array(z.string())
+      .catch(["Vitreous China", "Anti-bacterial Glaze", "Rimless Flush", "Ceramic Cartridges", "Matte & Gloss Finishes", "Large-format Tiles"])
+      .default(["Vitreous China", "Anti-bacterial Glaze", "Rimless Flush", "Ceramic Cartridges", "Matte & Gloss Finishes", "Large-format Tiles"]),
+    showcaseEyebrow: str("Signature pieces"),
+    showcaseTitle: str("Sculpted for everyday ritual"),
+    categoriesTitle: str("Explore the collections"),
+    categoriesSubtitle: str("Every surface of the washroom, designed as one family."),
+    storyEyebrow: str("Our craft"),
+    storyTitle: str("Fired at 1200°C. Finished by hand."),
+    storyBody: str(
+      "Each piece begins as liquid clay, is cast, dried and fired to vitreous strength, then glazed for a surface that stays brilliant for decades. We obsess over curves, water flow and the quiet details you feel every day.",
+    ),
+    storyImage: str("/seed/story.jpg"),
+    galleryTitle: str("The full range"),
+    stats: z
+      .array(z.object({ value: z.string(), label: z.string() }))
+      .catch([
+        { value: "25+", label: "Years of ceramic craft" },
+        { value: "400+", label: "Designs in the range" },
+        { value: "1200°C", label: "Kiln firing temperature" },
+        { value: "10 yr", label: "Glaze warranty" },
+      ])
+      .default([
+        { value: "25+", label: "Years of ceramic craft" },
+        { value: "400+", label: "Designs in the range" },
+        { value: "1200°C", label: "Kiln firing temperature" },
+        { value: "10 yr", label: "Glaze warranty" },
+      ]),
+    ctaTitle: str("Visit the experience centre"),
+    ctaBody: str("See, touch and compare every finish in person. Our team will help you plan the complete washroom."),
+    ctaLabel: str("Get directions"),
+    ctaHref: str("/contact"),
+  }),
+  about: z.object({
+    title: str("Designing the modern washroom"),
+    intro: str("We create ceramic sanitaryware, faucets and surfaces that bring calm, hygiene and lasting beauty into everyday spaces."),
+    body: str(
+      "From a single basin to a complete hotel project, our collections are designed as one family — matching curves, finishes and details across every piece.\n\nOur ceramic is fired at high temperature for strength and low water absorption, then sealed with a smooth, easy-clean glaze. Faucets use ceramic disc cartridges for drip-free performance, and every product is tested before it leaves the factory.",
+    ),
+    image: str("/seed/about.jpg"),
+    values: z
+      .array(z.object({ title: z.string(), description: z.string() }))
+      .catch([
+        { title: "Design", description: "Proportions and curves refined over hundreds of prototypes." },
+        { title: "Durability", description: "Vitreous china and solid brass built for decades of daily use." },
+        { title: "Hygiene", description: "Rimless bowls and smooth glazes that keep bacteria at bay." },
+      ])
+      .default([
+        { title: "Design", description: "Proportions and curves refined over hundreds of prototypes." },
+        { title: "Durability", description: "Vitreous china and solid brass built for decades of daily use." },
+        { title: "Hygiene", description: "Rimless bowls and smooth glazes that keep bacteria at bay." },
+      ]),
+  }),
+};
+
+export type SettingsKey = keyof typeof settingsSchemas;
+export const SETTINGS_KEYS = Object.keys(settingsSchemas) as SettingsKey[];
+
+export type SiteSettings = {
+  [K in SettingsKey]: z.infer<(typeof settingsSchemas)[K]>;
+};
+
+export function parseSettingsGroup<K extends SettingsKey>(key: K, value: unknown): SiteSettings[K] {
+  return settingsSchemas[key].parse(value ?? {}) as SiteSettings[K];
+}

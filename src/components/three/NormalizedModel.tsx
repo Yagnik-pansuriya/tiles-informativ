@@ -1,0 +1,39 @@
+"use client";
+
+import { useGLTF } from "@react-three/drei";
+import { useMemo } from "react";
+import * as THREE from "three";
+
+// Loads any GLB and fits it into a 1-unit box standing on y = 0, centred on X/Z,
+// so admin-uploaded models of any size or origin display consistently.
+export function useNormalizedModel(url: string, scale = 1) {
+  const { scene } = useGLTF(url);
+  return useMemo(() => {
+    const inner = scene.clone(true);
+    const box = new THREE.Box3().setFromObject(inner);
+    const size = box.getSize(new THREE.Vector3());
+    const center = box.getCenter(new THREE.Vector3());
+    const fit = 1 / Math.max(size.x, size.y, size.z, 1e-6);
+    inner.scale.setScalar(fit);
+    inner.position.set(-center.x * fit, -box.min.y * fit, -center.z * fit);
+    inner.traverse((o) => {
+      const mesh = o as THREE.Mesh;
+      if (mesh.isMesh) {
+        mesh.castShadow = true;
+        const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+        for (const m of mats) if ((m as THREE.MeshStandardMaterial).isMeshStandardMaterial) (m as THREE.MeshStandardMaterial).envMapIntensity = 1.1;
+      }
+    });
+    const group = new THREE.Group();
+    group.add(inner);
+    group.scale.setScalar(scale);
+    return group;
+  }, [scene, scale]);
+}
+
+export default function NormalizedModel({ url, scale = 1 }: { url: string; scale?: number }) {
+  const object = useNormalizedModel(url, scale);
+  return <primitive object={object} />;
+}
+
+export const preloadModel = (url: string) => useGLTF.preload(url);
