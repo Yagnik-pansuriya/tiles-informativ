@@ -13,7 +13,7 @@ export default function PagesForm({ initial }: { initial: Pick<SiteSettings, "ab
         <div className="grid gap-6 xl:grid-cols-2">
           <Card title="About page">
             <div className="space-y-4">
-              <Field label="Title">
+              <Field label="Title" hint="Wrap a word in *asterisks* to highlight it.">
                 <input className="a-input" value={v.about.title} onChange={(e) => update("about", "title", e.target.value)} />
               </Field>
               <Field label="Intro">

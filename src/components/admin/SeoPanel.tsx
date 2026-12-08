@@ -5,7 +5,7 @@ import clsx from "clsx";
 import MediaPicker from "./MediaPicker";
 
 function Meter({ length, min, max }: { length: number; min: number; max: number }) {
-  const tone = length === 0 ? "text-muted" : length < min ? "text-amber-300" : length > max ? "text-red-300" : "text-emerald-300";
+  const tone = length === 0 ? "text-muted" : length < min ? "text-amber-700" : length > max ? "text-red-600" : "text-emerald-700";
   const hint = length === 0 ? "uses fallback" : length < min ? "a bit short" : length > max ? "may be cut off" : "good length";
   return (
     <span className={clsx("text-[0.7rem]", tone)}>
@@ -117,7 +117,7 @@ export default function SeoPanel({
               const inTitle = shownTitle.toLowerCase().includes(k.toLowerCase());
               const inDesc = shownDesc.toLowerCase().includes(k.toLowerCase());
               return (
-                <li key={k} className={clsx("rounded-md px-2 py-0.5", inTitle || inDesc ? "bg-emerald-500/10 text-emerald-300" : "bg-amber-500/10 text-amber-300")}>
+                <li key={k} className={clsx("rounded-md px-2 py-0.5", inTitle || inDesc ? "bg-emerald-500/10 text-emerald-700" : "bg-amber-500/10 text-amber-700")}>
                   “{k}” {inTitle ? "in title" : inDesc ? "in description" : "not used yet"}
                 </li>
               );

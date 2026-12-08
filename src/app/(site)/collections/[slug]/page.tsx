@@ -34,7 +34,7 @@ export default async function CollectionPage({ params }: PageProps<"/collections
   return (
     <>
       <PageHeader eyebrow={`${products.length} designs`} title={category.name} intro={category.description}>
-        <div className="mt-8">
+        <div className="mt-6">
           <Breadcrumbs
             items={[
               { label: "Home", href: "/" },

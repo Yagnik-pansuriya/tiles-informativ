@@ -32,7 +32,7 @@ export function Field({ label, hint, error, children, className }: { label: stri
     <div className={className}>
       <label className="a-label">{label}</label>
       {children}
-      {error ? <p className="mt-1.5 text-xs text-red-400">{error}</p> : hint ? <p className="mt-1.5 text-xs text-muted">{hint}</p> : null}
+      {error ? <p className="mt-1.5 text-xs text-red-600">{error}</p> : hint ? <p className="mt-1.5 text-xs text-muted">{hint}</p> : null}
     </div>
   );
 }
@@ -55,7 +55,7 @@ export function Toggle({ name, label, defaultChecked, description }: { name: str
       <span className="relative mt-0.5 inline-flex shrink-0">
         <input type="checkbox" name={name} defaultChecked={defaultChecked} className="peer sr-only" />
         <span className="h-5 w-9 rounded-full bg-fg/15 transition peer-checked:bg-primary" />
-        <span className="absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white transition peer-checked:translate-x-4" />
+        <span className="absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white shadow transition peer-checked:translate-x-4" />
       </span>
     </label>
   );
@@ -64,10 +64,10 @@ export function Toggle({ name, label, defaultChecked, description }: { name: str
 export function Badge({ children, tone = "neutral" }: { children: ReactNode; tone?: "neutral" | "green" | "amber" | "red" | "blue" }) {
   const tones = {
     neutral: "bg-fg/10 text-fg/70",
-    green: "bg-emerald-500/15 text-emerald-300",
-    amber: "bg-amber-500/15 text-amber-300",
-    red: "bg-red-500/15 text-red-300",
-    blue: "bg-sky-500/15 text-sky-300",
+    green: "bg-emerald-500/12 text-emerald-700",
+    amber: "bg-amber-500/15 text-amber-700",
+    red: "bg-red-500/12 text-red-700",
+    blue: "bg-sky-500/12 text-sky-700",
   };
   return <span className={clsx("inline-flex items-center rounded-full px-2 py-0.5 text-[0.7rem] font-medium", tones[tone])}>{children}</span>;
 }

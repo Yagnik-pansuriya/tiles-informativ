@@ -66,7 +66,8 @@ export default function Sidebar({ name, email, role, siteName }: { name: string;
   const nav = (
     <div className="flex h-full flex-col">
       <div className="flex items-center justify-between px-5 py-5">
-        <Link href="/admin" className="font-[family-name:var(--f-cormorant)] text-2xl tracking-[0.16em]">
+        <Link href="/admin" className="flex items-center gap-2 text-[0.95rem] font-semibold tracking-[0.08em]">
+          <span className="grid h-7 w-7 place-items-center rounded-full bg-primary text-[0.7rem] text-on-primary">{siteName.slice(0, 1)}</span>
           {siteName}
         </Link>
         <a href="/" target="_blank" className="rounded-md border border-line px-2 py-1 text-[0.65rem] text-muted hover:text-fg">
@@ -86,7 +87,7 @@ export default function Sidebar({ name, email, role, siteName }: { name: string;
                       href={href}
                       className={clsx(
                         "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition",
-                        isActive(href) ? "bg-primary/12 text-primary" : "text-fg/70 hover:bg-fg/5 hover:text-fg",
+                        isActive(href) ? "bg-primary/10 font-medium text-primary" : "text-fg/70 hover:bg-fg/5 hover:text-fg",
                       )}
                     >
                       <Icon className="h-4 w-4" strokeWidth={1.7} />
@@ -113,7 +114,7 @@ export default function Sidebar({ name, email, role, siteName }: { name: string;
   return (
     <>
       <div className="sticky top-0 z-40 flex items-center justify-between border-b border-line bg-bg/90 px-4 py-3 backdrop-blur lg:hidden">
-        <span className="font-[family-name:var(--f-cormorant)] text-xl tracking-[0.16em]">{siteName}</span>
+        <span className="text-[0.95rem] font-semibold tracking-[0.08em]">{siteName}</span>
         <button type="button" className="a-btn !p-2" onClick={() => setOpen(true)} aria-label="Open menu">
           <Menu className="h-5 w-5" />
         </button>
@@ -121,7 +122,7 @@ export default function Sidebar({ name, email, role, siteName }: { name: string;
       <aside className="fixed inset-y-0 left-0 hidden w-64 border-r border-line bg-surface lg:block">{nav}</aside>
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden">
-          <div className="absolute inset-0 bg-black/60" onClick={() => setOpen(false)} />
+          <div className="absolute inset-0 bg-black/30 backdrop-blur-sm" onClick={() => setOpen(false)} />
           <aside className="absolute inset-y-0 left-0 w-72 border-r border-line bg-surface">
             <button type="button" className="a-btn absolute right-3 top-4 !p-1.5" onClick={() => setOpen(false)} aria-label="Close menu">
               <X className="h-4 w-4" />

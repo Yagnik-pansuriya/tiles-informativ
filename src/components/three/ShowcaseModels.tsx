@@ -29,6 +29,22 @@ function Item({ url, scale, active, pointer }: { url: string; scale: number; act
   );
 }
 
+const TARGET = new THREE.Vector3(0, 0.46, 0);
+const DIR = new THREE.Vector3(1.6, 0.55, 2.3).normalize();
+
+// Keeps a 1-unit model (tall faucets and wide tubs alike) fully in frame for any canvas shape.
+function FitCamera() {
+  useFrame(({ camera, size }) => {
+    const cam = camera as THREE.PerspectiveCamera;
+    const tan = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
+    const aspect = size.width / Math.max(1, size.height);
+    const dist = Math.max(0.62 / tan, 0.78 / (tan * aspect)) * 1.08;
+    cam.position.copy(DIR).multiplyScalar(dist).add(TARGET);
+    cam.lookAt(TARGET);
+  });
+  return null;
+}
+
 // Several products in one canvas; the active one grows in while the others shrink away.
 export default function ShowcaseModels({
   items,
@@ -41,6 +57,7 @@ export default function ShowcaseModels({
 }) {
   return (
     <>
+      <FitCamera />
       {items.map((item, i) => (
         <Item key={item.url + i} url={item.url} scale={item.scale} active={i === active} pointer={pointer} />
       ))}

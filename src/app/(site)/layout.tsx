@@ -7,7 +7,7 @@ import SmoothScroll from "@/components/site/SmoothScroll";
 import { getSettings } from "@/lib/data";
 
 export default async function SiteLayout({ children }: LayoutProps<"/">) {
-  const { brand, theme, seo } = await getSettings();
+  const { brand, theme, seo, contact } = await getSettings();
   const ga = /^G-[A-Z0-9]+$/.test(seo.gaMeasurementId) ? seo.gaMeasurementId : null;
   return (
     <div className={theme.grain ? "grain" : undefined}>
@@ -15,10 +15,10 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
         <SmoothScroll enabled={theme.smoothScroll} />
       </Suspense>
       <RevealObserver />
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:rounded-full focus:bg-primary focus:px-4 focus:py-2 focus:text-bg">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:rounded-full focus:bg-primary focus:px-4 focus:py-2 focus:text-on-primary">
         Skip to content
       </a>
-      <Header siteName={brand.siteName} logoUrl={brand.logoUrl} />
+      <Header siteName={brand.siteName} logoUrl={brand.logoUrl} phone={contact.phone} email={contact.email} />
       <main id="main">{children}</main>
       <Footer />
       {ga && (

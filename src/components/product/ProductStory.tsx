@@ -86,10 +86,11 @@ export default function ProductStory({
     <section ref={section} className="relative" onPointerMove={onPointerMove} aria-label={`${name} highlights`}>
       <div className="lg:grid lg:grid-cols-12">
         {/* Sticky visual */}
-        <div className="sticky top-0 z-0 h-[52svh] lg:order-2 lg:col-span-7 lg:h-[100svh]">
+        <div className="sticky top-0 z-0 h-[52svh] p-3 pt-[calc(var(--header-h)+0.5rem)] md:px-5 lg:order-2 lg:col-span-7 lg:h-svh lg:pb-5">
+          <div className="studio relative h-full overflow-hidden rounded-[calc(var(--radius)*1.3)] border border-line">
           <div
             className="absolute inset-0"
-            style={{ background: "radial-gradient(50% 50% at 50% 55%, color-mix(in oklab, var(--primary) 14%, transparent), transparent 70%)" }}
+            style={{ background: "radial-gradient(50% 50% at 50% 60%, color-mix(in oklab, var(--primary) 14%, transparent), transparent 70%)" }}
           />
           {show3d ? (
             <Stage accent={accent} className="!absolute inset-0">
@@ -106,7 +107,7 @@ export default function ProductStory({
                     alt={h.title}
                     fill
                     sizes="(min-width: 1024px) 58vw, 100vw"
-                    className={clsx("object-cover transition-all duration-1000 ease-out-expo", i === active ? "scale-100 opacity-100" : "scale-105 opacity-0")}
+                    className={clsx("object-contain transition-all duration-1000 ease-out-expo", i === active ? "scale-100 opacity-100" : "scale-105 opacity-0")}
                   />
                 )
               );
@@ -118,8 +119,9 @@ export default function ProductStory({
               <span key={i} className={clsx("h-1.5 rounded-full transition-all duration-500", i === active ? "w-8 bg-primary" : "w-1.5 bg-fg/25")} />
             ))}
           </div>
-          <div className="absolute right-4 top-1/2 hidden h-40 w-px -translate-y-1/2 bg-fg/10 lg:block">
-            <span className="absolute left-0 top-0 w-px bg-primary" style={{ height: `${progress * 100}%` }} />
+          <div className="absolute right-5 top-1/2 hidden h-40 w-1 -translate-y-1/2 overflow-hidden rounded-full bg-fg/10 lg:block">
+            <span className="absolute left-0 top-0 w-1 rounded-full bg-primary" style={{ height: `${progress * 100}%` }} />
+          </div>
           </div>
         </div>
 
@@ -133,19 +135,19 @@ export default function ProductStory({
               }}
               className="container-x flex min-h-[80svh] items-center py-16 lg:min-h-[100svh] lg:pr-0"
             >
-              <div className="glass rounded-[var(--radius)] p-7 lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
-                <span data-step-anim className="block font-display text-7xl text-primary/30 md:text-8xl">
+              <div className="glass rounded-[var(--radius)] p-7 shadow-lift lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none lg:backdrop-blur-none">
+                <span data-step-anim className="text-gradient block font-display text-7xl font-semibold opacity-40 md:text-8xl">
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 <h3 data-step-anim className="font-display text-h2 mt-2">
                   {h.title}
                 </h3>
-                <p data-step-anim className="mt-5 max-w-md text-lg leading-relaxed text-fg/70">
+                <p data-step-anim className="mt-5 max-w-md text-lg leading-relaxed text-fg/65">
                   {h.body}
                 </p>
                 {h.image && show3d && (
-                  <div data-step-anim className="relative mt-8 aspect-[16/10] max-w-md overflow-hidden rounded-[var(--radius)]">
-                    <Image src={h.image} alt={h.title} fill sizes="(min-width: 1024px) 28vw, 90vw" className="object-cover" />
+                  <div data-step-anim className="card relative mt-8 aspect-[4/3] max-w-md overflow-hidden">
+                    <Image src={h.image} alt={h.title} fill sizes="(min-width: 1024px) 28vw, 90vw" className="studio object-contain" />
                   </div>
                 )}
               </div>

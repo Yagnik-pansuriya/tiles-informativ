@@ -6,8 +6,9 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
 
-// Moves its child vertically as the wrapper scrolls through the viewport.
-export default function Parallax({ children, speed = 12, className = "" }: { children: ReactNode; speed?: number; className?: string }) {
+// Moves its child vertically as the wrapper scrolls through the viewport. The child is scaled up
+// just enough to cover the travel (speed is a % of its height), so keep speed small for photos.
+export default function Parallax({ children, speed = 6, className = "" }: { children: ReactNode; speed?: number; className?: string }) {
   const wrap = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
 
@@ -26,7 +27,7 @@ export default function Parallax({ children, speed = 12, className = "" }: { chi
 
   return (
     <div ref={wrap} className={`overflow-hidden ${className}`}>
-      <div ref={inner} className="relative h-full w-full scale-[1.25] will-change-transform">
+      <div ref={inner} className="relative h-full w-full will-change-transform" style={{ scale: 1 + (speed * 2.2) / 100 }}>
         {children}
       </div>
     </div>

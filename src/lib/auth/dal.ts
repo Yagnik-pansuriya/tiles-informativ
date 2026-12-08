@@ -2,6 +2,7 @@
 // through these helpers. proxy.ts only does an optimistic redirect.
 import "server-only";
 import { cache } from "react";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
@@ -16,6 +17,8 @@ export type CurrentAdmin = {
 
 export const getCurrentAdmin = cache(async (): Promise<CurrentAdmin | null> => {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  // JWT expiry checks read the clock; mark this as request-time work under Cache Components.
+  await io();
   const session = await verifySession(token);
   if (!session) return null;
 

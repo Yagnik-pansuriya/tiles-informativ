@@ -3,7 +3,7 @@
 import { useRef, type ReactNode } from "react";
 
 // Subtle 3D tilt + light sheen following the pointer (desktop only; no-op on touch).
-export default function TiltCard({ children, className = "", max = 7 }: { children: ReactNode; className?: string; max?: number }) {
+export default function TiltCard({ children, className = "", max = 6 }: { children: ReactNode; className?: string; max?: number }) {
   const ref = useRef<HTMLDivElement>(null);
 
   const onMove = (e: React.PointerEvent) => {
@@ -30,7 +30,7 @@ export default function TiltCard({ children, className = "", max = 7 }: { childr
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 rounded-[inherit] opacity-0 transition-opacity duration-500 [.group:hover_&]:opacity-100"
-        style={{ background: "radial-gradient(500px circle at var(--mx,50%) var(--my,50%), rgba(255,255,255,.12), transparent 40%)" }}
+        style={{ background: "radial-gradient(500px circle at var(--mx,50%) var(--my,50%), rgba(255,255,255,.35), transparent 40%)" }}
       />
     </div>
   );

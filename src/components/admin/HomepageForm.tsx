@@ -13,7 +13,7 @@ export default function HomepageForm({ initial }: { initial: Pick<SiteSettings, 
       {(v, update) => {
         const h = v.home;
         const text = (key: keyof typeof h, label: string, rows = 0) => (
-          <Field label={label}>
+          <Field label={label} hint={/title/i.test(String(key)) ? "Wrap a word in *asterisks* to highlight it." : undefined}>
             {rows ? (
               <textarea className="a-input" rows={rows} value={h[key] as string} onChange={(e) => update("home", key, e.target.value as never)} />
             ) : (

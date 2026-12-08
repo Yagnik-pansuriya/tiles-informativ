@@ -10,7 +10,7 @@ export default function AdminRootLayout({ children }: LayoutProps<"/admin">) {
   return (
     <div className="admin-root min-h-dvh">
       {children}
-      <Toaster theme="dark" position="bottom-right" richColors closeButton />
+      <Toaster theme="light" position="bottom-right" richColors closeButton />
     </div>
   );
 }

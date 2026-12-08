@@ -5,11 +5,11 @@ import { absoluteUrl } from "@/lib/site-url";
 
 export default function ProductGrid({ products, listName }: { products: PublicProduct[]; listName: string }) {
   if (!products.length) {
-    return <p className="container-x py-20 text-center text-muted">No products here yet — check back soon.</p>;
+    return <p className="container-x py-20 text-center text-muted">No products here yet. Check back soon.</p>;
   }
   return (
     <>
-      <div className="container-x grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="container-x grid gap-4 sm:grid-cols-2 md:gap-6 lg:grid-cols-3">
         {products.map((p, i) => (
           <ProductCard key={p.id} product={p} index={i} priority={i < 3} />
         ))}

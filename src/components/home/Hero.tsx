@@ -3,10 +3,12 @@
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Box, Play } from "lucide-react";
+import { emphasisWords, stripEmphasis } from "@/lib/emphasis";
 import type { PublicHeroSlide } from "@/lib/types";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -31,138 +33,200 @@ export default function Hero({ slides, accent, enable3d }: { slides: PublicHeroS
     return () => window.clearTimeout(id);
   }, [active, count, paused, go]);
 
-  // Scroll-out parallax: content lifts and fades, media slowly zooms.
+  // Scroll-out: content lifts and fades, media slowly zooms (desktop only).
   useEffect(() => {
-    if (!root.current) return;
-    const ctx = gsap.context(() => {
-      gsap.to(content.current, {
-        yPercent: -35,
-        opacity: 0,
-        ease: "none",
-        scrollTrigger: { trigger: root.current, start: "top top", end: "bottom top", scrub: true },
-      });
-      gsap.to(media.current, {
-        scale: 1.12,
-        yPercent: 12,
-        ease: "none",
-        scrollTrigger: { trigger: root.current, start: "top top", end: "bottom top", scrub: true },
-      });
-    }, root);
-    return () => ctx.revert();
+    const mm = gsap.matchMedia();
+    mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
+      const st = { trigger: root.current, start: "top top", end: "bottom top", scrub: true };
+      gsap.to(content.current, { yPercent: -30, opacity: 0, ease: "none", scrollTrigger: st });
+      gsap.to(media.current, { scale: 1.1, ease: "none", scrollTrigger: st });
+    });
+    return () => mm.revert();
   }, []);
 
   if (!count) return <section className="h-[60svh]" />;
   const slide = slides[active];
+  const center = slide.align === "center";
 
   return (
     <section
       ref={root}
-      className="relative h-[100svh] min-h-[560px] overflow-hidden"
+      className="relative px-3 pt-3 md:px-5 md:pt-4"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       aria-roledescription="carousel"
       aria-label="Highlights"
     >
-      <div ref={media} className="absolute inset-0 will-change-transform">
-        {slides.map((s, i) => (
-          <div
-            key={s.id}
-            className={clsx(
-              "absolute inset-0 transition-opacity duration-[1400ms] ease-out-expo",
-              i === active ? "opacity-100" : "pointer-events-none opacity-0",
-            )}
-            aria-hidden={i !== active}
-          >
-            <SlideMedia slide={s} active={i === active} accent={accent} enable3d={enable3d} priority={i === 0} />
-            <div
-              className="absolute inset-0"
-              style={{
-                background: `linear-gradient(${s.align === "center" ? "180deg" : "90deg"}, color-mix(in oklab, var(--bg) ${Math.round(
-                  s.overlayOpacity * 100 + 30,
-                )}%, transparent) 0%, color-mix(in oklab, var(--bg) ${Math.round(s.overlayOpacity * 100)}%, transparent) 45%, transparent 100%)`,
-              }}
-            />
-          </div>
-        ))}
-        <div className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-bg to-transparent" />
-      </div>
+      <div className="relative flex flex-col overflow-hidden rounded-[calc(var(--radius)*1.5)] bg-soft lg:h-[calc(100svh-2rem)] lg:min-h-[640px]">
+        <div className="blob -left-24 top-10 h-96 w-96 bg-primary/20" />
+        <div className="blob right-10 top-1/3 h-80 w-80 bg-accent/25" style={{ animationDelay: "-5s" }} />
 
-      <div ref={content} className="container-x relative flex h-full flex-col justify-end pb-28 pt-[var(--header-h)] md:justify-center md:pb-0">
-        <div key={slide.id} className={clsx("max-w-3xl", slide.align === "center" && "mx-auto text-center")}>
-          {slide.eyebrow && (
-            <p className="text-eyebrow text-primary animate-[fadeUp_1s_var(--ease-out-expo)_both]">{slide.eyebrow}</p>
+        {/* Copy */}
+        <div
+          ref={content}
+          className={clsx(
+            "relative z-10 order-1 px-5 pb-8 pt-[calc(var(--header-h)+2rem)] sm:px-8 lg:absolute lg:inset-0 lg:flex lg:flex-col lg:justify-end lg:p-14 lg:pb-16 xl:p-20",
+            center && "text-center lg:items-center",
           )}
-          <h1 className="font-display text-hero mt-5" aria-label={slide.title}>
-            {slide.title.split(" ").map((word, i) => (
-              <span key={i} className="split-word" aria-hidden>
-                <span className="animate-[wordUp_1.2s_var(--ease-out-expo)_both]" style={{ animationDelay: `${120 + i * 70}ms` }}>
-                  {word}
-                </span>
-                {" "}
-              </span>
-            ))}
-          </h1>
-          {slide.subtitle && (
-            <p
-              className={clsx("mt-6 max-w-xl text-base leading-relaxed text-fg/75 md:text-lg", slide.align === "center" && "mx-auto")}
-              style={{ animation: "fadeUp 1.2s var(--ease-out-expo) 450ms both" }}
-            >
-              {slide.subtitle}
-            </p>
-          )}
-          {slide.ctaLabel && slide.ctaHref && (
-            <div className={clsx("mt-9 flex flex-wrap gap-3", slide.align === "center" && "justify-center")} style={{ animation: "fadeUp 1.2s var(--ease-out-expo) 600ms both" }}>
-              <Link href={slide.ctaHref} className="btn-primary">
-                {slide.ctaLabel} <span aria-hidden>→</span>
-              </Link>
+        >
+          <div key={slide.id} className={clsx("max-w-3xl", center && "mx-auto")}>
+            {slide.eyebrow && (
+              <p className="tag" style={{ animation: "heroFade 1s var(--ease-out-expo) both" }}>
+                {slide.eyebrow}
+              </p>
+            )}
+            <h1 className="font-display text-hero mt-6" aria-label={stripEmphasis(slide.title)}>
+              {emphasisWords(slide.title).map((w, i) => (
+                <Fragment key={i}>
+                  <span className="split-word" aria-hidden>
+                    <span className="animate-[wordUp_1.2s_var(--ease-out-expo)_both]" style={{ animationDelay: `${120 + i * 70}ms` }}>
+                      {w.em ? <span className="em">{w.word}</span> : w.word}
+                      {w.tail}
+                    </span>
+                  </span>{" "}
+                </Fragment>
+              ))}
+            </h1>
+            {slide.subtitle && (
+              <p
+                className={clsx("mt-6 max-w-xl text-base leading-relaxed text-fg/70 md:text-lg", center && "mx-auto")}
+                style={{ animation: "heroFade 1.2s var(--ease-out-expo) 450ms both" }}
+              >
+                {slide.subtitle}
+              </p>
+            )}
+            <div className={clsx("mt-8 flex flex-wrap gap-3", center && "justify-center")} style={{ animation: "heroFade 1.2s var(--ease-out-expo) 600ms both" }}>
+              {slide.ctaLabel && slide.ctaHref && (
+                <Link href={slide.ctaHref} className="btn-primary">
+                  {slide.ctaLabel}
+                  <span className="btn-icon">
+                    <ArrowUpRight size={16} />
+                  </span>
+                </Link>
+              )}
               <Link href="/collections" className="btn-ghost">
                 Collections
               </Link>
             </div>
-          )}
+          </div>
         </div>
-      </div>
 
-      {count > 1 && (
-        <div className="container-x absolute inset-x-0 bottom-8 flex items-center gap-6">
-          <span className="font-display text-sm tabular-nums text-fg/60">
-            {String(active + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}
-          </span>
-          <div className="flex flex-1 gap-2 md:max-w-md">
+        {/* Media: its own 4:3 card on small screens, full-bleed behind the copy on desktop */}
+        <div className="relative order-2 mx-3 mb-3 aspect-[4/3] overflow-hidden rounded-[var(--radius)] sm:mx-5 sm:mb-5 lg:absolute lg:inset-0 lg:m-0 lg:aspect-auto lg:rounded-none">
+          <div ref={media} className="absolute inset-0 will-change-transform">
             {slides.map((s, i) => (
-              <button
+              <div
                 key={s.id}
-                type="button"
-                onClick={() => go(i)}
-                className="group relative h-6 flex-1"
-                aria-label={`Show slide ${i + 1}: ${s.title}`}
-                aria-current={i === active}
+                className={clsx(
+                  "absolute inset-0 transition-all duration-[1400ms] ease-out-expo",
+                  i === active ? "scale-100 opacity-100" : "pointer-events-none scale-105 opacity-0",
+                )}
+                aria-hidden={i !== active}
               >
-                <span className="absolute inset-x-0 top-1/2 h-px bg-fg/20" />
-                <span
-                  key={i === active ? `on-${active}` : "off"}
-                  className="absolute left-0 top-1/2 h-px bg-primary"
-                  style={{
-                    width: i < active ? "100%" : i === active ? undefined : "0%",
-                    animation: i === active ? `progress ${SLIDE_MS}ms linear both` : undefined,
-                    animationPlayState: paused ? "paused" : "running",
-                  }}
-                />
-              </button>
+                <SlideMedia slide={s} active={i === active} accent={accent} enable3d={enable3d} priority={i === 0} />
+              </div>
             ))}
           </div>
-          <span className="hidden text-eyebrow text-fg/50 md:block">Scroll ↓</span>
+          {/* Wash behind the copy (desktop), strength set per slide in admin */}
+          <div
+            className="absolute inset-0 hidden lg:block"
+            style={{
+              background: `linear-gradient(${center ? "0deg" : "90deg"}, color-mix(in oklab, var(--bg) ${Math.min(96, Math.round(slide.overlayOpacity * 100 + 45))}%, transparent) 0%, color-mix(in oklab, var(--bg) ${Math.round(
+                slide.overlayOpacity * 100,
+              )}%, transparent) 38%, transparent 70%)`,
+              transition: "background 1s",
+            }}
+          />
         </div>
-      )}
+
+        {/* Slide navigator */}
+        {count > 1 && (
+          <>
+            <div className="glass absolute bottom-8 right-8 z-20 hidden w-[22rem] rounded-[var(--radius)] p-2 shadow-lift xl:block">
+              <ul className="space-y-1">
+                {slides.map((s, i) => (
+                  <li key={s.id}>
+                    <button
+                      type="button"
+                      onClick={() => go(i)}
+                      className={clsx(
+                        "group relative flex w-full items-center gap-3 overflow-hidden rounded-[calc(var(--radius)-8px)] p-2 text-left transition",
+                        i === active ? "bg-surface shadow-soft" : "hover:bg-surface/60",
+                      )}
+                      aria-label={`Show slide ${i + 1}: ${stripEmphasis(s.title)}`}
+                      aria-current={i === active}
+                    >
+                      <span className="studio relative grid h-12 w-16 shrink-0 place-items-center overflow-hidden rounded-lg">
+                        <Thumb slide={s} />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-muted">{s.eyebrow || `Slide ${i + 1}`}</span>
+                        <span className="mt-0.5 block truncate text-sm font-medium">{stripEmphasis(s.title)}</span>
+                      </span>
+                      <span className="absolute inset-x-2 bottom-0 h-0.5 overflow-hidden rounded-full">
+                        {i === active && (
+                          <span
+                            key={`p-${active}`}
+                            className="block h-full bg-primary"
+                            style={{ animation: `heroProgress ${SLIDE_MS}ms linear both`, animationPlayState: paused ? "paused" : "running" }}
+                          />
+                        )}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="relative z-20 order-3 flex items-center justify-between gap-4 px-5 pb-5 sm:px-8 lg:absolute lg:bottom-8 lg:left-14 lg:right-auto lg:p-0 xl:hidden">
+              <div className="flex gap-1.5">
+                {slides.map((s, i) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => go(i)}
+                    className="relative h-2 overflow-hidden rounded-full bg-fg/15 transition-all duration-500"
+                    style={{ width: i === active ? 40 : 8 }}
+                    aria-label={`Show slide ${i + 1}`}
+                    aria-current={i === active}
+                  >
+                    {i === active && (
+                      <span
+                        key={`m-${active}`}
+                        className="absolute inset-y-0 left-0 bg-primary"
+                        style={{ animation: `heroProgress ${SLIDE_MS}ms linear both`, animationPlayState: paused ? "paused" : "running" }}
+                      />
+                    )}
+                  </button>
+                ))}
+              </div>
+              <div className="flex gap-2">
+                <button type="button" onClick={() => go(active - 1)} className="grid h-10 w-10 place-items-center rounded-full border border-line bg-surface" aria-label="Previous slide">
+                  <ArrowLeft size={16} />
+                </button>
+                <button type="button" onClick={() => go(active + 1)} className="grid h-10 w-10 place-items-center rounded-full border border-line bg-surface" aria-label="Next slide">
+                  <ArrowRight size={16} />
+                </button>
+              </div>
+            </div>
+          </>
+        )}
+      </div>
 
       <style>{`
-        @keyframes fadeUp { from { opacity: 0; transform: translateY(24px) } to { opacity: 1; transform: none } }
-        @keyframes wordUp { from { transform: translateY(105%) } to { transform: none } }
-        @keyframes progress { from { width: 0% } to { width: 100% } }
-        @keyframes kenburns { from { transform: scale(1.04) } to { transform: scale(1.14) } }
+        @keyframes heroFade { from { opacity: 0; transform: translateY(24px) } to { opacity: 1; transform: none } }
+        @keyframes wordUp { from { transform: translateY(110%) rotate(4deg) } to { transform: none } }
+        @keyframes heroProgress { from { width: 0% } to { width: 100% } }
+        @keyframes kenburns { from { transform: scale(1.02) } to { transform: scale(1.1) } }
       `}</style>
     </section>
   );
+}
+
+function Thumb({ slide }: { slide: PublicHeroSlide }) {
+  const src = slide.mediaType === "IMAGE" ? slide.mediaUrl : slide.posterUrl;
+  if (src) return <Image src={src} alt="" fill sizes="64px" className="object-cover" />;
+  return slide.mediaType === "MODEL" ? <Box size={18} className="text-primary" /> : <Play size={16} className="text-primary" />;
 }
 
 function SlideMedia({ slide, active, accent, enable3d, priority }: { slide: PublicHeroSlide; active: boolean; accent: string; enable3d: boolean; priority: boolean }) {
@@ -179,7 +243,7 @@ function SlideMedia({ slide, active, accent, enable3d, priority }: { slide: Publ
     return (
       <video
         ref={video}
-        className="absolute inset-0 h-full w-full object-cover"
+        className="absolute inset-0 h-full w-full object-cover object-[68%_50%]"
         src={slide.mediaUrl}
         poster={slide.posterUrl ?? undefined}
         muted
@@ -193,10 +257,10 @@ function SlideMedia({ slide, active, accent, enable3d, priority }: { slide: Publ
 
   if (slide.mediaType === "MODEL" && slide.mediaUrl) {
     return (
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_70%_50%,color-mix(in_oklab,var(--primary)_14%,transparent),transparent_60%)]">
+      <div className="studio absolute inset-0">
         {slide.posterUrl && <Image src={slide.posterUrl} alt="" fill className="object-cover opacity-40" sizes="100vw" />}
         {enable3d && active && (
-          <div className="absolute inset-y-0 right-0 w-full md:w-[60%]">
+          <div className="absolute inset-0 lg:left-auto lg:w-[62%]">
             <ModelViewer url={slide.mediaUrl} interactive={false} autoRotate float accent={accent} />
           </div>
         )}
@@ -212,7 +276,7 @@ function SlideMedia({ slide, active, accent, enable3d, priority }: { slide: Publ
         fill
         priority={priority}
         sizes="100vw"
-        className="object-cover"
+        className="object-cover object-[68%_50%]"
         style={{ animation: active ? "kenburns 12s ease-out both" : undefined }}
       />
     );

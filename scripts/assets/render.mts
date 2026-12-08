@@ -22,12 +22,15 @@ const CHROME =
 
 const MIME: Record<string, string> = { ".html": "text/html", ".js": "text/javascript", ".glb": "model/gltf-binary" };
 
+// Light studio backdrops to match the light site theme.
 const BG = {
   studio: { top: "#f1ece4", bottom: "#d8d0c3", glow: "rgba(255,255,255,0.55)" },
-  noir: { top: "#202228", bottom: "#0b0c0e", glow: "rgba(214,185,140,0.16)" },
-  ocean: { top: "#1c2a33", bottom: "#0a0f13", glow: "rgba(127,178,201,0.22)" },
-  sand: { top: "#e7dccb", bottom: "#c9b9a1", glow: "rgba(255,248,235,0.5)" },
+  porcelain: { top: "#f8f6f2", bottom: "#e4ded4", glow: "rgba(255,255,255,0.7)" },
+  mist: { top: "#eef4f5", bottom: "#cfdde0", glow: "rgba(255,255,255,0.65)" },
+  sand: { top: "#efe6d8", bottom: "#d6c7b0", glow: "rgba(255,250,240,0.6)" },
+  clay: { top: "#f5ebe2", bottom: "#ddc8b6", glow: "rgba(255,248,240,0.6)" },
 };
+const CATEGORY_BG: (keyof typeof BG)[] = ["porcelain", "mist", "sand", "clay", "mist", "porcelain"];
 
 type Model = { url: string; pos?: number[]; scale?: number; rotY?: number };
 type Spec = {
@@ -92,18 +95,18 @@ function serve(): Promise<{ url: string; close: () => void }> {
 const heroScene = (width: number, height: number): Spec => ({
   width,
   height,
-  bg: BG.noir,
+  bg: BG.porcelain,
   extras: [
-    { size: [1.1, 0.85, 0.8], pos: [0.1, 0.425, 0], color: "#4d4a45", rough: 0.9 },
-    { size: [3.2, 2.2, 0.08], pos: [0.1, 1.1, -0.75], color: "#26272b", rough: 0.95 },
+    { size: [1.1, 0.85, 0.8], pos: [0.1, 0.425, 0], color: "#cdbfac", rough: 0.85 },
+    { size: [3.2, 2.2, 0.08], pos: [0.1, 1.1, -0.75], color: "#ece7df", rough: 0.95 },
   ],
   models: [
     { url: model("orbit-vessel-basin"), scale: 0.6, pos: [0.1, 0.85, 0.06] },
     { url: model("arc-basin-mixer"), scale: 0.42, pos: [0.1, 0.85, -0.2] },
   ],
   camera: { pos: [0.95, 1.38, 1.7], target: [-0.24, 1.0, 0], fov: 30 },
-  key: { pos: [2.2, 3.6, 2.4], intensity: 2.8 },
-  shadow: 0.4,
+  key: { pos: [2.2, 3.6, 2.4], intensity: 2.6 },
+  shadow: 0.28,
 });
 
 async function main() {
@@ -126,18 +129,18 @@ async function main() {
         const cam = productCamera(p.slug);
         const base = { models: [{ url: model(p.slug) }], camera: cam };
         await save(await shot(page, { ...base, width: 1200, height: 1200, bg: BG.studio }), `products/${p.slug}/cover.webp`);
-        const angles: [number, keyof typeof BG][] = [[0.9, "noir"], [-0.8, "sand"], [2.6, "ocean"]];
+        const angles: [number, keyof typeof BG][] = [[0.9, "porcelain"], [-0.8, "sand"], [2.6, "mist"]];
         for (const [i, [angle, bg]] of angles.entries()) {
           await save(await shot(page, { ...base, width: 1600, height: 1200, bg: BG[bg] }, angle), `products/${p.slug}/gallery-${i + 1}.webp`);
         }
       }
 
       // Category portraits use their first product
-      for (const c of seedCategories) {
+      for (const [i, c] of seedCategories.entries()) {
         const p = seedProducts.find((x) => x.category === c.slug)!;
         const cam = productCamera(p.slug);
         await save(
-          await shot(page, { width: 1000, height: 1250, bg: BG.noir, models: [{ url: model(p.slug) }], camera: { ...cam, fov: 34 } }, 0.5),
+          await shot(page, { width: 1000, height: 1250, bg: BG[CATEGORY_BG[i % CATEGORY_BG.length]], models: [{ url: model(p.slug) }], camera: { ...cam, fov: 34 } }, 0.5),
           `categories/${c.slug}.webp`,
         );
       }
@@ -162,8 +165,8 @@ async function main() {
         await shot(page, {
           width: 1600,
           height: 1100,
-          bg: BG.ocean,
-          extras: [{ size: [6, 3, 0.06], pos: [0, 1.5, -0.45], color: "#d9d4cc", rough: 0.4 }],
+          bg: BG.mist,
+          extras: [{ size: [6, 3, 0.06], pos: [0, 1.5, -0.45], color: "#e9e5de", rough: 0.4 }],
           models: [
             { url: model("aria-wall-hung-wc"), scale: 0.55, pos: [-0.35, 0.28, -0.15] },
             { url: model("slate-rectangular-basin"), scale: 0.6, pos: [0.45, 0.62, -0.18] },

@@ -9,6 +9,7 @@ import { Card, Field } from "./ui";
 type Theme = SiteSettings["theme"];
 
 const PRESETS: { name: string; theme: Partial<Theme> }[] = [
+  { name: "Porcelain Aqua", theme: { mode: "light", background: "#f5f3ef", surface: "#ffffff", foreground: "#14171a", muted: "#6b6964", primary: "#0f6b78", accent: "#c98a5e" } },
   { name: "Noir Brass", theme: { mode: "dark", background: "#0b0c0e", surface: "#15171b", foreground: "#f3efe8", muted: "#9a958c", primary: "#d6b98c", accent: "#7fb2c9" } },
   { name: "Ivory Stone", theme: { mode: "light", background: "#f4f1ec", surface: "#ffffff", foreground: "#1d1c1a", muted: "#78736b", primary: "#9a7442", accent: "#4b6f80" } },
   { name: "Ocean Slate", theme: { mode: "dark", background: "#0a1116", surface: "#111b22", foreground: "#e8f0f3", muted: "#8aa0ab", primary: "#7fc4d9", accent: "#d6b98c" } },

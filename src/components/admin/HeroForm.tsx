@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import clsx from "clsx";
+import RichText from "@/components/site/RichText";
 import { saveHeroAction } from "@/app/admin/_actions/hero";
 import ActionForm, { SubmitButton } from "./ActionForm";
 import MediaPicker from "./MediaPicker";
@@ -49,7 +50,7 @@ export default function HeroForm({ slide }: { slide: HeroFormValue }) {
           <input type="hidden" name="align" value={align} />
           <div className="space-y-6">
             {/* Live preview */}
-            <div className="relative aspect-[16/8] overflow-hidden rounded-2xl border border-line bg-black">
+            <div className="relative aspect-[16/8] overflow-hidden rounded-2xl border border-line bg-[#ece8e1]">
               {type === "VIDEO" && media ? (
                 <video key={media} src={media} poster={poster || undefined} muted loop autoPlay playsInline className="absolute inset-0 h-full w-full object-cover" />
               ) : previewImage ? (
@@ -60,14 +61,16 @@ export default function HeroForm({ slide }: { slide: HeroFormValue }) {
               ) : null}
               <div
                 className="absolute inset-0"
-                style={{ background: `linear-gradient(${align === "center" ? "180deg" : "90deg"}, rgba(11,12,14,${Math.min(1, overlay + 0.3)}) 0%, rgba(11,12,14,${overlay}) 45%, transparent 100%)` }}
+                style={{ background: `linear-gradient(${align === "center" ? "0deg" : "90deg"}, rgba(245,243,239,${Math.min(0.96, overlay + 0.45)}) 0%, rgba(245,243,239,${overlay}) 38%, transparent 70%)` }}
               />
-              <div className={clsx("absolute inset-0 flex flex-col justify-center p-6 md:p-10", align === "center" && "items-center text-center")}>
+              <div className={clsx("absolute inset-0 flex flex-col justify-end p-6 text-[#14171a] md:p-10", align === "center" && "items-center text-center")}>
                 <p className="text-[0.6rem] uppercase tracking-[0.3em] text-primary">{eyebrow}</p>
-                <p className="mt-2 max-w-md font-[family-name:var(--f-cormorant)] text-3xl leading-none md:text-5xl">{title || "Slide title"}</p>
-                <p className="mt-3 max-w-sm text-xs text-white/70">{subtitle}</p>
+                <p className="mt-2 max-w-md font-[family-name:var(--f-sora)] text-2xl font-medium leading-none tracking-tight md:text-4xl [&_.em]:font-[family-name:var(--f-cormorant)] [&_.em]:italic [&_.em]:text-primary">
+                  <RichText text={title || "Slide title"} />
+                </p>
+                <p className="mt-3 max-w-sm text-xs text-black/60">{subtitle}</p>
               </div>
-              <span className="absolute right-3 top-3 rounded bg-black/60 px-2 py-0.5 text-[0.65rem]">Preview</span>
+              <span className="absolute right-3 top-3 rounded bg-black/60 px-2 py-0.5 text-[0.65rem] text-white">Preview</span>
             </div>
 
             <Card title="Text">
@@ -76,7 +79,7 @@ export default function HeroForm({ slide }: { slide: HeroFormValue }) {
                   <Field label="Eyebrow (small label)">
                     <Input name="eyebrow" value={eyebrow} onChange={(e) => setEyebrow(e.target.value)} maxLength={80} />
                   </Field>
-                  <Field label="Title *" error={errors?.title}>
+                  <Field label="Title *" error={errors?.title} hint="Wrap a word in *asterisks* to highlight it.">
                     <Input name="title" value={title} onChange={(e) => setTitle(e.target.value)} error={errors?.title} maxLength={140} />
                   </Field>
                 </div>
@@ -107,7 +110,7 @@ export default function HeroForm({ slide }: { slide: HeroFormValue }) {
                         setType(t.value);
                         setMedia("");
                       }}
-                      className={clsx("rounded-lg px-2 py-1.5 text-xs", type === t.value ? "bg-primary text-black" : "text-muted hover:text-fg")}
+                      className={clsx("rounded-lg px-2 py-1.5 text-xs", type === t.value ? "bg-primary text-on-primary" : "text-muted hover:text-fg")}
                     >
                       {t.label}
                     </button>
@@ -124,7 +127,7 @@ export default function HeroForm({ slide }: { slide: HeroFormValue }) {
             </Card>
             <Card title="Layout">
               <div className="space-y-4">
-                <Field label={`Dark overlay · ${Math.round(overlay * 100)}%`} hint="Keeps text readable over bright media.">
+                <Field label={`Text backdrop · ${Math.round(overlay * 100)}%`} hint="Fades the media behind the text so it stays readable.">
                   <input type="range" name="overlayOpacity" min="0" max="1" step="0.05" value={overlay} onChange={(e) => setOverlay(Number(e.target.value))} className="w-full accent-[var(--primary)]" />
                 </Field>
                 <Field label="Text alignment">

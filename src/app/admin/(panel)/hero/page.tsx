@@ -1,3 +1,4 @@
+import { stripEmphasis } from "@/lib/emphasis";
 import Link from "next/link";
 import ConfirmButton from "@/components/admin/ConfirmButton";
 import { Badge, EmptyState, PageTitle } from "@/components/admin/ui";
@@ -39,12 +40,12 @@ export default async function HeroAdmin() {
                   ) : (
                     <span className="grid h-full place-items-center text-xs text-muted">{s.mediaType}</span>
                   )}
-                  <span className="absolute left-2 top-2 rounded bg-black/70 px-1.5 text-xs">{i + 1}</span>
+                  <span className="absolute left-2 top-2 rounded bg-black/70 px-1.5 text-xs text-white">{i + 1}</span>
                 </Link>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <Link href={`/admin/hero/${s.id}`} className="font-medium hover:text-primary">
-                      {s.title}
+                      {stripEmphasis(s.title)}
                     </Link>
                     <Badge tone={TYPE_TONE[s.mediaType as keyof typeof TYPE_TONE] ?? "neutral"}>{s.mediaType}</Badge>
                     {!s.isActive && <Badge tone="amber">Hidden</Badge>}

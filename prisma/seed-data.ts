@@ -488,7 +488,7 @@ export const seedProducts: SeedProduct[] = [
 export const seedHeroSlides = [
   {
     eyebrow: "New collection 2027",
-    title: "Ceramic, sculpted for calm",
+    title: "Ceramic, sculpted for *calm*",
     subtitle: "Basins, closets, faucets and surfaces designed as one family for the modern washroom.",
     mediaType: "VIDEO",
     mediaUrl: "/seed/hero/hero-loop.mp4",
@@ -499,7 +499,7 @@ export const seedHeroSlides = [
   },
   {
     eyebrow: "Interactive 3D",
-    title: "Turn it. Zoom it. Feel it.",
+    title: "Turn it. Zoom it. *Feel* it.",
     subtitle: "Every product can be explored in real-time 3D, right in your browser.",
     mediaType: "MODEL",
     mediaUrl: "/seed/models/orbit-vessel-basin.glb",
@@ -510,7 +510,7 @@ export const seedHeroSlides = [
   },
   {
     eyebrow: "Surfaces",
-    title: "Marble, perfected in porcelain",
+    title: "Marble, perfected in *porcelain*",
     subtitle: "Large-format slabs and handcrafted mosaics that complete the room.",
     mediaType: "IMAGE",
     mediaUrl: "/seed/hero/hero-2.jpg",

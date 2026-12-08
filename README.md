@@ -35,7 +35,7 @@ npm run setup              # migrate + seed mock data + first admin
 npm run dev                # http://localhost:3000
 ```
 
-Admin: <http://localhost:3000/admin> — `admin@example.com` / `Admin@12345` (from `.env`).
+Admin: <http://localhost:3000/admin> — `admin@gmail.com` / `admin@123` (from `.env`).
 Change the password right after signing in (**My account**).
 
 ## Scripts

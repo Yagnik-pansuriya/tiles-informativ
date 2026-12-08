@@ -1,54 +1,59 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ArrowUpRight, Box } from "lucide-react";
 import type { PublicProduct } from "@/lib/types";
 
+// Square, contained image so the whole product is always visible (never cropped).
 export default function ProductCard({ product, index = 0, priority = false }: { product: PublicProduct; index?: number; priority?: boolean }) {
-  const hoverImage = product.gallery.find((g) => g !== product.coverImage);
   return (
     <Link
       href={`/products/${product.slug}`}
-      className="group block"
+      className="group block h-full"
       data-reveal
       style={{ "--d": `${(index % 3) * 90}ms` } as React.CSSProperties}
     >
-      <div className="relative aspect-[4/5] overflow-hidden rounded-[var(--radius)] bg-surface">
-        {product.coverImage && (
-          <Image
-            src={product.coverImage}
-            alt={product.name}
-            fill
-            priority={priority}
-            sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-            className="object-cover transition-transform duration-[1.4s] ease-out-expo group-hover:scale-[1.06]"
-          />
-        )}
-        {hoverImage && (
-          <Image
-            src={hoverImage}
-            alt=""
-            fill
-            sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-            className="object-cover opacity-0 transition-opacity duration-700 group-hover:opacity-100"
-          />
-        )}
-        <div className="absolute left-4 top-4 flex gap-2">
-          {product.modelUrl && <span className="glass rounded-full px-3 py-1 text-[0.65rem] uppercase tracking-[0.2em]">3D</span>}
-          {product.category && (
-            <span className="glass rounded-full px-3 py-1 text-[0.65rem] uppercase tracking-[0.2em]">{product.category.name}</span>
+      <article className="card flex h-full flex-col p-2 transition-all duration-700 ease-out-expo group-hover:-translate-y-1.5 group-hover:shadow-lift">
+        <div className="studio relative aspect-square overflow-hidden rounded-[calc(var(--radius)-6px)]">
+          {product.coverImage && (
+            <Image
+              src={product.coverImage}
+              alt={product.name}
+              fill
+              priority={priority}
+              sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+              className="object-contain transition-transform duration-[1.4s] ease-out-expo group-hover:scale-[1.04]"
+            />
+          )}
+          <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
+            {product.category && (
+              <span className="glass rounded-full px-3 py-1 text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-fg/80">{product.category.name}</span>
+            )}
+            {product.modelUrl && (
+              <span className="glass flex items-center gap-1 rounded-full px-2.5 py-1 text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-primary">
+                <Box size={12} /> 3D
+              </span>
+            )}
+          </div>
+          <span className="absolute bottom-3 right-3 grid h-11 w-11 translate-y-3 place-items-center rounded-full bg-primary text-on-primary opacity-0 shadow-lg transition-all duration-500 ease-out-expo group-hover:translate-y-0 group-hover:opacity-100">
+            <ArrowUpRight size={18} />
+          </span>
+        </div>
+        <div className="flex flex-1 flex-col px-3 pb-3 pt-4">
+          <div className="flex items-start justify-between gap-3">
+            <h3 className="font-display text-xl leading-tight">{product.name}</h3>
+            {product.code && <span className="mt-0.5 shrink-0 rounded-full bg-soft px-2.5 py-1 text-[0.65rem] font-semibold tracking-wider text-muted">{product.code}</span>}
+          </div>
+          <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-muted">{product.tagline || product.shortDescription}</p>
+          {product.finishes.length > 0 && (
+            <div className="mt-auto flex items-center gap-1.5 pt-4">
+              {product.finishes.slice(0, 5).map((f) => (
+                <span key={f.name} title={f.name} className="h-4 w-4 rounded-full border border-line shadow-inner" style={{ background: f.hex }} />
+              ))}
+              {product.finishes.length > 5 && <span className="text-xs text-muted">+{product.finishes.length - 5}</span>}
+            </div>
           )}
         </div>
-        <div className="absolute inset-x-4 bottom-4 flex translate-y-3 items-center justify-between opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100">
-          <span className="glass rounded-full px-4 py-2 text-xs">View details</span>
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-bg">→</span>
-        </div>
-      </div>
-      <div className="mt-5 flex items-start justify-between gap-4">
-        <div>
-          <h3 className="font-display text-2xl leading-tight">{product.name}</h3>
-          <p className="mt-1 line-clamp-2 text-sm text-muted">{product.tagline || product.shortDescription}</p>
-        </div>
-        {product.code && <span className="shrink-0 pt-1 text-[0.7rem] tracking-widest text-muted">{product.code}</span>}
-      </div>
+      </article>
     </Link>
   );
 }

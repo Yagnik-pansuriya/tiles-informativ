@@ -43,12 +43,17 @@ function Counter({ value }: { value: string }) {
 export default function Stats({ stats }: { stats: { value: string; label: string }[] }) {
   if (!stats.length) return null;
   return (
-    <section className="container-x py-20">
-      <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-[var(--radius)] border border-line bg-line md:grid-cols-4">
+    <section className="container-x py-16 md:py-20">
+      <dl className="card grid grid-cols-2 gap-px overflow-hidden bg-line! md:grid-cols-4">
         {stats.map((s, i) => (
-          <div key={i} className="flex flex-col bg-bg p-8 md:p-10" data-reveal style={{ "--d": `${i * 90}ms` } as React.CSSProperties}>
-            <dt className="order-2 mt-3 text-sm text-muted">{s.label}</dt>
-            <dd className="font-display text-5xl text-primary md:text-6xl">
+          <div
+            key={i}
+            className="flex flex-col bg-surface p-6 md:p-10"
+            data-reveal
+            style={{ "--d": `${i * 90}ms` } as React.CSSProperties}
+          >
+            <dt className="order-2 mt-2 text-sm text-muted">{s.label}</dt>
+            <dd className="text-gradient font-display text-4xl font-semibold tabular-nums sm:text-5xl md:text-6xl">
               <Counter value={s.value} />
             </dd>
           </div>

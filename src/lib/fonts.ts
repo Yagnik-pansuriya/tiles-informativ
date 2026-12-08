@@ -14,7 +14,7 @@ import type { FontKey } from "@/lib/settings-schema";
 const inter = Inter({ subsets: ["latin"], variable: "--f-inter", display: "swap", preload: false });
 const manrope = Manrope({ subsets: ["latin"], variable: "--f-manrope", display: "swap" });
 const outfit = Outfit({ subsets: ["latin"], variable: "--f-outfit", display: "swap", preload: false });
-const sora = Sora({ subsets: ["latin"], variable: "--f-sora", display: "swap", preload: false });
+const sora = Sora({ subsets: ["latin"], variable: "--f-sora", display: "swap" });
 const spaceGrotesk = Space_Grotesk({ subsets: ["latin"], variable: "--f-space-grotesk", display: "swap", preload: false });
 const playfair = Playfair_Display({ subsets: ["latin"], variable: "--f-playfair", display: "swap", preload: false });
 const cormorant = Cormorant_Garamond({
