@@ -118,7 +118,6 @@ export default function AppearanceForm({ initial }: { initial: Pick<SiteSettings
                   {(
                     [
                       ["enable3d", "3D models", "Live three.js viewers & scroll stories"],
-                      ["smoothScroll", "Smooth scrolling", "Inertia scrolling (Lenis)"],
                       ["grain", "Film grain", "Subtle texture overlay"],
                     ] as const
                   ).map(([key, label, desc]) => (

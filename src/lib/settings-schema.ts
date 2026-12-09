@@ -72,7 +72,6 @@ export const settingsSchemas = {
     fontHeading: z.enum(FONT_OPTIONS).catch("cormorant").default("cormorant"),
     fontBody: z.enum(FONT_OPTIONS).catch("manrope").default("manrope"),
     radius: z.coerce.number().min(0).max(40).catch(18).default(18),
-    smoothScroll: z.boolean().catch(true).default(true),
     enable3d: z.boolean().catch(true).default(true),
     grain: z.boolean().catch(true).default(true),
   }),

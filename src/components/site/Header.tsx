@@ -32,18 +32,10 @@ function HeaderWithPath(props: HeaderProps) {
 
 function HeaderView({ siteName, logoUrl, pathname }: HeaderProps & { pathname: string | null }) {
   const [scrolled, setScrolled] = useState(false);
-  const [hidden, setHidden] = useState(false);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    let last = window.scrollY;
-    const onScroll = () => {
-      const y = window.scrollY;
-      setScrolled(y > 24);
-      setHidden(y > 240 && y > last + 2);
-      if (y < last - 2) setHidden(false);
-      last = y;
-    };
+    const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -66,7 +58,6 @@ function HeaderView({ siteName, logoUrl, pathname }: HeaderProps & { pathname: s
       <header
         className={clsx(
           "fixed inset-x-0 top-0 z-50 transition-all duration-500 ease-out-expo",
-          hidden && !open ? "-translate-y-full" : "translate-y-0",
           // Solid bar at the top of the page so text/video behind it never shows through.
           !scrolled || open ? "border-b border-line bg-bg/95 backdrop-blur-xl" : "",
         )}

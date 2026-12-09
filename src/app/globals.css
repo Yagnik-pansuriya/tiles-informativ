@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@import "lenis/dist/lenis.css";
 
 /* Theme tokens are injected from Admin → Settings → Theme (see src/app/layout.tsx).
    These defaults only apply if settings fail to load. */

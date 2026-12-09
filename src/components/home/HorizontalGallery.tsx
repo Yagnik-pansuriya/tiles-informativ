@@ -2,61 +2,44 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef } from "react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-
-gsap.registerPlugin(ScrollTrigger);
+import { useRef } from "react";
 
 type Item = { slug: string; name: string; tagline: string; coverImage: string | null; category: string | null };
 
-// Desktop: the section pins and the track scrolls sideways. Mobile: native swipe with snap.
+// Native horizontal scroll with snap (swipe on touch, arrows on desktop). No scroll hijacking.
 export default function HorizontalGallery({ title, items }: { title: string; items: Item[] }) {
-  const section = useRef<HTMLElement>(null);
   const track = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const mm = gsap.matchMedia();
-    mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
-      const el = track.current!;
-      const distance = () => el.scrollWidth - window.innerWidth;
-      gsap.to(el, {
-        x: () => -distance(),
-        ease: "none",
-        scrollTrigger: {
-          trigger: section.current,
-          start: "top top",
-          end: () => `+=${distance()}`,
-          pin: true,
-          scrub: 0.8,
-          invalidateOnRefresh: true,
-        },
-      });
-    });
-    return () => mm.revert();
-  }, []);
+  const scrollBy = (dir: 1 | -1) => track.current?.scrollBy({ left: dir * track.current.clientWidth * 0.8, behavior: "smooth" });
 
   if (!items.length) return null;
 
   return (
-    <section ref={section} className="relative overflow-hidden py-24 lg:flex lg:h-[100svh] lg:flex-col lg:justify-center lg:py-0">
-      <div className="container-x flex items-end justify-between">
+    <section className="relative overflow-hidden py-20 md:py-28">
+      <div className="container-x flex items-end justify-between gap-4">
         <h2 className="font-display text-h1" data-reveal>
           {title}
         </h2>
-        <Link href="/products" className="btn-ghost hidden md:inline-flex">
-          View all <span aria-hidden>→</span>
-        </Link>
+        <div className="hidden items-center gap-2 md:flex">
+          <button type="button" onClick={() => scrollBy(-1)} aria-label="Previous" className="flex h-11 w-11 items-center justify-center rounded-full border border-line transition hover:border-primary hover:text-primary">
+            ←
+          </button>
+          <button type="button" onClick={() => scrollBy(1)} aria-label="Next" className="flex h-11 w-11 items-center justify-center rounded-full border border-line transition hover:border-primary hover:text-primary">
+            →
+          </button>
+          <Link href="/products" className="btn-ghost ml-2">
+            View all <span aria-hidden>→</span>
+          </Link>
+        </div>
       </div>
       <div
         ref={track}
-        className="no-scrollbar mt-12 flex snap-x snap-mandatory gap-5 overflow-x-auto px-[clamp(1rem,4vw,3.5rem)] lg:w-max lg:overflow-visible"
+        className="no-scrollbar mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth px-[clamp(1rem,4vw,3.5rem)] pb-2"
       >
         {items.map((item, i) => (
           <Link
             key={item.slug}
             href={`/products/${item.slug}`}
-            className="group relative w-[78vw] shrink-0 snap-start sm:w-[46vw] lg:w-[30vw]"
+            className="group relative w-[78vw] shrink-0 snap-start sm:w-[46vw] lg:w-[26vw] xl:w-[22vw]"
           >
             <div className="relative aspect-[3/4] overflow-hidden rounded-[var(--radius)] bg-surface">
               {item.coverImage && (
@@ -64,7 +47,7 @@ export default function HorizontalGallery({ title, items }: { title: string; ite
                   src={item.coverImage}
                   alt={item.name}
                   fill
-                  sizes="(min-width: 1024px) 30vw, 78vw"
+                  sizes="(min-width: 1024px) 26vw, 78vw"
                   className="object-cover transition-transform duration-[1.4s] ease-out-expo group-hover:scale-105"
                 />
               )}
@@ -79,7 +62,7 @@ export default function HorizontalGallery({ title, items }: { title: string; ite
         ))}
         <Link
           href="/products"
-          className="flex w-[60vw] shrink-0 snap-start items-center justify-center rounded-[var(--radius)] border border-line font-display text-3xl transition hover:border-primary hover:text-primary sm:w-[30vw] lg:w-[22vw]"
+          className="flex w-[60vw] shrink-0 snap-start items-center justify-center rounded-[var(--radius)] border border-line font-display text-3xl transition hover:border-primary hover:text-primary sm:w-[30vw] lg:w-[18vw]"
         >
           All products →
         </Link>
