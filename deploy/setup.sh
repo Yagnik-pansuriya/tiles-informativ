@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One-shot VPS setup for Selloza Sanitaryware (Ubuntu/Debian). Run as a normal sudo user, NOT root:
+# One-shot VPS setup for Selloza Sanitaryware (Ubuntu/Debian). Run as root or a sudo user:
 #
 #   bash deploy/setup.sh                       # free domain: <your-ip>.sslip.io (auto-detected)
 #   bash deploy/setup.sh sellozasanitaryware.com   # real domain later
@@ -14,7 +14,7 @@ PORT=3005
 
 # Works as root (typical fresh VPS) or as a normal sudo user.
 USER="${USER:-$(id -un)}"; HOME="${HOME:-$(getent passwd "$USER" | cut -d: -f6)}"
-if [ "$(id -u)" -eq 0 ]; then sudo() { "$@"; }; fi
+if [ "$(id -u)" -eq 0 ]; then sudo() { [ "${1:-}" = "-E" ] && shift; "$@"; }; fi
 
 # --- Domain: argument, or free <ip>.sslip.io -------------------------------------------------
 if [ "${1:-}" != "" ]; then
