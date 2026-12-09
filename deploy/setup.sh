@@ -12,7 +12,9 @@ BASE="${BASE:-/var/www/selloza}"
 SHARED="$BASE/shared"
 PORT=3005
 
-[ "$(id -u)" -ne 0 ] || { echo "Run as a normal user with sudo, not root."; exit 1; }
+# Works as root (typical fresh VPS) or as a normal sudo user.
+USER="${USER:-$(id -un)}"; HOME="${HOME:-$(getent passwd "$USER" | cut -d: -f6)}"
+if [ "$(id -u)" -eq 0 ]; then sudo() { "$@"; }; fi
 
 # --- Domain: argument, or free <ip>.sslip.io -------------------------------------------------
 if [ "${1:-}" != "" ]; then
