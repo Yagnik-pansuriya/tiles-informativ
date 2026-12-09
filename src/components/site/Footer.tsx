@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { cacheLife } from "next/cache";
 import { getCategories, getSettings } from "@/lib/data";
+import Logo from "./Logo";
 import SocialIcons from "./SocialIcons";
 
 export default async function Footer() {
@@ -13,7 +14,12 @@ export default async function Footer() {
     <footer className="relative mt-32 border-t border-line">
       <div className="container-x grid gap-14 py-20 md:grid-cols-12">
         <div className="md:col-span-5">
-          <p className="font-display text-4xl tracking-[0.12em]">{brand.siteName}</p>
+          {brand.logoUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={brand.logoUrl} alt={brand.siteName} className="h-10 w-auto" />
+          ) : (
+            <Logo siteName={brand.siteName} />
+          )}
           <p className="mt-5 max-w-sm text-sm leading-relaxed text-muted">{brand.footerText}</p>
           <div className="mt-8">
             <SocialIcons social={social} />

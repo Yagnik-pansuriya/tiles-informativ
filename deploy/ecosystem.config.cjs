@@ -2,7 +2,7 @@
 module.exports = {
   apps: [
     {
-      name: "tiles-informativ",
+      name: "selloza",
       cwd: __dirname + "/..",
       script: "node_modules/next/dist/bin/next",
       args: "start -H 127.0.0.1 -p 3005",

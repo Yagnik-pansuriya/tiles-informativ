@@ -61,7 +61,7 @@ async function main() {
 
   // First admin
   if ((await db.adminUser.count()) === 0) {
-    const email = (process.env.SEED_ADMIN_EMAIL || "admin@example.com").toLowerCase();
+    const email = (process.env.SEED_ADMIN_EMAIL || "admin@sellozasanitaryware.com").toLowerCase();
     const password = process.env.SEED_ADMIN_PASSWORD || "Admin@12345";
     await db.adminUser.create({
       data: {

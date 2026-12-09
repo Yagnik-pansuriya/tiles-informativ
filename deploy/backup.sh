@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Consistent SQLite snapshot + uploads archive, keeping 14 days.
 set -euo pipefail
-SHARED="${SHARED:-/var/www/tiles-informativ/shared}"
+SHARED="${SHARED:-/var/www/selloza/shared}"
 STAMP="$(date +%Y%m%d-%H%M)"
 mkdir -p "$SHARED/backups"
 

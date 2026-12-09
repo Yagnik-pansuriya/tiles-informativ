@@ -55,7 +55,7 @@ export const HOME_SECTION_LABELS: Record<HomeSectionId, string> = {
 
 export const settingsSchemas = {
   brand: z.object({
-    siteName: str("AQUAVIA"),
+    siteName: str("Selloza Sanitaryware"),
     tagline: str("Sanitaryware & bath design, crafted in ceramic."),
     logoUrl: str(""),
     faviconUrl: str(""),
@@ -77,7 +77,7 @@ export const settingsSchemas = {
     grain: z.boolean().catch(true).default(true),
   }),
   contact: z.object({
-    email: str("hello@example.com"),
+    email: str("info@sellozasanitaryware.com"),
     phone: str("+91 00000 00000"),
     whatsapp: str(""),
     address: str("Showroom address, City, State, Country"),
@@ -93,8 +93,8 @@ export const settingsSchemas = {
     pinterest: str(""),
   }),
   seo: z.object({
-    defaultTitle: str("AQUAVIA — Premium Ceramic Sanitaryware"),
-    titleTemplate: str("%s | AQUAVIA"),
+    defaultTitle: str("Selloza Sanitaryware — Premium Ceramic Sanitaryware"),
+    titleTemplate: str("%s | Selloza Sanitaryware"),
     defaultDescription: str(
       "Explore premium ceramic wash basins, water closets, faucets, showers, bathtubs and tiles. Designed for modern washrooms.",
     ),
@@ -103,7 +103,7 @@ export const settingsSchemas = {
     twitterHandle: str(""),
     googleVerification: str(""),
     bingVerification: str(""),
-    organizationName: str("AQUAVIA"),
+    organizationName: str("Selloza Sanitaryware"),
     gaMeasurementId: str(""),
     allowIndexing: z.boolean().catch(true).default(true),
   }),

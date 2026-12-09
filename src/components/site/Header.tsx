@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import clsx from "clsx";
+import Logo from "./Logo";
 
 const NAV = [
   { href: "/", label: "Home" },
@@ -66,12 +67,15 @@ function HeaderView({ siteName, logoUrl, pathname }: HeaderProps & { pathname: s
         className={clsx(
           "fixed inset-x-0 top-0 z-50 transition-all duration-500 ease-out-expo",
           hidden && !open ? "-translate-y-full" : "translate-y-0",
+          // Solid bar at the top of the page so text/video behind it never shows through.
+          !scrolled || open ? "border-b border-line bg-bg/95 backdrop-blur-xl" : "",
         )}
       >
         <div
           className={clsx(
             "container-x flex h-[var(--header-h)] items-center justify-between transition-all duration-500",
-            scrolled && !open && "glass mt-2 h-16 rounded-full md:mt-3 md:max-w-[min(1200px,calc(100%-2rem))]",
+            scrolled && !open &&
+              "mt-2 h-16 rounded-full border border-line bg-surface/95 shadow-lg shadow-black/30 backdrop-blur-xl md:mt-3 md:max-w-[min(1200px,calc(100%-2rem))]",
           )}
         >
           <Link href="/" className="relative z-10 flex items-center gap-3" aria-label={`${siteName} home`}>
@@ -79,7 +83,7 @@ function HeaderView({ siteName, logoUrl, pathname }: HeaderProps & { pathname: s
               // eslint-disable-next-line @next/next/no-img-element
               <img src={logoUrl} alt={siteName} className="h-8 w-auto" />
             ) : (
-              <span className="font-display text-2xl tracking-[0.18em]">{siteName}</span>
+              <Logo siteName={siteName} />
             )}
           </Link>
 

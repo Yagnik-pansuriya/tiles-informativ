@@ -9,7 +9,7 @@ showers, bathtubs, tiles) with a full admin panel. No prices or checkout — pro
   library, brand & theme customisation, home page builder, about/contact content, full SEO
   management, admin users.
 
-> The brand name **AQUAVIA** and all products are placeholders. Change the name in
+> The brand is **Selloza Sanitaryware** (sellozasanitaryware.com / .in); the products are placeholders. Change brand details in
 > **Admin → Brand & theme**; replace products in **Admin → Products**.
 
 ## Tech stack
