@@ -11,8 +11,8 @@ async function Shell({ children }: { children: React.ReactNode }) {
   return (
     <>
       <Sidebar name={admin.name} email={admin.email} role={admin.role} siteName={brand.siteName} />
-      <div className="lg:pl-64">
-        <div className="mx-auto max-w-7xl px-4 py-6 md:px-8 md:py-10">{children}</div>
+      <div className="min-w-0 lg:pl-64">
+        <div className="mx-auto max-w-7xl px-4 py-5 sm:py-6 md:px-8 md:py-10">{children}</div>
       </div>
     </>
   );

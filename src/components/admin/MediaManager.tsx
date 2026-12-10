@@ -54,7 +54,7 @@ export default function MediaManager({ items }: { items: MediaItem[] }) {
             {k ? `${k[0].toUpperCase()}${k.slice(1)}s` : "All"} ({k ? items.filter((i) => i.kind === k).length : items.length})
           </button>
         ))}
-        <button type="button" className="a-btn a-btn-primary ml-auto" onClick={() => input.current?.click()}>
+        <button type="button" className="a-btn a-btn-primary w-full sm:ml-auto sm:w-auto" onClick={() => input.current?.click()}>
           Upload files
         </button>
         <input ref={input} type="file" multiple hidden accept="image/*,video/mp4,video/webm,.glb" onChange={(e) => { upload([...(e.target.files ?? [])]); e.target.value = ""; }} />
@@ -66,11 +66,11 @@ export default function MediaManager({ items }: { items: MediaItem[] }) {
         </div>
       )}
 
-      <div className={clsx("rounded-2xl border-2 border-dashed p-4 transition", drag ? "border-primary bg-primary/5" : "border-transparent")}>
+      <div className={clsx("rounded-2xl border-2 border-dashed p-2 transition sm:p-4", drag ? "border-primary bg-primary/5" : "border-transparent")}>
         {visible.length === 0 ? (
           <p className="py-20 text-center text-sm text-muted">Drop images, videos (MP4/WebM) or 3D models (GLB) here to upload.</p>
         ) : (
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
+          <ul className="grid grid-cols-2 gap-3 min-[420px]:grid-cols-3 sm:grid-cols-4 lg:grid-cols-6">
             {visible.map((item) => (
               <li key={item.id}>
                 <button type="button" onClick={() => setSelected(item)} className="relative block aspect-square w-full overflow-hidden rounded-xl border border-line bg-fg/5 hover:border-fg/30">
@@ -89,14 +89,14 @@ export default function MediaManager({ items }: { items: MediaItem[] }) {
       </div>
 
       {selected && (
-        <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/70 p-4" onClick={() => setSelected(null)}>
-          <div className="a-card w-full max-w-lg p-5" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-[90] flex items-end justify-center bg-black/70 sm:items-center sm:p-4" onClick={() => setSelected(null)}>
+          <div className="a-card max-h-[92dvh] w-full max-w-lg overflow-y-auto !rounded-b-none p-4 sm:max-h-[90vh] sm:!rounded-b-2xl sm:p-5" onClick={(e) => e.stopPropagation()}>
             <div className="relative aspect-video overflow-hidden rounded-xl bg-black">
               {selected.kind === "video" ? <video src={selected.url} controls className="h-full w-full object-contain" /> : <MediaThumb item={selected} />}
             </div>
             <p className="mt-4 break-all text-sm font-medium">{selected.fileName}</p>
             <div className="mt-2 flex gap-2">
-              <input readOnly value={selected.url} className="a-input font-mono text-xs" onFocus={(e) => e.target.select()} />
+              <input readOnly value={selected.url} className="a-input min-w-0 font-mono text-xs" onFocus={(e) => e.target.select()} />
               <button type="button" className="a-btn" onClick={() => { navigator.clipboard.writeText(selected.url); toast.success("URL copied"); }}>
                 Copy
               </button>
@@ -106,7 +106,7 @@ export default function MediaManager({ items }: { items: MediaItem[] }) {
               action={(fd) => start(async () => { await updateMediaAltAction(fd); toast.success("Alt text saved"); router.refresh(); })}
             >
               <input type="hidden" name="id" value={selected.id} />
-              <input name="alt" defaultValue={selected.alt} placeholder="Alt text (describe the image for accessibility & SEO)" className="a-input" />
+              <input name="alt" defaultValue={selected.alt} placeholder="Alt text (describe the image for accessibility & SEO)" className="a-input min-w-0" />
               <button className="a-btn" disabled={pending}>Save</button>
             </form>
             <div className="mt-5 flex justify-between">

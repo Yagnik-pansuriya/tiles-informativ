@@ -75,11 +75,11 @@ export default async function Dashboard({ searchParams }: PageProps<"/admin">) {
           That page needs super-admin access.
         </p>
       )}
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-5">
         {stats.map((s) => (
-          <Link key={s.label} href={s.href} className="a-card p-5 transition hover:border-primary/40">
+          <Link key={s.label} href={s.href} className="a-card p-4 transition last:col-span-2 hover:border-primary/40 sm:p-5 sm:last:col-span-1">
             <p className="text-xs text-muted">{s.label}</p>
-            <p className="mt-2 text-3xl font-semibold">{s.value}</p>
+            <p className="mt-2 text-2xl font-semibold sm:text-3xl">{s.value}</p>
             <p className="mt-1 text-xs text-muted">{s.sub}</p>
           </Link>
         ))}
@@ -92,11 +92,11 @@ export default async function Dashboard({ searchParams }: PageProps<"/admin">) {
           ) : (
             <ul className="divide-y divide-line">
               {issues.slice(0, 8).map((p) => (
-                <li key={p.id} className="flex items-start justify-between gap-3 py-3">
+                <li key={p.id} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
                   <Link href={`/admin/products/${p.id}#seo`} className="text-sm hover:text-primary">
                     {p.name}
                   </Link>
-                  <div className="flex flex-wrap justify-end gap-1">
+                  <div className="flex flex-wrap gap-1 sm:justify-end">
                     {p.problems.map((pr) => (
                       <Badge key={pr} tone="amber">
                         {pr}
@@ -114,8 +114,8 @@ export default async function Dashboard({ searchParams }: PageProps<"/admin">) {
           ) : (
             <ul className="divide-y divide-line">
               {activity.map((a) => (
-                <li key={a.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
-                  <span className="min-w-0 truncate">
+                <li key={a.id} className="flex items-start justify-between gap-3 py-2.5 text-sm sm:items-center">
+                  <span className="min-w-0 sm:truncate">
                     <span className="text-muted">{a.user?.name ?? "System"}</span> {VERBS[a.action] ?? a.action}
                     {a.action !== "login" && ` ${a.entity}`}
                     {a.summary && <span className="text-fg/80"> · {a.summary}</span>}

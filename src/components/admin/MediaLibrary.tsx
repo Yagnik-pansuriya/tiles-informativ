@@ -56,9 +56,9 @@ export default function MediaLibrary({
   const visible = (items ?? []).filter((i) => !query || i.fileName.toLowerCase().includes(query.toLowerCase()));
 
   return (
-    <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/70 p-3 backdrop-blur-sm" onClick={onClose}>
+    <div className="fixed inset-0 z-[90] flex items-end justify-center bg-black/70 backdrop-blur-sm sm:items-center sm:p-3" onClick={onClose}>
       <div
-        className="a-card flex max-h-[90vh] w-full max-w-5xl flex-col overflow-hidden"
+        className="a-card flex h-[92dvh] w-full max-w-5xl flex-col overflow-hidden !rounded-b-none sm:h-auto sm:max-h-[90vh] sm:!rounded-b-2xl"
         onClick={(e) => e.stopPropagation()}
         onDragOver={(e) => {
           e.preventDefault();
@@ -74,9 +74,9 @@ export default function MediaLibrary({
         aria-modal="true"
         aria-label="Media library"
       >
-        <header className="flex flex-wrap items-center gap-3 border-b border-line p-4">
+        <header className="flex flex-wrap items-center gap-2 border-b border-line p-3 sm:gap-3 sm:p-4">
           <h2 className="mr-auto font-semibold">Media library {kind && <span className="text-muted">· {kind}s</span>}</h2>
-          <input className="a-input !w-48" placeholder="Search…" value={query} onChange={(e) => setQuery(e.target.value)} />
+          <input className="a-input order-last !w-full sm:order-none sm:!w-48" placeholder="Search…" value={query} onChange={(e) => setQuery(e.target.value)} />
           <button type="button" className="a-btn" onClick={() => input.current?.click()}>
             Upload
           </button>
@@ -102,7 +102,7 @@ export default function MediaLibrary({
           </div>
         )}
 
-        <div className={clsx("relative flex-1 overflow-y-auto p-4", drag && "bg-primary/5")}>
+        <div className={clsx("relative flex-1 overflow-y-auto p-3 sm:p-4", drag && "bg-primary/5")}>
           {drag && (
             <div className="pointer-events-none absolute inset-3 z-10 grid place-items-center rounded-xl border-2 border-dashed border-primary text-primary">
               Drop files to upload
@@ -116,7 +116,7 @@ export default function MediaLibrary({
               <p className="mt-1">Drag & drop files here or click Upload.</p>
             </div>
           ) : (
-            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
+            <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 sm:gap-3 lg:grid-cols-6">
               {visible.map((item) => {
                 const n = selected.indexOf(item.url);
                 return (
@@ -146,9 +146,9 @@ export default function MediaLibrary({
           )}
         </div>
 
-        <footer className="flex items-center justify-between gap-3 border-t border-line p-4">
-          <p className="text-xs text-muted">{selected.length ? `${selected.length} selected` : "Tip: drag files anywhere on this window"}</p>
-          <div className="flex gap-2">
+        <footer className="flex items-center justify-between gap-3 border-t border-line p-3 sm:p-4">
+          <p className="min-w-0 text-xs text-muted">{selected.length ? `${selected.length} selected` : <span className="hidden sm:inline">Tip: drag files anywhere on this window</span>}</p>
+          <div className="flex shrink-0 gap-2">
             <button type="button" className="a-btn" onClick={onClose}>
               Cancel
             </button>

@@ -3,9 +3,9 @@ import type { InputHTMLAttributes, ReactNode, TextareaHTMLAttributes } from "rea
 
 export function PageTitle({ title, description, actions }: { title: string; description?: string; actions?: ReactNode }) {
   return (
-    <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+    <div className="mb-6 flex flex-col gap-4 sm:mb-8 sm:flex-row sm:items-end sm:justify-between">
+      <div className="min-w-0">
+        <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">{title}</h1>
         {description && <p className="mt-1 text-sm text-muted">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
@@ -15,7 +15,7 @@ export function PageTitle({ title, description, actions }: { title: string; desc
 
 export function Card({ title, description, children, className }: { title?: string; description?: string; children: ReactNode; className?: string }) {
   return (
-    <section className={clsx("a-card p-5 md:p-6", className)}>
+    <section className={clsx("a-card min-w-0 p-4 sm:p-5 md:p-6", className)}>
       {title && (
         <header className="mb-5">
           <h2 className="text-sm font-semibold">{title}</h2>

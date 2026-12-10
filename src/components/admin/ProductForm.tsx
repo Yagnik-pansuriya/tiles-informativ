@@ -57,7 +57,7 @@ export default function ProductForm({ product, categories, siteUrl }: { product:
         <>
           {product.id && <input type="hidden" name="id" value={product.id} />}
           <div className="min-w-0 space-y-6">
-            <nav className="no-scrollbar sticky top-0 z-20 -mx-1 flex gap-1 overflow-x-auto bg-bg/90 px-1 py-2 backdrop-blur">
+            <nav className="no-scrollbar sticky top-14 z-20 -mx-1 flex gap-1 overflow-x-auto bg-bg/90 px-1 py-2 backdrop-blur lg:top-0">
               {SECTIONS.map(([id, label]) => (
                 <a key={id} href={`#${id}`} className="a-btn !border-transparent !py-1.5 text-xs">
                   {label}
@@ -66,7 +66,7 @@ export default function ProductForm({ product, categories, siteUrl }: { product:
             </nav>
 
             <Card title="Basics" description="What visitors see first on the product page.">
-              <div id="basics" className="scroll-mt-20 space-y-4">
+              <div id="basics" className="scroll-mt-32 space-y-4 lg:scroll-mt-20">
                 <NameSlugFields defaultName={product.name} defaultSlug={product.slug} prefix="/products/" errors={errors} onNameChange={setName} />
                 <div className="grid gap-4 sm:grid-cols-2">
                   <Field label="Model code / SKU">
@@ -86,7 +86,7 @@ export default function ProductForm({ product, categories, siteUrl }: { product:
             </Card>
 
             <Card title="Media & 3D model" description="Cover image, gallery and the GLB model used in the 3D viewer and scroll story.">
-              <div id="media" className="scroll-mt-20 grid gap-6 lg:grid-cols-2">
+              <div id="media" className="scroll-mt-32 grid gap-6 lg:scroll-mt-20 lg:grid-cols-2">
                 <Field label="Cover image">
                   <MediaPicker name="coverImage" kind="image" defaultValue={product.coverImage} aspect="aspect-square" />
                 </Field>
@@ -106,7 +106,7 @@ export default function ProductForm({ product, categories, siteUrl }: { product:
             </Card>
 
             <Card title="Scroll story" description="Each step appears as the visitor scrolls, while the 3D model turns to a new angle.">
-              <div id="story" className="scroll-mt-20">
+              <div id="story" className="scroll-mt-32 lg:scroll-mt-20">
                 <Repeater
                   name="highlights"
                   defaultValue={product.highlights.map((h) => ({ title: h.title, body: h.body, image: h.image ?? "" }))}
@@ -123,7 +123,7 @@ export default function ProductForm({ product, categories, siteUrl }: { product:
             </Card>
 
             <Card title="Features, specifications & finishes">
-              <div id="details" className="scroll-mt-20 space-y-8">
+              <div id="details" className="scroll-mt-32 space-y-8 lg:scroll-mt-20">
                 <div>
                   <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted">Features</h3>
                   <Repeater
@@ -164,7 +164,7 @@ export default function ProductForm({ product, categories, siteUrl }: { product:
             </Card>
 
             <Card title="Search engine optimisation" description="Leave fields empty to use smart fallbacks from the product content.">
-              <div id="seo" className="scroll-mt-20">
+              <div id="seo" className="scroll-mt-32 lg:scroll-mt-20">
                 <SeoPanel
                   defaults={product}
                   fallbackTitle={name || "Product name"}
@@ -175,6 +175,9 @@ export default function ProductForm({ product, categories, siteUrl }: { product:
                 />
               </div>
             </Card>
+            <div className="sticky bottom-3 z-20 flex justify-end xl:hidden">
+              <SubmitButton className="a-btn a-btn-primary !px-6 !py-2.5 shadow-2xl">{product.id ? "Save changes" : "Create product"}</SubmitButton>
+            </div>
           </div>
 
           <aside className="space-y-4 xl:sticky xl:top-4 xl:self-start">

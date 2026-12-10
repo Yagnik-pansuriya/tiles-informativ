@@ -17,6 +17,21 @@ const PAGES = [
   { path: "/contact", label: "Contact" },
 ];
 
+type AuditRow = { name: string; seoTitle: string | null; seoDescription: string | null; seoKeywords: string | null; ogImage: string | null; noIndex: boolean; shortDescription: string };
+
+// One [column label, badge] pair per audit column — shared by the table and the phone list.
+function auditBadges(p: AuditRow): [string, React.ReactNode][] {
+  const tLen = (p.seoTitle ?? p.name).length;
+  const dLen = (p.seoDescription ?? p.shortDescription).length;
+  return [
+    ["Title", <Badge key="t" tone={tLen > 60 ? "red" : p.seoTitle ? "green" : "neutral"}>{p.seoTitle ? `${tLen} chars` : "fallback"}</Badge>],
+    ["Description", <Badge key="d" tone={dLen === 0 ? "red" : dLen > 160 ? "amber" : p.seoDescription ? "green" : "neutral"}>{p.seoDescription ? `${dLen} chars` : dLen ? "fallback" : "missing"}</Badge>],
+    ["Keywords", <Badge key="k" tone={p.seoKeywords ? "green" : "amber"}>{p.seoKeywords ? p.seoKeywords.split(",").length : "none"}</Badge>],
+    ["Share image", <Badge key="o" tone={p.ogImage ? "green" : "neutral"}>{p.ogImage ? "custom" : "cover"}</Badge>],
+    ["Index", p.noIndex ? <Badge key="i" tone="amber">noindex</Badge> : <Badge key="i" tone="green">index</Badge>],
+  ];
+}
+
 export default async function SeoAdmin() {
   const [{ seo }, pageRows, products] = await Promise.all([
     getSettings(),
@@ -62,7 +77,24 @@ export default async function SeoAdmin() {
       </div>
 
       <Card title="Product SEO audit" description="Click a product to edit its SEO." className="mt-10">
-        <div className="overflow-x-auto">
+        <ul className="divide-y divide-line md:hidden">
+          {products.map((p) => (
+            <li key={p.id} className="py-3">
+              <Link href={`/admin/products/${p.id}#seo`} className="font-medium hover:text-primary">
+                {p.name}
+              </Link>
+              {!p.isPublished && <span className="ml-2 text-xs text-muted">(draft)</span>}
+              <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1.5 text-xs text-muted">
+                {auditBadges(p).map(([label, badge]) => (
+                  <span key={label} className="inline-flex items-center gap-1">
+                    {label} {badge}
+                  </span>
+                ))}
+              </div>
+            </li>
+          ))}
+        </ul>
+        <div className="hidden overflow-x-auto md:block">
           <table className="w-full min-w-[640px] text-sm">
             <thead className="text-left text-xs text-muted">
               <tr>
@@ -75,33 +107,19 @@ export default async function SeoAdmin() {
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
-              {products.map((p) => {
-                const tLen = (p.seoTitle ?? p.name).length;
-                const dLen = (p.seoDescription ?? p.shortDescription).length;
-                return (
-                  <tr key={p.id}>
-                    <td className="py-2.5">
-                      <Link href={`/admin/products/${p.id}#seo`} className="hover:text-primary">
-                        {p.name}
-                      </Link>
-                      {!p.isPublished && <span className="ml-2 text-xs text-muted">(draft)</span>}
-                    </td>
-                    <td>
-                      <Badge tone={tLen > 60 ? "red" : p.seoTitle ? "green" : "neutral"}>{p.seoTitle ? `${tLen} chars` : "fallback"}</Badge>
-                    </td>
-                    <td>
-                      <Badge tone={dLen === 0 ? "red" : dLen > 160 ? "amber" : p.seoDescription ? "green" : "neutral"}>{p.seoDescription ? `${dLen} chars` : dLen ? "fallback" : "missing"}</Badge>
-                    </td>
-                    <td>
-                      <Badge tone={p.seoKeywords ? "green" : "amber"}>{p.seoKeywords ? p.seoKeywords.split(",").length : "none"}</Badge>
-                    </td>
-                    <td>
-                      <Badge tone={p.ogImage ? "green" : "neutral"}>{p.ogImage ? "custom" : "cover"}</Badge>
-                    </td>
-                    <td>{p.noIndex ? <Badge tone="amber">noindex</Badge> : <Badge tone="green">index</Badge>}</td>
-                  </tr>
-                );
-              })}
+              {products.map((p) => (
+                <tr key={p.id}>
+                  <td className="py-2.5">
+                    <Link href={`/admin/products/${p.id}#seo`} className="hover:text-primary">
+                      {p.name}
+                    </Link>
+                    {!p.isPublished && <span className="ml-2 text-xs text-muted">(draft)</span>}
+                  </td>
+                  {auditBadges(p).map(([label, badge]) => (
+                    <td key={label}>{badge}</td>
+                  ))}
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>

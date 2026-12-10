@@ -38,7 +38,7 @@ export default function AppearanceForm({ initial }: { initial: Pick<SiteSettings
         };
         return (
           <div className="grid gap-6 xl:grid-cols-[1fr_380px]">
-            <div className="space-y-6">
+            <div className="min-w-0 space-y-6">
               <Card title="Brand" description="Name and logo appear in the header, footer, titles and structured data.">
                 <div className="grid gap-4 sm:grid-cols-2">
                   <Field label="Site / brand name">
@@ -141,19 +141,19 @@ export default function AppearanceForm({ initial }: { initial: Pick<SiteSettings
             <aside className="xl:sticky xl:top-4 xl:self-start">
               <p className="mb-2 text-xs text-muted">Live preview</p>
               <div className="overflow-hidden rounded-2xl border border-line" style={{ background: t.background, color: t.foreground, fontFamily: fontCss(t.fontBody) }}>
-                <div className="flex items-center justify-between px-5 py-4">
-                  <span style={{ fontFamily: fontCss(t.fontHeading) }} className="text-lg tracking-[0.15em]">
+                <div className="flex items-center justify-between gap-3 px-4 py-4 sm:px-5">
+                  <span style={{ fontFamily: fontCss(t.fontHeading) }} className="min-w-0 truncate text-lg tracking-[0.15em]">
                     {v.brand.siteName}
                   </span>
-                  <span className="rounded-full px-3 py-1 text-[0.65rem] font-semibold" style={{ background: t.primary, color: t.background }}>
+                  <span className="shrink-0 rounded-full px-3 py-1 text-[0.65rem] font-semibold" style={{ background: t.primary, color: t.background }}>
                     Visit showroom
                   </span>
                 </div>
-                <div className="px-5 pb-6 pt-8">
+                <div className="px-4 pb-6 pt-8 sm:px-5">
                   <p className="text-[0.6rem] uppercase tracking-[0.3em]" style={{ color: t.primary }}>
                     New collection
                   </p>
-                  <p className="mt-2 text-4xl leading-none" style={{ fontFamily: fontCss(t.fontHeading) }}>
+                  <p className="mt-2 text-3xl leading-none sm:text-4xl" style={{ fontFamily: fontCss(t.fontHeading) }}>
                     Ceramic, sculpted for calm
                   </p>
                   <p className="mt-3 text-xs" style={{ color: t.muted }}>

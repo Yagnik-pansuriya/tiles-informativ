@@ -36,11 +36,11 @@ export function CreateUserForm() {
 
 export function ResetPasswordForm({ id }: { id: string }) {
   return (
-    <ActionForm action={resetUserPasswordAction} className="flex gap-2">
+    <ActionForm action={resetUserPasswordAction} className="flex w-full gap-2 sm:w-auto">
       {() => (
         <>
           <input type="hidden" name="id" value={id} />
-          <input name="password" type="password" autoComplete="new-password" placeholder="New password" className="a-input !w-40 !py-1.5" />
+          <input name="password" type="password" autoComplete="new-password" placeholder="New password" className="a-input min-w-0 flex-1 !py-1.5 sm:!w-40 sm:flex-none" />
           <SubmitButton className="a-btn !py-1.5">Reset</SubmitButton>
         </>
       )}

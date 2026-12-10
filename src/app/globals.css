@@ -607,4 +607,15 @@ body {
     color: color-mix(in oklab, var(--fg) 80%, transparent);
     margin-bottom: 0.4rem;
   }
+  /* Phones: 16px inputs stop iOS from zooming on focus; bigger tap targets. */
+  @media (max-width: 639px) {
+    .admin-root input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]),
+    .admin-root select,
+    .admin-root textarea {
+      font-size: 16px;
+    }
+    .a-btn {
+      min-height: 2.25rem;
+    }
+  }
 }
