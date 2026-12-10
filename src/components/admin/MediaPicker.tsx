@@ -74,7 +74,7 @@ export default function MediaPicker({
           aria-label="Media URL"
         />
       </div>
-      {error && <p className="mt-1.5 text-xs text-red-400">{error}</p>}
+      {error && <p className="mt-1.5 text-xs text-red-600">{error}</p>}
       {open && (
         <MediaLibrary
           kind={kind}

@@ -63,11 +63,11 @@ export default function HeroForm({ slide }: { slide: HeroFormValue }) {
                 style={{ background: `linear-gradient(${align === "center" ? "180deg" : "90deg"}, rgba(11,12,14,${Math.min(1, overlay + 0.3)}) 0%, rgba(11,12,14,${overlay}) 45%, transparent 100%)` }}
               />
               <div className={clsx("absolute inset-0 flex flex-col justify-center p-6 md:p-10", align === "center" && "items-center text-center")}>
-                <p className="text-[0.6rem] uppercase tracking-[0.3em] text-primary">{eyebrow}</p>
-                <p className="mt-2 max-w-md font-[family-name:var(--f-cormorant)] text-3xl leading-none md:text-5xl">{title || "Slide title"}</p>
+                <p className="text-[0.6rem] uppercase tracking-[0.3em] text-amber-300">{eyebrow}</p>
+                <p className="mt-2 max-w-md font-[family-name:var(--f-cormorant)] text-3xl leading-none text-white md:text-5xl">{title || "Slide title"}</p>
                 <p className="mt-3 max-w-sm text-xs text-white/70">{subtitle}</p>
               </div>
-              <span className="absolute right-3 top-3 rounded bg-black/60 px-2 py-0.5 text-[0.65rem]">Preview</span>
+              <span className="absolute right-3 top-3 rounded bg-black/60 px-2 py-0.5 text-[0.65rem] text-white">Preview</span>
             </div>
 
             <Card title="Text">
@@ -107,7 +107,7 @@ export default function HeroForm({ slide }: { slide: HeroFormValue }) {
                         setType(t.value);
                         setMedia("");
                       }}
-                      className={clsx("rounded-lg px-2 py-1.5 text-xs", type === t.value ? "bg-primary text-black" : "text-muted hover:text-fg")}
+                      className={clsx("rounded-lg px-2 py-1.5 text-xs", type === t.value ? "bg-primary text-white" : "text-muted hover:text-fg")}
                     >
                       {t.label}
                     </button>

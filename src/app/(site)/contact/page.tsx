@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import PageHeader from "@/components/site/PageHeader";
+import PageTransition from "@/components/site/PageTransition";
 import SocialIcons from "@/components/site/SocialIcons";
 import { getPageSeo, getSettings } from "@/lib/data";
 import { buildMetadata } from "@/lib/seo";
@@ -28,24 +29,32 @@ export default async function ContactPage() {
   ].filter((c) => c.value);
 
   return (
-    <>
+    <PageTransition>
       <PageHeader eyebrow="Contact" title={seo?.title || "Visit the experience centre"} intro={seo?.description || undefined} />
-      <section className="container-x grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <section className="container-x grid gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
         {cards.map((c, i) => {
           const inner = (
             <>
-              <p className="text-eyebrow text-primary">{c.label}</p>
-              <p className="mt-4 whitespace-pre-line font-display text-2xl leading-snug md:text-3xl">{c.value}</p>
+              <div className="flex items-center justify-between">
+                <p className="text-eyebrow text-primary">{c.label}</p>
+                {c.href && (
+                  <span className="flex h-10 w-10 -rotate-45 items-center justify-center rounded-full border border-line transition-all duration-500 group-hover:rotate-0 group-hover:border-primary group-hover:bg-primary group-hover:text-bg">
+                    →
+                  </span>
+                )}
+              </div>
+              <p className="mt-10 whitespace-pre-line font-display text-2xl leading-snug md:text-3xl">{c.value}</p>
             </>
           );
+          const card = "spotlight group block h-full overflow-hidden rounded-[var(--radius)] border border-line bg-surface/50 p-8 transition-colors duration-500";
           return (
-            <div key={c.label} data-reveal style={{ "--d": `${(i % 3) * 80}ms` } as React.CSSProperties}>
+            <div key={c.label} data-reveal="tile" style={{ "--d": `${(i % 3) * 100}ms` } as React.CSSProperties}>
               {c.href ? (
-                <a href={c.href} target={c.href.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer" className="block h-full rounded-[var(--radius)] border border-line p-8 transition hover:border-primary">
+                <a href={c.href} target={c.href.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer" className={`${card} hover:border-primary`}>
                   {inner}
                 </a>
               ) : (
-                <div className="h-full rounded-[var(--radius)] border border-line p-8">{inner}</div>
+                <div className={card}>{inner}</div>
               )}
             </div>
           );
@@ -55,16 +64,18 @@ export default async function ContactPage() {
         <SocialIcons social={social} />
       </div>
       {contact.mapEmbedUrl && (
-        <div className="container-x mt-16" data-reveal>
-          <iframe
-            src={contact.mapEmbedUrl}
-            title="Showroom location map"
-            className="h-[460px] w-full rounded-[var(--radius)] border border-line grayscale"
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
-          />
+        <div className="container-x mt-16" data-reveal="clip">
+          <div>
+            <iframe
+              src={contact.mapEmbedUrl}
+              title="Showroom location map"
+              className="h-[460px] w-full rounded-[var(--radius)] border border-line grayscale transition duration-700 hover:grayscale-0"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+            />
+          </div>
         </div>
       )}
-    </>
+    </PageTransition>
   );
 }

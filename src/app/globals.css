@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Theme tokens are injected from Admin → Settings → Theme (see src/app/layout.tsx).
+/* Theme tokens are injected from Admin → Brand & theme (see src/app/layout.tsx).
    These defaults only apply if settings fail to load. */
 :root {
   --bg: #0b0c0e;
@@ -14,6 +14,7 @@
   --font-body: var(--f-manrope);
   --line: color-mix(in oklab, var(--fg) 12%, transparent);
   --header-h: 76px;
+  --glow: color-mix(in oklab, var(--primary) 35%, transparent);
 }
 
 @theme inline {
@@ -51,81 +52,210 @@ body {
 }
 
 @layer components {
-.font-display {
-  font-family: var(--font-heading), ui-serif, Georgia, serif;
-  letter-spacing: -0.01em;
+  .font-display {
+    font-family: var(--font-heading), ui-serif, Georgia, serif;
+    letter-spacing: -0.015em;
+  }
+
+  /* Fluid type scale */
+  .text-mega {
+    font-size: clamp(3.2rem, 11vw, 12rem);
+    line-height: 0.86;
+    letter-spacing: -0.035em;
+  }
+  .text-hero {
+    font-size: clamp(2.7rem, 7.4vw, 8rem);
+    line-height: 0.92;
+    letter-spacing: -0.025em;
+  }
+  .text-h1 {
+    font-size: clamp(2.3rem, 5.2vw, 5rem);
+    line-height: 0.98;
+    letter-spacing: -0.02em;
+  }
+  .text-h2 {
+    font-size: clamp(1.8rem, 3.6vw, 3.4rem);
+    line-height: 1.04;
+  }
+  .text-eyebrow {
+    font-size: 0.72rem;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+  }
+
+  .container-x {
+    width: 100%;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding-inline: clamp(1rem, 4vw, 3.5rem);
+  }
+
+  .hairline {
+    border-color: var(--line);
+  }
+
+  /* Eyebrow with a small glowing dot */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: color-mix(in oklab, var(--surface) 60%, transparent);
+    padding: 0.45rem 0.95rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  .chip::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--primary);
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--primary) 22%, transparent);
+    animation: pulse-dot 2.4s ease-in-out infinite;
+  }
+
+  .btn-primary {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    border-radius: 999px;
+    background: var(--primary);
+    color: var(--bg);
+    padding: 0.95rem 1.7rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    transition: transform 0.5s var(--ease-out-expo), box-shadow 0.5s;
+  }
+  /* Fill sweeps up from the bottom on hover */
+  .btn-primary::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--fg);
+    border-radius: inherit;
+    transform: translateY(101%);
+    transition: transform 0.55s var(--ease-out-expo);
+  }
+  .btn-primary:hover::after {
+    transform: none;
+  }
+  .btn-primary:hover {
+    box-shadow: 0 18px 50px -14px var(--glow);
+  }
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    border-radius: 999px;
+    border: 1px solid color-mix(in oklab, var(--fg) 22%, transparent);
+    padding: 0.95rem 1.7rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: background 0.3s, border-color 0.3s, color 0.3s;
+  }
+  .btn-ghost:hover {
+    background: color-mix(in oklab, var(--fg) 7%, transparent);
+    border-color: color-mix(in oklab, var(--fg) 45%, transparent);
+  }
+  .icon-btn {
+    display: inline-flex;
+    height: 2.9rem;
+    width: 2.9rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    transition: border-color 0.3s, color 0.3s, background 0.3s;
+  }
+  .icon-btn:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
+  .glass {
+    background: color-mix(in oklab, var(--surface) 55%, transparent);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    border: 1px solid var(--line);
+  }
+
+  /* Signature motif: an arched niche, like a washroom alcove */
+  .arch {
+    border-radius: 999px 999px var(--radius) var(--radius);
+  }
+
+  /* Outlined display text */
+  .text-outline {
+    color: transparent;
+    -webkit-text-stroke: 1px color-mix(in oklab, var(--fg) 55%, transparent);
+  }
+
+  /* Pointer-following spotlight for cards (sets --mx/--my from JS) */
+  .spotlight {
+    position: relative;
+    isolation: isolate;
+  }
+  .spotlight::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    opacity: 0;
+    transition: opacity 0.4s;
+    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), color-mix(in oklab, var(--primary) 16%, transparent), transparent 60%);
+  }
+  .spotlight:hover::before {
+    opacity: 1;
+  }
+
+  /* Soft animated glow used behind page headers and the CTA */
+  .aura {
+    position: absolute;
+    border-radius: 999px;
+    filter: blur(70px);
+    opacity: 0.55;
+    pointer-events: none;
+    animation: aura-drift 16s ease-in-out infinite alternate;
+  }
 }
 
-/* Fluid type scale */
-.text-hero {
-  font-size: clamp(2.6rem, 7.2vw, 7.5rem);
-  line-height: 0.95;
+@keyframes pulse-dot {
+  0%, 100% { box-shadow: 0 0 0 3px color-mix(in oklab, var(--primary) 25%, transparent); }
+  50% { box-shadow: 0 0 0 7px color-mix(in oklab, var(--primary) 0%, transparent); }
 }
-.text-h1 {
-  font-size: clamp(2.2rem, 5vw, 4.75rem);
-  line-height: 1;
+@keyframes aura-drift {
+  from { transform: translate3d(-6%, -4%, 0) scale(1); }
+  to { transform: translate3d(8%, 6%, 0) scale(1.15); }
 }
-.text-h2 {
-  font-size: clamp(1.8rem, 3.6vw, 3.4rem);
-  line-height: 1.05;
+@keyframes spin-slow {
+  to { transform: rotate(360deg); }
 }
-.text-eyebrow {
-  font-size: 0.72rem;
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
+@keyframes rise {
+  from { opacity: 0; transform: translate3d(0, 28px, 0); }
+  to { opacity: 1; transform: none; }
 }
-
-.container-x {
-  width: 100%;
-  max-width: 1440px;
-  margin-inline: auto;
-  padding-inline: clamp(1rem, 4vw, 3.5rem);
+@keyframes word-up {
+  from { transform: translate3d(0, 110%, 0) rotate(4deg); }
+  to { transform: none; }
 }
-
-.hairline {
-  border-color: var(--line);
+@keyframes border-spin {
+  to { --angle: 360deg; }
 }
-
-.btn-primary {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  border-radius: 999px;
-  background: var(--primary);
-  color: var(--bg);
-  padding: 0.9rem 1.6rem;
-  font-size: 0.875rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  transition: transform 0.4s var(--ease-out-expo), box-shadow 0.4s;
-}
-.btn-primary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 14px 40px -12px color-mix(in oklab, var(--primary) 70%, transparent);
-}
-.btn-ghost {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  border-radius: 999px;
-  border: 1px solid color-mix(in oklab, var(--fg) 25%, transparent);
-  padding: 0.9rem 1.6rem;
-  font-size: 0.875rem;
-  font-weight: 500;
-  transition: background 0.3s, border-color 0.3s;
-}
-.btn-ghost:hover {
-  background: color-mix(in oklab, var(--fg) 8%, transparent);
-  border-color: color-mix(in oklab, var(--fg) 45%, transparent);
-}
-
-.glass {
-  background: color-mix(in oklab, var(--surface) 55%, transparent);
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-  border: 1px solid var(--line);
-}
-
+@property --angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
 }
 
 /* Film grain overlay (toggle in Admin → Theme) */
@@ -135,7 +265,7 @@ body {
   inset: -50%;
   z-index: 60;
   pointer-events: none;
-  opacity: 0.045;
+  opacity: 0.04;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   animation: grain 8s steps(10) infinite;
 }
@@ -147,6 +277,167 @@ body {
   80% { transform: translate(5%, 2%); }
 }
 
+/* ---------- Scroll reveals ----------
+   RevealObserver adds [data-in] when an element enters the viewport.
+   Hidden only when JS is running (html.js), with a failsafe in the root layout. */
+.js [data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 46px, 0);
+  transition:
+    opacity 1.1s var(--ease-out-expo),
+    transform 1.3s var(--ease-out-expo),
+    filter 1.1s var(--ease-out-expo);
+  transition-delay: var(--d, 0ms);
+}
+.js [data-reveal="fade"] { transform: none; }
+.js [data-reveal="scale"] { transform: scale(0.92); }
+.js [data-reveal="blur"] { transform: translate3d(0, 20px, 0); filter: blur(14px); }
+/* Tiles flip down into place, like tiles being laid on a wall */
+.js [data-reveal="tile"] {
+  transform: perspective(1400px) rotateX(-68deg) translate3d(0, 60px, 0);
+  transform-origin: 50% 0%;
+  transition-duration: 1s, 1.4s, 1s;
+}
+/* The clip goes on the child: an element clipped to nothing never reports as intersecting. */
+.js [data-reveal="clip"] {
+  opacity: 1;
+  transform: none;
+}
+.js [data-reveal="clip"] > * {
+  clip-path: inset(100% 0 0 0 round var(--radius));
+  transition: clip-path 1.5s var(--ease-out-expo);
+  transition-delay: var(--d, 0ms);
+}
+.js [data-reveal][data-in] {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+.js [data-reveal="clip"][data-in] > * {
+  clip-path: inset(0 0 0 0 round var(--radius));
+}
+/* Word-by-word heading reveal (SplitHeading) */
+.split-word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+.split-word > span {
+  display: inline-block;
+  transform-origin: 0 100%;
+}
+.js [data-reveal="words"] { opacity: 1; transform: none; }
+.js [data-reveal="words"] .split-word > span {
+  transform: translate3d(0, 110%, 0) rotate(5deg);
+  transition: transform 1.2s var(--ease-out-expo);
+  transition-delay: calc(var(--d, 0ms) + var(--i, 0) * 60ms);
+}
+.js [data-reveal="words"][data-in] .split-word > span {
+  transform: none;
+}
+
+/* Hero headline (animates on mount, not on scroll) */
+.word-in > .split-word > span {
+  animation: word-up 1.2s var(--ease-out-expo) both;
+  animation-delay: calc(var(--d, 0ms) + var(--i, 0) * 70ms);
+}
+.rise-in {
+  animation: rise 1.1s var(--ease-out-expo) both;
+  animation-delay: var(--d, 0ms);
+}
+
+/* Scroll-linked word highlight (ScrollText): JS sets --p per word */
+.scroll-word {
+  opacity: calc(0.16 + var(--p, 0) * 0.84);
+  transition: opacity 0.2s linear;
+}
+
+/* ---------- Custom cursor ---------- */
+.cursor-dot,
+.cursor-ring {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 90;
+  pointer-events: none;
+  border-radius: 999px;
+  will-change: transform;
+}
+.cursor-dot {
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  background: var(--primary);
+}
+.cursor-ring {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  margin: -19px 0 0 -19px;
+  border: 1px solid color-mix(in oklab, var(--fg) 40%, transparent);
+  color: var(--bg);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  transition:
+    width 0.45s var(--ease-out-expo),
+    height 0.45s var(--ease-out-expo),
+    margin 0.45s var(--ease-out-expo),
+    background 0.3s,
+    border-color 0.3s,
+    opacity 0.3s;
+}
+.cursor-ring[data-state="link"] {
+  width: 64px;
+  height: 64px;
+  margin: -32px 0 0 -32px;
+  border-color: var(--primary);
+  background: color-mix(in oklab, var(--primary) 12%, transparent);
+}
+.cursor-ring[data-state="view"] {
+  width: 92px;
+  height: 92px;
+  margin: -46px 0 0 -46px;
+  border-color: transparent;
+  background: var(--primary);
+}
+.cursor-ring[data-hidden],
+.cursor-dot[data-hidden] {
+  opacity: 0;
+}
+@media (hover: none), (pointer: coarse) {
+  .cursor-dot,
+  .cursor-ring {
+    display: none;
+  }
+}
+
+/* ---------- Intro loader ----------
+   Shown once per browser session; the boot script in the root layout adds .intro-seen. */
+.intro-seen .preloader {
+  display: none;
+}
+.preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  transition: clip-path 1.1s var(--ease-out-expo);
+  clip-path: inset(0 0 0 0);
+}
+.preloader[data-done] {
+  clip-path: inset(0 0 100% 0);
+  pointer-events: none;
+}
+
+/* ---------- Marquee ---------- */
 @keyframes marquee {
   from { transform: translateX(0); }
   to { transform: translateX(-50%); }
@@ -155,68 +446,54 @@ body {
   animation: marquee 38s linear infinite;
 }
 
-/* Scroll reveals: RevealObserver adds [data-in] when an element enters the viewport.
-   Hidden only when JS is running (html.js), with a failsafe in the root layout. */
-.js [data-reveal] {
-  opacity: 0;
-  transform: translate3d(0, 42px, 0);
-  transition:
-    opacity 1.1s var(--ease-out-expo),
-    transform 1.3s var(--ease-out-expo);
-  transition-delay: var(--d, 0ms);
+/* ---------- Page transitions (React <ViewTransition>) ---------- */
+::view-transition-old(.page-out) {
+  animation: 260ms ease-in both vt-fade-out;
 }
-.js [data-reveal="fade"] { transform: none; }
-.js [data-reveal="scale"] { transform: scale(0.94); }
-/* The clip goes on the child: an element clipped to nothing never reports as intersecting. */
-.js [data-reveal="clip"] {
-  opacity: 1;
-  transform: none;
+::view-transition-new(.page-in) {
+  animation: 620ms var(--ease-out-expo) 120ms both vt-rise-in;
 }
-.js [data-reveal="clip"] > * {
-  clip-path: inset(100% 0 0 0);
-  transition: clip-path 1.4s var(--ease-out-expo);
-  transition-delay: var(--d, 0ms);
+::view-transition-group(.morph) {
+  animation-duration: 700ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
 }
-.js [data-reveal][data-in] {
-  opacity: 1;
-  transform: none;
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 50;
 }
-.js [data-reveal="clip"][data-in] > * {
-  clip-path: inset(0 0 0 0);
+@keyframes vt-fade-out {
+  to { opacity: 0; transform: translateY(-12px); }
 }
-/* Word-by-word heading reveal (SplitHeading) */
-.split-word {
-  display: inline-block;
-  overflow: hidden;
-  vertical-align: top;
-  padding-bottom: 0.08em;
-  margin-bottom: -0.08em;
-}
-.split-word > span {
-  display: inline-block;
-}
-.js [data-reveal="words"] { opacity: 1; transform: none; }
-.js [data-reveal="words"] .split-word > span {
-  transform: translate3d(0, 105%, 0);
-  transition: transform 1.2s var(--ease-out-expo);
-  transition-delay: calc(var(--d, 0ms) + var(--i, 0) * 55ms);
-}
-.js [data-reveal="words"][data-in] .split-word > span {
-  transform: none;
+@keyframes vt-rise-in {
+  from { opacity: 0; transform: translateY(26px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .animate-marquee,
-  .grain::after {
+  .grain::after,
+  .aura,
+  .chip::before {
     animation: none;
   }
   .js [data-reveal],
   .js [data-reveal="clip"] > *,
-  .js [data-reveal] .split-word > span {
+  .js [data-reveal] .split-word > span,
+  .word-in > .split-word > span,
+  .rise-in {
     opacity: 1 !important;
     transform: none !important;
     clip-path: none !important;
+    filter: none !important;
     transition: none !important;
+    animation: none !important;
+  }
+  .scroll-word {
+    opacity: 1;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }
 
@@ -227,22 +504,28 @@ body {
   scrollbar-width: none;
 }
 
-/* ---------- Admin panel (fixed palette, independent of the public theme) ---------- */
+/* ---------- Admin panel (fixed light palette, independent of the public theme) ---------- */
 .admin-root {
-  --bg: #0d0e11;
-  --surface: #15171c;
-  --fg: #ecebe8;
-  --muted: #8c909a;
-  --primary: #d6b98c;
-  --accent: #7fb2c9;
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --fg: #171a21;
+  --muted: #687082;
+  --primary: #4f46e5;
+  --accent: #0ea5e9;
   --radius: 12px;
-  --line: rgba(255, 255, 255, 0.08);
+  --line: #e4e7ec;
   --font-body: var(--f-inter);
   --font-heading: var(--f-inter);
-  background: var(--bg);
+  background:
+    radial-gradient(900px 500px at 100% -10%, color-mix(in oklab, var(--primary) 7%, transparent), transparent 70%),
+    var(--bg);
   color: var(--fg);
   font-family: var(--f-inter), ui-sans-serif, system-ui, sans-serif;
-  color-scheme: dark;
+  color-scheme: light;
+}
+.admin-root ::selection {
+  background: color-mix(in oklab, var(--primary) 25%, transparent);
+  color: var(--fg);
 }
 
 @layer components {
@@ -250,23 +533,27 @@ body {
     width: 100%;
     border-radius: 10px;
     border: 1px solid var(--line);
-    background: color-mix(in oklab, var(--fg) 4%, transparent);
+    background: #fff;
     padding: 0.6rem 0.8rem;
     font-size: 0.875rem;
     outline: none;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
     transition: border-color 0.2s, box-shadow 0.2s;
   }
   .a-input:focus {
-    border-color: color-mix(in oklab, var(--primary) 70%, transparent);
-    box-shadow: 0 0 0 3px color-mix(in oklab, var(--primary) 18%, transparent);
+    border-color: color-mix(in oklab, var(--primary) 60%, transparent);
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--primary) 14%, transparent);
   }
   .a-input[aria-invalid="true"] {
     border-color: #e5484d;
   }
   .a-card {
-    border-radius: 14px;
+    border-radius: 16px;
     border: 1px solid var(--line);
     background: var(--surface);
+    box-shadow:
+      0 1px 2px rgba(16, 24, 40, 0.04),
+      0 8px 24px -12px rgba(16, 24, 40, 0.08);
   }
   .a-btn {
     display: inline-flex;
@@ -278,11 +565,17 @@ body {
     font-size: 0.8125rem;
     font-weight: 500;
     border: 1px solid var(--line);
-    transition: background 0.2s, border-color 0.2s, opacity 0.2s;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+    transition: background 0.2s, border-color 0.2s, opacity 0.2s, box-shadow 0.2s, transform 0.2s;
     white-space: nowrap;
   }
   .a-btn:hover {
-    background: color-mix(in oklab, var(--fg) 7%, transparent);
+    background: #f8f9fb;
+    border-color: #d0d5dd;
+  }
+  .a-btn:active {
+    transform: translateY(1px);
   }
   .a-btn:disabled {
     opacity: 0.5;
@@ -291,18 +584,21 @@ body {
   .a-btn-primary {
     background: var(--primary);
     border-color: var(--primary);
-    color: #111;
+    color: #fff;
     font-weight: 600;
+    box-shadow: 0 6px 16px -6px color-mix(in oklab, var(--primary) 60%, transparent);
   }
   .a-btn-primary:hover {
-    background: color-mix(in oklab, var(--primary) 88%, white);
+    background: color-mix(in oklab, var(--primary) 88%, black);
+    border-color: color-mix(in oklab, var(--primary) 88%, black);
   }
   .a-btn-danger {
-    color: #ff8a8a;
-    border-color: rgba(229, 72, 77, 0.35);
+    color: #c0262d;
+    border-color: #f5c2c4;
   }
   .a-btn-danger:hover {
-    background: rgba(229, 72, 77, 0.12);
+    background: #fff1f1;
+    border-color: #ef9a9e;
   }
   .a-label {
     display: block;

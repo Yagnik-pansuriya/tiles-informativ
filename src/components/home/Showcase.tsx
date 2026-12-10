@@ -5,9 +5,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import clsx from "clsx";
+import Magnetic from "@/components/site/Magnetic";
+import SplitHeading, { SplitWords } from "@/components/site/SplitHeading";
+import type { TurntableState } from "@/components/three/Turntable";
+import { useScrollProgress } from "@/lib/use-scroll-progress";
 
-const Stage = dynamic(() => import("@/components/three/Stage"), { ssr: false });
-const ShowcaseModels = dynamic(() => import("@/components/three/ShowcaseModels"), { ssr: false });
+const Turntable = dynamic(() => import("@/components/three/Turntable"), { ssr: false });
 
 export type ShowcaseItem = {
   slug: string;
@@ -22,112 +25,116 @@ export type ShowcaseItem = {
   specs: { label: string; value: string }[];
 };
 
-// Featured products: normal page flow (no scroll pinning). Product photo by default, optional live 3D,
-// thumbnails + arrows to switch, gentle auto-advance that stops on interaction.
-export default function Showcase({
-  items,
-  eyebrow,
-  title,
-  accent,
-  enable3d,
-}: {
-  items: ShowcaseItem[];
-  eyebrow: string;
-  title: string;
-  accent: string;
-  enable3d: boolean;
-}) {
-  const pointer = useRef({ x: 0, y: 0 });
-  const [active, setActive] = useState(0);
-  const [view3d, setView3d] = useState(false);
-  const [paused, setPaused] = useState(false);
-  const count = items.length;
+// Scroll distance per product while the section stays on screen.
+const STEP_SVH = 55;
 
+// "Potter's wheel": featured products stand on a turntable that scrolling turns, bringing each
+// piece to the front. Uses live 3D when every item has a model, otherwise a CSS 3D ring of photos.
+export default function Showcase({ items, eyebrow, title, accent, enable3d }: { items: ShowcaseItem[]; eyebrow: string; title: string; accent: string; enable3d: boolean }) {
+  const section = useRef<HTMLElement>(null);
+  const ring = useRef<HTMLDivElement>(null);
+  const wheel = useRef<TurntableState>({ position: 0, pointerX: 0, pointerY: 0 });
+  const [active, setActive] = useState(0);
+  const [near, setNear] = useState(false);
+  const [onScreen, setOnScreen] = useState(false);
+  const count = items.length;
+  const use3d = enable3d && count > 0 && items.every((i) => i.modelUrl);
+
+  useScrollProgress(section, (p) => {
+    const position = p * Math.max(0, count - 1);
+    wheel.current.position = position;
+    setActive(Math.round(position));
+    ring.current?.style.setProperty("--pos", String(position));
+  });
+
+  // Mount the canvas shortly before the section arrives; pause it once it has left.
   useEffect(() => {
-    if (paused || view3d || count < 2) return;
-    const id = window.setInterval(() => setActive((a) => (a + 1) % count), 6500);
-    return () => window.clearInterval(id);
-  }, [paused, view3d, count]);
+    if (!section.current) return;
+    const pre = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: "100% 0px" });
+    const vis = new IntersectionObserver(([e]) => setOnScreen(e.isIntersecting));
+    pre.observe(section.current);
+    vis.observe(section.current);
+    return () => {
+      pre.disconnect();
+      vis.disconnect();
+    };
+  }, []);
 
   if (!count) return null;
   const item = items[active];
-  const can3d = enable3d && !!item.modelUrl;
-  const go = (i: number) => {
-    setPaused(true);
-    setActive((i + count) % count);
+
+  const goTo = (i: number) => {
+    const el = section.current;
+    if (!el) return;
+    const top = el.getBoundingClientRect().top + window.scrollY;
+    window.scrollTo({ top: top + (i / Math.max(1, count - 1)) * (el.offsetHeight - window.innerHeight), behavior: "smooth" });
   };
   const onPointerMove = (e: React.PointerEvent) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    pointer.current = { x: ((e.clientX - r.left) / r.width) * 2 - 1, y: ((e.clientY - r.top) / r.height) * 2 - 1 };
+    wheel.current.pointerX = (e.clientX / window.innerWidth) * 2 - 1;
+    wheel.current.pointerY = (e.clientY / window.innerHeight) * 2 - 1;
   };
 
   return (
-    <section className="relative py-20 md:py-28" aria-label={title}>
-      <div className="container-x">
-        <p className="text-eyebrow text-primary" data-reveal>{eyebrow}</p>
-        <h2 className="font-display text-h2 mt-3 max-w-xl" data-reveal>{title}</h2>
+    <section ref={section} className="relative" style={{ height: `${100 + Math.max(0, count - 1) * STEP_SVH}svh` }} aria-label={title} onPointerMove={onPointerMove}>
+      <div className="sticky top-0 flex h-[100svh] flex-col overflow-hidden pt-[calc(var(--header-h)+1.5rem)] md:pt-[calc(var(--header-h)+2.5rem)]">
+        <div className="container-x flex items-end justify-between gap-6">
+          <div>
+            <p className="chip" data-reveal>
+              {eyebrow}
+            </p>
+            <SplitHeading text={title} className="font-display text-h2 mt-4 max-w-xl" />
+          </div>
+          <p className="hidden font-display text-[clamp(4rem,9vw,9rem)] leading-none text-outline lg:block" aria-hidden>
+            {String(active + 1).padStart(2, "0")}
+          </p>
+        </div>
 
-        <div className="mt-12 grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
+        <div className="container-x grid min-h-0 flex-1 grid-rows-[1fr_auto] gap-4 pb-6 lg:grid-cols-12 lg:grid-rows-1 lg:gap-10 lg:pb-10">
           {/* Visual */}
-          <div className="lg:col-span-7">
-            <div
-              className="relative aspect-square max-h-[70svh] w-full overflow-hidden rounded-[var(--radius)] border border-line bg-surface"
-              onPointerMove={onPointerMove}
-            >
-              {view3d && can3d ? (
-                <Stage accent={accent} camera={[1.5, 1.0, 2.2]} className="!absolute inset-0">
-                  <ShowcaseModels key={item.slug} items={[{ url: item.modelUrl!, scale: item.modelScale }]} active={0} pointer={pointer} />
-                </Stage>
-              ) : (
-                items.map(
-                  (it, i) =>
-                    it.coverImage && (
-                      <Image
-                        key={it.slug}
-                        src={it.coverImage}
-                        alt={it.name}
-                        fill
-                        priority={i === 0}
-                        sizes="(min-width: 1024px) 58vw, 100vw"
-                        className={clsx("object-cover transition-opacity duration-700", i === active ? "opacity-100" : "opacity-0")}
-                      />
-                    ),
-                )
-              )}
-              {can3d && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setView3d((v) => !v);
-                    setPaused(true);
-                  }}
-                  className="absolute bottom-4 left-4 z-10 rounded-full border border-line bg-bg/80 px-4 py-2 text-xs uppercase tracking-widest backdrop-blur transition hover:border-primary hover:text-primary"
+          <div className="relative min-h-0 lg:col-span-7">
+            <div aria-hidden className="absolute inset-x-[8%] bottom-[6%] top-[12%] rounded-full opacity-60 blur-3xl" style={{ background: "radial-gradient(closest-side, color-mix(in oklab, var(--primary) 30%, transparent), transparent)" }} />
+            {use3d ? (
+              near && <Turntable items={items.map((i) => ({ url: i.modelUrl!, scale: i.modelScale }))} state={wheel} accent={accent} active={onScreen} />
+            ) : (
+              <div className="absolute inset-0 flex items-center justify-center [perspective:1600px]">
+                <div
+                  ref={ring}
+                  className="relative h-[min(46vw,300px)] w-[var(--cw)] [--cw:34vw] [transform-style:preserve-3d] md:h-[min(22vw,320px)] md:[--cw:min(16vw,230px)]"
+                  style={{ transform: `translateZ(calc(var(--cw) * ${-ringDepth(count)})) rotateY(calc(var(--pos, 0) * ${-360 / count}deg))`, transition: "transform .6s var(--ease-out-expo)" }}
                 >
-                  {view3d ? "Show photo" : "View in 3D"}
-                </button>
-              )}
-              <span aria-hidden className="pointer-events-none absolute right-5 top-3 font-display text-6xl leading-none text-black/20">
-                {String(active + 1).padStart(2, "0")}
-              </span>
-            </div>
+                  {items.map((it, i) => (
+                    <Link
+                      key={it.slug}
+                      href={`/products/${it.slug}`}
+                      className={clsx("absolute inset-0 overflow-hidden rounded-[var(--radius)] border border-line bg-surface transition-opacity duration-500 [backface-visibility:hidden]", i === active ? "opacity-100" : "opacity-60")}
+                      style={{ transform: `rotateY(${(i * 360) / count}deg) translateZ(calc(var(--cw) * ${ringDepth(count)}))` }}
+                      tabIndex={i === active ? 0 : -1}
+                      data-cursor="View"
+                    >
+                      {it.coverImage && <Image src={it.coverImage} alt={it.name} fill sizes="(min-width: 768px) 16vw, 34vw" className="object-cover" />}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Copy */}
-          <div className="lg:col-span-5" onMouseEnter={() => setPaused(true)}>
+          <div className="relative flex flex-col justify-center lg:col-span-5">
             <div key={item.slug} className="max-w-md">
-              <p className="text-eyebrow text-muted" style={{ animation: "scFade .6s both" }}>
+              <p className="rise-in text-eyebrow text-muted">
                 {item.category ?? "Featured"} {item.code ? `· ${item.code}` : ""}
               </p>
-              <h3 className="font-display mt-3 text-4xl md:text-5xl" style={{ animation: "scUp .7s var(--ease-out-expo) both" }}>
-                {item.name}
+              <h3 className="word-in mt-3 font-display text-4xl md:text-5xl xl:text-6xl" aria-label={item.name}>
+                <SplitWords text={item.name} />
               </h3>
-              <p className="mt-3 text-lg text-primary" style={{ animation: "scUp .7s var(--ease-out-expo) 60ms both" }}>
+              <p className="rise-in mt-3 font-display text-xl italic text-primary md:text-2xl" style={{ "--d": "120ms" } as React.CSSProperties}>
                 {item.tagline}
               </p>
-              <p className="mt-4 text-sm leading-relaxed text-fg/70" style={{ animation: "scUp .7s var(--ease-out-expo) 120ms both" }}>
+              <p className="rise-in mt-4 hidden text-sm leading-relaxed text-fg/70 md:block" style={{ "--d": "180ms" } as React.CSSProperties}>
                 {item.shortDescription}
               </p>
-              <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-3 border-t border-line pt-5 text-sm" style={{ animation: "scFade .8s .2s both" }}>
+              <dl className="rise-in mt-5 hidden grid-cols-2 gap-x-6 gap-y-3 border-t border-line pt-5 text-sm md:grid" style={{ "--d": "240ms" } as React.CSSProperties}>
                 {item.specs.slice(0, 4).map((s) => (
                   <div key={s.label}>
                     <dt className="text-xs text-muted">{s.label}</dt>
@@ -135,37 +142,32 @@ export default function Showcase({
                   </div>
                 ))}
               </dl>
-              <Link href={`/products/${item.slug}`} className="btn-primary mt-7">
-                Discover {item.name.split(" ")[0]} <span aria-hidden>→</span>
-              </Link>
+              <div className="rise-in mt-6" style={{ "--d": "300ms" } as React.CSSProperties}>
+                <Magnetic>
+                  <Link href={`/products/${item.slug}`} className="btn-primary">
+                    Discover {item.name.split(" ")[0]} <span aria-hidden>→</span>
+                  </Link>
+                </Magnetic>
+              </div>
             </div>
 
-            <div className="mt-8 flex items-center gap-3">
-              <button type="button" onClick={() => go(active - 1)} aria-label="Previous product" className="flex h-11 w-11 items-center justify-center rounded-full border border-line transition hover:border-primary hover:text-primary">←</button>
-              <button type="button" onClick={() => go(active + 1)} aria-label="Next product" className="flex h-11 w-11 items-center justify-center rounded-full border border-line transition hover:border-primary hover:text-primary">→</button>
-              <ol className="ml-2 flex flex-1 gap-2" aria-label="Choose product">
-                {items.map((it, i) => (
-                  <li key={it.slug} className="flex-1">
-                    <button
-                      type="button"
-                      onClick={() => go(i)}
-                      aria-label={it.name}
-                      aria-current={i === active}
-                      className="block h-6 w-full"
-                    >
-                      <span className={clsx("block h-1 rounded-full transition-colors", i === active ? "bg-primary" : "bg-fg/15 hover:bg-fg/30")} />
-                    </button>
-                  </li>
-                ))}
-              </ol>
-            </div>
+            {/* Index of pieces; also jumps the wheel */}
+            <ol className="mt-6 flex gap-2 lg:mt-8 lg:grid lg:grid-cols-2 lg:gap-x-6 lg:gap-y-0" aria-label="Choose product">
+              {items.map((it, i) => (
+                <li key={it.slug} className="flex-1 lg:flex-none">
+                  <button type="button" onClick={() => goTo(i)} aria-current={i === active} aria-label={it.name} className="group flex w-full items-center gap-3 py-2 text-left">
+                    <span className={clsx("h-1 w-full shrink-0 rounded-full transition-all duration-500 lg:h-px", i === active ? "bg-primary lg:w-10" : "bg-fg/15 lg:w-4 group-hover:bg-fg/40")} />
+                    <span className={clsx("hidden truncate text-sm transition-colors lg:inline", i === active ? "text-fg" : "text-muted group-hover:text-fg")}>{it.name}</span>
+                  </button>
+                </li>
+              ))}
+            </ol>
           </div>
         </div>
       </div>
-      <style>{`
-        @keyframes scUp { from { opacity: 0; transform: translateY(18px) } to { opacity: 1; transform: none } }
-        @keyframes scFade { from { opacity: 0 } to { opacity: 1 } }
-      `}</style>
     </section>
   );
 }
+
+// Distance from the ring's centre to each card, in card widths, so neighbours just touch.
+const ringDepth = (n: number) => (n < 3 ? 0.8 : 0.62 / Math.tan(Math.PI / n));

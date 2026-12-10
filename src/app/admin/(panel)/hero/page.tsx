@@ -39,7 +39,7 @@ export default async function HeroAdmin() {
                   ) : (
                     <span className="grid h-full place-items-center text-xs text-muted">{s.mediaType}</span>
                   )}
-                  <span className="absolute left-2 top-2 rounded bg-black/70 px-1.5 text-xs">{i + 1}</span>
+                  <span className="absolute left-2 top-2 rounded bg-black/70 px-1.5 text-xs text-white">{i + 1}</span>
                 </Link>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">

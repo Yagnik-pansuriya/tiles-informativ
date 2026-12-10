@@ -24,7 +24,7 @@ export default async function EditProduct({ params, searchParams }: PageProps<"/
         description={`Last updated ${product.updatedAt.toLocaleString()}`}
         actions={<Link href="/admin/products" className="a-btn">← All products</Link>}
       />
-      {sp.created && <p className="mb-4 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-sm text-emerald-200">Product created.</p>}
+      {sp.created && <p className="mb-4 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-sm text-emerald-800">Product created.</p>}
       <ProductForm
         siteUrl={SITE_URL}
         categories={categories}

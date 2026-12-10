@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ViewTransition } from "react";
 import Gallery from "@/components/product/Gallery";
 import ProductStory from "@/components/product/ProductStory";
 import Viewer3DButton from "@/components/product/Viewer3DButton";
 import Breadcrumbs from "@/components/site/Breadcrumbs";
 import JsonLd from "@/components/site/JsonLd";
+import PageTransition from "@/components/site/PageTransition";
 import Parallax from "@/components/site/Parallax";
 import ProductCard from "@/components/site/ProductCard";
 import SplitHeading from "@/components/site/SplitHeading";
@@ -51,16 +53,17 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
   ];
 
   return (
+    <PageTransition>
     <article>
       {/* Intro */}
       <section className="container-x grid min-h-[100svh] items-center gap-10 pb-16 pt-[calc(var(--header-h)+2.5rem)] lg:grid-cols-12">
         <div className="lg:col-span-5">
           <Breadcrumbs items={crumbs} />
-          <p className="text-eyebrow mt-10 text-primary" data-reveal>
+          <p className="chip mt-10" data-reveal>
             {product.category?.name}
             {product.code ? ` · ${product.code}` : ""}
           </p>
-          <SplitHeading as="h1" text={product.name} className="font-display text-h1 mt-4" />
+          <SplitHeading as="h1" text={product.name} className="font-display text-hero mt-6" />
           {product.tagline && (
             <p className="mt-5 font-display text-2xl italic text-primary md:text-3xl" data-reveal style={{ "--d": "150ms" } as React.CSSProperties}>
               {product.tagline}
@@ -91,12 +94,17 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
             </div>
           )}
         </div>
-        <div className="lg:col-span-7" data-reveal="clip">
-          <Parallax speed={8} className="relative aspect-square rounded-[calc(var(--radius)*1.5)] bg-surface">
-            {product.coverImage && (
-              <Image src={product.coverImage} alt={product.name} fill priority sizes="(min-width: 1024px) 58vw, 100vw" className="object-cover" />
-            )}
-          </Parallax>
+        <div className="relative lg:col-span-7">
+          <div aria-hidden className="aura -right-10 top-10 h-80 w-80" style={{ background: "color-mix(in oklab, var(--primary) 30%, transparent)" }} />
+          <ViewTransition name={`product-${product.slug}`} share="morph">
+            <div>
+              <Parallax speed={8} className="relative aspect-square rounded-[calc(var(--radius)*1.5)] bg-surface ring-1 ring-line">
+                {product.coverImage && (
+                  <Image src={product.coverImage} alt={product.name} fill priority sizes="(min-width: 1024px) 58vw, 100vw" className="object-cover" />
+                )}
+              </Parallax>
+            </div>
+          </ViewTransition>
         </div>
       </section>
 
@@ -114,7 +122,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
       {/* Description + features */}
       <section className="container-x grid gap-14 py-28 lg:grid-cols-12">
         <div className="lg:col-span-5">
-          <p className="text-eyebrow text-primary" data-reveal>
+          <p className="chip" data-reveal>
             Overview
           </p>
           <SplitHeading text={`About ${product.name}`} className="font-display text-h2 mt-4" />
@@ -125,10 +133,15 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
           </div>
         </div>
         {product.features.length > 0 && (
-          <ul className="grid gap-px self-start overflow-hidden rounded-[var(--radius)] border border-line bg-line sm:grid-cols-2 lg:col-span-7">
+          <ul className="grid gap-3 self-start sm:grid-cols-2 lg:col-span-7">
             {product.features.map((f, i) => (
-              <li key={f.title} className="bg-bg p-8" data-reveal style={{ "--d": `${i * 80}ms` } as React.CSSProperties}>
-                <span className="font-display text-4xl text-primary/40">{String(i + 1).padStart(2, "0")}</span>
+              <li
+                key={f.title}
+                className="spotlight overflow-hidden rounded-[var(--radius)] border border-line bg-surface/50 p-8"
+                data-reveal="tile"
+                style={{ "--d": `${(i % 2) * 110}ms` } as React.CSSProperties}
+              >
+                <span className="font-display text-5xl leading-none text-outline">{String(i + 1).padStart(2, "0")}</span>
                 <h3 className="mt-4 text-lg font-semibold">{f.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted">{f.description}</p>
               </li>
@@ -151,7 +164,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
       {product.specs.length > 0 && (
         <section className="container-x grid gap-10 py-28 lg:grid-cols-12">
           <div className="lg:col-span-4">
-            <p className="text-eyebrow text-primary" data-reveal>
+            <p className="chip" data-reveal>
               Technical
             </p>
             <h2 className="font-display text-h2 mt-4" data-reveal>
@@ -160,7 +173,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
           </div>
           <dl className="lg:col-span-8">
             {product.specs.map((s, i) => (
-              <div key={s.label} className="grid grid-cols-2 gap-6 border-b border-line py-5" data-reveal style={{ "--d": `${i * 50}ms` } as React.CSSProperties}>
+              <div key={s.label} className="grid grid-cols-2 gap-6 border-b border-line py-5 transition-colors hover:bg-fg/[0.03]" data-reveal style={{ "--d": `${i * 50}ms` } as React.CSSProperties}>
                 <dt className="text-muted">{s.label}</dt>
                 <dd>{s.value}</dd>
               </div>
@@ -210,5 +223,6 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
         }}
       />
     </article>
+    </PageTransition>
   );
 }

@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import clsx from "clsx";
 import Logo from "./Logo";
+import Magnetic from "./Magnetic";
 
 const NAV = [
   { href: "/", label: "Home" },
@@ -49,59 +50,63 @@ function HeaderView({ siteName, logoUrl, pathname }: HeaderProps & { pathname: s
   }
   useEffect(() => {
     document.documentElement.style.overflow = open ? "hidden" : "";
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
   const isActive = (href: string) => pathname !== null && (href === "/" ? pathname === "/" : pathname.startsWith(href));
+  const logo = logoUrl ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={logoUrl} alt={siteName} className="h-8 w-auto" />
+  ) : (
+    <Logo siteName={siteName} />
+  );
 
   return (
     <>
-      <header
-        className={clsx(
-          "fixed inset-x-0 top-0 z-50 transition-all duration-500 ease-out-expo",
-          // Solid bar at the top of the page so text/video behind it never shows through.
-          !scrolled || open ? "border-b border-line bg-bg/95 backdrop-blur-xl" : "",
-        )}
-      >
+      <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 md:px-5 md:pt-4" style={{ viewTransitionName: "site-header" }}>
         <div
           className={clsx(
-            "container-x flex h-[var(--header-h)] items-center justify-between transition-all duration-500",
-            scrolled && !open &&
-              "mt-2 h-16 rounded-full border border-line bg-surface/95 shadow-lg shadow-black/30 backdrop-blur-xl md:mt-3 md:max-w-[min(1200px,calc(100%-2rem))]",
+            "mx-auto flex h-16 max-w-[1440px] items-center justify-between rounded-full border px-3 pl-5 transition-all duration-700 ease-out-expo md:h-[68px]",
+            scrolled || open
+              ? "border-line bg-bg/75 shadow-[0_20px_60px_-30px_rgba(0,0,0,0.45)] backdrop-blur-2xl md:max-w-[1180px]"
+              : "border-transparent bg-transparent",
           )}
         >
           <Link href="/" className="relative z-10 flex items-center gap-3" aria-label={`${siteName} home`}>
-            {logoUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={logoUrl} alt={siteName} className="h-8 w-auto" />
-            ) : (
-              <Logo siteName={siteName} />
-            )}
+            {logo}
           </Link>
 
-          <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
+          <nav className="hidden items-center rounded-full border border-line bg-surface/40 p-1 backdrop-blur-md lg:flex" aria-label="Main">
             {NAV.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
                 className={clsx(
-                  "relative rounded-full px-4 py-2 text-sm transition-colors",
-                  isActive(item.href) ? "text-fg" : "text-fg/60 hover:text-fg",
+                  "relative rounded-full px-4 py-2 text-sm transition-colors duration-300",
+                  isActive(item.href) ? "bg-fg text-bg" : "text-fg/70 hover:bg-fg/[0.07] hover:text-fg",
                 )}
               >
                 {item.label}
-                {isActive(item.href) && <span className="absolute inset-x-4 -bottom-0.5 h-px bg-primary" />}
               </Link>
             ))}
           </nav>
 
-          <div className="relative z-10 flex items-center gap-3">
-            <Link href="/contact" className="btn-primary hidden !py-2.5 sm:inline-flex">
-              Visit showroom
-            </Link>
+          <div className="relative z-10 flex items-center gap-2">
+            {/* Magnetic sets its own display, so the breakpoint lives on a wrapper. */}
+            <span className="hidden sm:block">
+              <Magnetic>
+                <Link href="/contact" className="btn-primary !py-2.5">
+                  Visit showroom
+                </Link>
+              </Magnetic>
+            </span>
             <button
               type="button"
               onClick={() => setOpen((o) => !o)}
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-line lg:hidden"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface/50 lg:hidden"
               aria-label={open ? "Close menu" : "Open menu"}
               aria-expanded={open}
             >
@@ -114,30 +119,40 @@ function HeaderView({ siteName, logoUrl, pathname }: HeaderProps & { pathname: s
         </div>
       </header>
 
-      {/* Mobile menu */}
+      {/* Mobile menu: a circle that grows out of the menu button */}
       <div
         className={clsx(
-          "fixed inset-0 z-40 bg-bg transition-[clip-path] duration-700 ease-out-expo lg:hidden",
-          open ? "[clip-path:inset(0_0_0_0)]" : "pointer-events-none [clip-path:inset(0_0_100%_0)]",
+          "fixed inset-0 z-40 bg-bg transition-[clip-path] duration-[900ms] ease-out-expo lg:hidden",
+          open ? "[clip-path:circle(150%_at_calc(100%-2.5rem)_2.5rem)]" : "pointer-events-none [clip-path:circle(0%_at_calc(100%-2.5rem)_2.5rem)]",
         )}
         aria-hidden={!open}
       >
-        <nav className="container-x flex h-full flex-col justify-center gap-2" aria-label="Mobile">
+        <div aria-hidden className="aura -right-20 top-1/3 h-80 w-80" style={{ background: "color-mix(in oklab, var(--primary) 30%, transparent)" }} />
+        <nav className="container-x relative flex h-full flex-col justify-center gap-1" aria-label="Mobile">
           {NAV.map((item, i) => (
             <Link
               key={item.href}
               href={item.href}
               tabIndex={open ? 0 : -1}
               className={clsx(
-                "font-display text-5xl transition-all duration-700 ease-out-expo sm:text-6xl",
-                open ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0",
+                "flex items-baseline gap-4 font-display text-5xl transition-all duration-700 ease-out-expo sm:text-6xl",
+                open ? "translate-y-0 opacity-100" : "translate-y-10 opacity-0",
                 isActive(item.href) ? "text-primary" : "text-fg",
               )}
-              style={{ transitionDelay: open ? `${120 + i * 60}ms` : "0ms" }}
+              style={{ transitionDelay: open ? `${150 + i * 70}ms` : "0ms" }}
             >
+              <span className="font-sans text-xs tabular-nums text-muted">{String(i + 1).padStart(2, "0")}</span>
               {item.label}
             </Link>
           ))}
+          <Link
+            href="/contact"
+            tabIndex={open ? 0 : -1}
+            className={clsx("btn-primary mt-10 self-start transition-all duration-700", open ? "opacity-100" : "opacity-0")}
+            style={{ transitionDelay: open ? "520ms" : "0ms" }}
+          >
+            Visit showroom →
+          </Link>
         </nav>
       </div>
     </>

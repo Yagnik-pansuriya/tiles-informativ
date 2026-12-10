@@ -2,19 +2,12 @@
 
 import clsx from "clsx";
 import { FONT_LABELS, FONT_OPTIONS, type FontKey, type SiteSettings } from "@/lib/settings-schema";
+import { matchPreset, THEME_PRESETS, type ThemePreset } from "@/lib/theme-presets";
 import MediaPicker from "./MediaPicker";
 import SettingsForm from "./SettingsForm";
 import { Card, Field } from "./ui";
 
 type Theme = SiteSettings["theme"];
-
-const PRESETS: { name: string; theme: Partial<Theme> }[] = [
-  { name: "Noir Brass", theme: { mode: "dark", background: "#0b0c0e", surface: "#15171b", foreground: "#f3efe8", muted: "#9a958c", primary: "#d6b98c", accent: "#7fb2c9" } },
-  { name: "Ivory Stone", theme: { mode: "light", background: "#f4f1ec", surface: "#ffffff", foreground: "#1d1c1a", muted: "#78736b", primary: "#9a7442", accent: "#4b6f80" } },
-  { name: "Ocean Slate", theme: { mode: "dark", background: "#0a1116", surface: "#111b22", foreground: "#e8f0f3", muted: "#8aa0ab", primary: "#7fc4d9", accent: "#d6b98c" } },
-  { name: "Terracotta Sand", theme: { mode: "light", background: "#efe7dc", surface: "#f8f3ec", foreground: "#2b211b", muted: "#857565", primary: "#b9694b", accent: "#6f8a6b" } },
-  { name: "Graphite Sage", theme: { mode: "dark", background: "#111312", surface: "#1a1d1b", foreground: "#ecefe9", muted: "#959c94", primary: "#a9bfa2", accent: "#d6b98c" } },
-];
 
 const COLORS: { key: keyof Theme; label: string }[] = [
   { key: "background", label: "Background" },
@@ -32,7 +25,17 @@ export default function AppearanceForm({ initial }: { initial: Pick<SiteSettings
     <SettingsForm initial={initial}>
       {(v, update) => {
         const t = v.theme;
-        const applyPreset = (p: Partial<Theme>) => (Object.keys(p) as (keyof Theme)[]).forEach((k) => update("theme", k, p[k] as never));
+        // Derived from the actual values, so themes saved before presets existed show correctly too.
+        const activePreset = matchPreset(t);
+        const applyPreset = (p: ThemePreset) => {
+          (Object.keys(p.theme) as (keyof Theme)[]).forEach((k) => update("theme", k, p.theme[k as keyof ThemePreset["theme"]] as never));
+          update("theme", "preset", p.id);
+        };
+        // Hand-editing a colour, font or radius detaches the theme from its preset.
+        const edit = <K extends keyof Theme>(key: K, value: Theme[K]) => {
+          update("theme", key, value);
+          update("theme", "preset", "custom");
+        };
         return (
           <div className="grid gap-6 xl:grid-cols-[1fr_380px]">
             <div className="space-y-6">
@@ -56,19 +59,18 @@ export default function AppearanceForm({ initial }: { initial: Pick<SiteSettings
                 </div>
               </Card>
 
-              <Card title="Colour presets" description="Start from a preset, then fine-tune below.">
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-                  {PRESETS.map((p) => (
-                    <button key={p.name} type="button" onClick={() => applyPreset(p.theme)} className="rounded-xl border border-line p-2 text-left transition hover:border-primary/50">
-                      <div className="flex h-10 overflow-hidden rounded-lg">
-                        {(["background", "surface", "primary", "accent"] as const).map((k) => (
-                          <span key={k} className="flex-1" style={{ background: p.theme[k] as string }} />
-                        ))}
-                      </div>
-                      <p className="mt-2 text-xs">{p.name}</p>
-                    </button>
-                  ))}
-                </div>
+              <Card title="Theme presets" description="20 complete looks: colours, font pairing and corner style. Pick one, then fine-tune below if you like.">
+                {(["dark", "light"] as const).map((mode) => (
+                  <div key={mode} className="mb-5 last:mb-0">
+                    <p className="mb-2.5 text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-muted">{mode} themes</p>
+                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 2xl:grid-cols-5">
+                      {THEME_PRESETS.filter((p) => p.theme.mode === mode).map((p) => (
+                        <PresetCard key={p.id} preset={p} active={activePreset === p.id} onPick={() => applyPreset(p)} />
+                      ))}
+                    </div>
+                  </div>
+                ))}
+                {activePreset === "custom" && <p className="mt-4 text-xs text-muted">Current theme: custom (edited by hand).</p>}
               </Card>
 
               <Card title="Colours">
@@ -76,15 +78,15 @@ export default function AppearanceForm({ initial }: { initial: Pick<SiteSettings
                   {COLORS.map(({ key, label }) => (
                     <Field key={key} label={label}>
                       <div className="flex gap-2">
-                        <input type="color" className="h-10 w-12 cursor-pointer rounded-lg border border-line bg-transparent" value={t[key] as string} onChange={(e) => update("theme", key, e.target.value as never)} />
-                        <input className="a-input font-mono text-xs" value={t[key] as string} onChange={(e) => update("theme", key, e.target.value as never)} />
+                        <input type="color" className="h-10 w-12 cursor-pointer rounded-lg border border-line bg-transparent" value={t[key] as string} onChange={(e) => edit(key, e.target.value as never)} />
+                        <input className="a-input font-mono text-xs" value={t[key] as string} onChange={(e) => edit(key, e.target.value as never)} />
                       </div>
                     </Field>
                   ))}
                 </div>
                 <div className="mt-4 grid grid-cols-2 gap-1 rounded-xl border border-line p-1 sm:w-64">
                   {(["dark", "light"] as const).map((m) => (
-                    <button key={m} type="button" onClick={() => update("theme", "mode", m)} className={clsx("rounded-lg py-1.5 text-xs capitalize", t.mode === m ? "bg-fg/15" : "text-muted")}>
+                    <button key={m} type="button" onClick={() => edit("mode", m)} className={clsx("rounded-lg py-1.5 text-xs capitalize", t.mode === m ? "bg-primary text-white" : "text-muted")}>
                       {m} mode
                     </button>
                   ))}
@@ -95,7 +97,7 @@ export default function AppearanceForm({ initial }: { initial: Pick<SiteSettings
                 <div className="grid gap-4 sm:grid-cols-2">
                   {(["fontHeading", "fontBody"] as const).map((key) => (
                     <Field key={key} label={key === "fontHeading" ? "Heading font" : "Body font"}>
-                      <select className="a-input" value={t[key]} onChange={(e) => update("theme", key, e.target.value as FontKey)}>
+                      <select className="a-input" value={t[key]} onChange={(e) => edit(key, e.target.value as FontKey)}>
                         {FONT_OPTIONS.map((f) => (
                           <option key={f} value={f}>
                             {FONT_LABELS[f]}
@@ -108,17 +110,19 @@ export default function AppearanceForm({ initial }: { initial: Pick<SiteSettings
                     </Field>
                   ))}
                   <Field label={`Corner radius · ${t.radius}px`} className="sm:col-span-2">
-                    <input type="range" min={0} max={40} value={t.radius} onChange={(e) => update("theme", "radius", Number(e.target.value))} className="w-full accent-[var(--primary)]" />
+                    <input type="range" min={0} max={40} value={t.radius} onChange={(e) => edit("radius", Number(e.target.value))} className="w-full accent-[var(--primary)]" />
                   </Field>
                 </div>
               </Card>
 
               <Card title="Motion & effects">
-                <div className="grid gap-3 sm:grid-cols-3">
+                <div className="grid gap-3 sm:grid-cols-2">
                   {(
                     [
                       ["enable3d", "3D models", "Live three.js viewers & scroll stories"],
                       ["grain", "Film grain", "Subtle texture overlay"],
+                      ["cursor", "Custom cursor", "Animated cursor on desktop"],
+                      ["preloader", "Intro loader", "Brand animation on first visit"],
                     ] as const
                   ).map(([key, label, desc]) => (
                     <label key={key} className="flex cursor-pointer items-start justify-between gap-3 rounded-xl border border-line p-3.5">
@@ -175,5 +179,43 @@ export default function AppearanceForm({ initial }: { initial: Pick<SiteSettings
         );
       }}
     </SettingsForm>
+  );
+}
+
+function PresetCard({ preset, active, onPick }: { preset: ThemePreset; active: boolean; onPick: () => void }) {
+  const p = preset.theme;
+  return (
+    <button
+      type="button"
+      onClick={onPick}
+      aria-pressed={active}
+      className={clsx(
+        "group overflow-hidden rounded-xl border text-left transition hover:-translate-y-0.5 hover:shadow-lg",
+        active ? "border-primary ring-2 ring-primary/30" : "border-line",
+      )}
+    >
+      <div className="relative h-24 p-3" style={{ background: p.background, color: p.foreground }}>
+        <p className="truncate text-xl leading-none" style={{ fontFamily: fontCss(p.fontHeading) }}>
+          Aa Ceramic
+        </p>
+        <p className="mt-1 truncate text-[0.6rem]" style={{ color: p.muted, fontFamily: fontCss(p.fontBody) }}>
+          Sculpted for calm
+        </p>
+        <div className="absolute inset-x-3 bottom-3 flex items-center gap-1.5">
+          <span className="h-4 flex-1 rounded-full" style={{ background: p.surface, border: `1px solid ${p.muted}33` }} />
+          <span className="h-4 w-4 rounded-full" style={{ background: p.accent }} />
+          <span className="rounded-full px-2 py-0.5 text-[0.55rem] font-semibold" style={{ background: p.primary, color: p.background, borderRadius: Math.max(p.radius, 2) }}>
+            View
+          </span>
+        </div>
+      </div>
+      <div className="border-t border-line bg-white px-3 py-2">
+        <p className="flex items-center justify-between text-xs font-medium">
+          {preset.name}
+          {active && <span className="text-[0.6rem] font-semibold text-primary">ACTIVE</span>}
+        </p>
+        <p className="truncate text-[0.65rem] text-muted">{preset.vibe}</p>
+      </div>
+    </button>
   );
 }

@@ -5,7 +5,7 @@ import { absoluteUrl, SITE_URL } from "@/lib/site-url";
 import "./globals.css";
 
 const REVEAL_BOOT =
-  "document.documentElement.classList.add('js');setTimeout(function(){if(!window.__revealReady)document.documentElement.classList.remove('js')},4000)";
+  "var d=document.documentElement;d.classList.add('js');try{if(sessionStorage.getItem('intro-seen'))d.classList.add('intro-seen')}catch(e){}setTimeout(function(){if(!window.__revealReady){d.classList.remove('js');d.classList.add('intro-seen')}},4000)";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { seo, brand } = await getSettings();
@@ -35,10 +35,11 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const vars = `:root{--bg:${theme.background};--surface:${theme.surface};--fg:${theme.foreground};--muted:${theme.muted};--primary:${theme.primary};--accent:${theme.accent};--radius:${theme.radius}px;--font-heading:${fontVar(theme.fontHeading)};--font-body:${fontVar(theme.fontBody)};color-scheme:${theme.mode}}`;
 
   return (
-    <html lang="en" className={fontVariables} suppressHydrationWarning>
+    <html lang="en" className={fontVariables} data-mode={theme.mode} suppressHydrationWarning>
       <head>
         <style dangerouslySetInnerHTML={{ __html: vars }} />
-        {/* Marks JS as available before paint so reveals start hidden; un-hides if the app never boots. */}
+        {/* Marks JS as available before paint so reveals start hidden; un-hides if the app never boots.
+            Also skips the intro loader for the rest of the browser session once it has played. */}
         <script dangerouslySetInnerHTML={{ __html: REVEAL_BOOT }} />
       </head>
       <body className="min-h-dvh">{children}</body>

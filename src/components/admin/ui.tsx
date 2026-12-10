@@ -32,7 +32,7 @@ export function Field({ label, hint, error, children, className }: { label: stri
     <div className={className}>
       <label className="a-label">{label}</label>
       {children}
-      {error ? <p className="mt-1.5 text-xs text-red-400">{error}</p> : hint ? <p className="mt-1.5 text-xs text-muted">{hint}</p> : null}
+      {error ? <p className="mt-1.5 text-xs text-red-600">{error}</p> : hint ? <p className="mt-1.5 text-xs text-muted">{hint}</p> : null}
     </div>
   );
 }
@@ -64,10 +64,10 @@ export function Toggle({ name, label, defaultChecked, description }: { name: str
 export function Badge({ children, tone = "neutral" }: { children: ReactNode; tone?: "neutral" | "green" | "amber" | "red" | "blue" }) {
   const tones = {
     neutral: "bg-fg/10 text-fg/70",
-    green: "bg-emerald-500/15 text-emerald-300",
-    amber: "bg-amber-500/15 text-amber-300",
-    red: "bg-red-500/15 text-red-300",
-    blue: "bg-sky-500/15 text-sky-300",
+    green: "bg-emerald-500/12 text-emerald-700",
+    amber: "bg-amber-500/15 text-amber-700",
+    red: "bg-red-500/15 text-red-700",
+    blue: "bg-sky-500/15 text-sky-700",
   };
   return <span className={clsx("inline-flex items-center rounded-full px-2 py-0.5 text-[0.7rem] font-medium", tones[tone])}>{children}</span>;
 }

@@ -1,19 +1,53 @@
 import Link from "next/link";
 import { cacheLife } from "next/cache";
 import { getCategories, getSettings } from "@/lib/data";
+import BackToTop from "./BackToTop";
 import Logo from "./Logo";
 import SocialIcons from "./SocialIcons";
+
+const PAGES = [
+  { href: "/products", label: "All products" },
+  { href: "/collections", label: "Collections" },
+  { href: "/about", label: "About us" },
+  { href: "/contact", label: "Contact & showroom" },
+];
 
 export default async function Footer() {
   "use cache";
   cacheLife("days");
   const [{ brand, contact, social }, categories] = await Promise.all([getSettings(), getCategories()]);
   const year = new Date().getFullYear();
+  const wordmark = brand.siteName.split(/\s+/)[0] ?? brand.siteName;
 
   return (
-    <footer className="relative mt-32 border-t border-line">
-      <div className="container-x grid gap-14 py-20 md:grid-cols-12">
-        <div className="md:col-span-5">
+    <footer className="relative mt-24 overflow-hidden border-t border-line bg-surface/40">
+      <div aria-hidden className="aura -top-40 left-1/3 h-96 w-96" style={{ background: "color-mix(in oklab, var(--primary) 18%, transparent)" }} />
+
+      {/* Big CTA row */}
+      <div className="container-x relative flex flex-col items-start justify-between gap-8 border-b border-line py-16 md:flex-row md:items-end md:py-24">
+        <div>
+          <p className="chip" data-reveal>
+            Let&apos;s talk
+          </p>
+          <h2 className="font-display text-h1 mt-6 max-w-3xl" data-reveal>
+            Planning a washroom? <span className="italic text-primary">Come and see it in person.</span>
+          </h2>
+        </div>
+        <Link
+          href="/contact"
+          className="group flex h-36 w-36 shrink-0 items-center justify-center rounded-full bg-primary text-center text-sm font-semibold text-bg transition-transform duration-700 ease-out-expo hover:scale-110 md:h-44 md:w-44"
+          data-reveal="scale"
+        >
+          <span className="transition-transform duration-500 group-hover:-rotate-12">
+            Visit the
+            <br />
+            showroom ↗
+          </span>
+        </Link>
+      </div>
+
+      <div className="container-x relative grid gap-14 py-16 md:grid-cols-12">
+        <div className="md:col-span-4">
           {brand.logoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={brand.logoUrl} alt={brand.siteName} className="h-10 w-auto" />
@@ -30,14 +64,28 @@ export default async function Footer() {
           <ul className="mt-5 space-y-3 text-sm">
             {categories.map((c) => (
               <li key={c.id}>
-                <Link href={`/collections/${c.slug}`} className="text-fg/80 transition hover:text-primary">
+                <Link href={`/collections/${c.slug}`} className="group inline-flex items-center text-fg/80 transition hover:text-primary">
+                  <span className="h-px w-0 bg-primary transition-all duration-500 group-hover:mr-2 group-hover:w-4" />
                   {c.name}
                 </Link>
               </li>
             ))}
           </ul>
         </div>
-        <div className="md:col-span-4">
+        <div className="md:col-span-2">
+          <p className="text-eyebrow text-muted">Explore</p>
+          <ul className="mt-5 space-y-3 text-sm">
+            {PAGES.map((p) => (
+              <li key={p.href}>
+                <Link href={p.href} className="group inline-flex items-center text-fg/80 transition hover:text-primary">
+                  <span className="h-px w-0 bg-primary transition-all duration-500 group-hover:mr-2 group-hover:w-4" />
+                  {p.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="md:col-span-3">
           <p className="text-eyebrow text-muted">Showroom</p>
           <address className="mt-5 space-y-3 text-sm not-italic text-fg/80">
             <p className="whitespace-pre-line">{contact.address}</p>
@@ -59,19 +107,29 @@ export default async function Footer() {
           </address>
         </div>
       </div>
-      <div className="container-x flex flex-col gap-3 border-t border-line py-8 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
+
+      <div className="container-x relative flex flex-col gap-3 border-t border-line py-7 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
         <p>
           © {year} {brand.siteName}. All rights reserved.
         </p>
-        <p>{brand.tagline}</p>
+        <p className="flex items-center gap-4">
+          {brand.tagline}
+          <BackToTop />
+        </p>
       </div>
-      {/* Oversized wordmark */}
+
+      {/* Oversized wordmark: letters rise in one by one */}
       <p
         aria-hidden
-        className="pointer-events-none select-none overflow-hidden whitespace-nowrap text-center font-display leading-none text-fg/[0.04]"
-        style={{ fontSize: "clamp(4rem, 19vw, 18rem)" }}
+        className="pointer-events-none relative select-none whitespace-nowrap text-center font-display leading-[0.8] text-fg/[0.06]"
+        style={{ fontSize: `min(24rem, ${Math.round(150 / Math.max(4, wordmark.length))}vw)` }}
+        data-reveal="words"
       >
-        {brand.siteName}
+        {wordmark.split("").map((ch, i) => (
+          <span key={i} className="split-word">
+            <span style={{ "--i": i } as React.CSSProperties}>{ch}</span>
+          </span>
+        ))}
       </p>
     </footer>
   );

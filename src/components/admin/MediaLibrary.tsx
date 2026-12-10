@@ -133,11 +133,11 @@ export default function MediaLibrary({
                     >
                       <MediaThumb item={item} />
                       {n >= 0 && (
-                        <span className="absolute right-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-full bg-primary text-xs font-bold text-black">
+                        <span className="absolute right-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-full bg-primary text-xs font-bold text-white">
                           {multiple ? n + 1 : "✓"}
                         </span>
                       )}
-                      <span className="absolute inset-x-0 bottom-0 truncate bg-black/60 px-2 py-1 text-[0.65rem]">{item.fileName}</span>
+                      <span className="absolute inset-x-0 bottom-0 truncate bg-black/60 px-2 py-1 text-[0.65rem] text-white">{item.fileName}</span>
                     </button>
                   </li>
                 );

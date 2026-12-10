@@ -10,6 +10,15 @@ export const FONT_OPTIONS = [
   "playfair",
   "cormorant",
   "dm-serif",
+  "fraunces",
+  "bricolage",
+  "instrument-serif",
+  "syne",
+  "unbounded",
+  "bodoni",
+  "plus-jakarta",
+  "urbanist",
+  "italiana",
 ] as const;
 export type FontKey = (typeof FONT_OPTIONS)[number];
 
@@ -22,6 +31,15 @@ export const FONT_LABELS: Record<FontKey, string> = {
   playfair: "Playfair Display (luxury serif)",
   cormorant: "Cormorant Garamond (elegant serif)",
   "dm-serif": "DM Serif Display (bold serif)",
+  fraunces: "Fraunces (soft display serif)",
+  bricolage: "Bricolage Grotesque (expressive sans)",
+  "instrument-serif": "Instrument Serif (editorial serif)",
+  syne: "Syne (art-gallery sans)",
+  unbounded: "Unbounded (wide display sans)",
+  bodoni: "Bodoni Moda (fashion serif)",
+  "plus-jakarta": "Plus Jakarta Sans (friendly sans)",
+  urbanist: "Urbanist (minimal sans)",
+  italiana: "Italiana (thin luxury serif)",
 };
 
 const str = (d = "") => z.string().trim().max(5000).catch(d).default(d);
@@ -62,6 +80,8 @@ export const settingsSchemas = {
     footerText: str("Premium ceramic sanitaryware, faucets and surfaces for modern washrooms."),
   }),
   theme: z.object({
+    // Id of the preset the colours came from ("custom" once edited by hand).
+    preset: str("obsidian-gold"),
     mode: z.enum(["dark", "light"]).catch("dark").default("dark"),
     background: hex("#0b0c0e"),
     surface: hex("#15171b"),
@@ -74,6 +94,8 @@ export const settingsSchemas = {
     radius: z.coerce.number().min(0).max(40).catch(18).default(18),
     enable3d: z.boolean().catch(true).default(true),
     grain: z.boolean().catch(true).default(true),
+    cursor: z.boolean().catch(true).default(true),
+    preloader: z.boolean().catch(true).default(true),
   }),
   contact: z.object({
     email: str("info@sellozasanitaryware.com"),

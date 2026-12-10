@@ -71,7 +71,7 @@ export default async function Dashboard({ searchParams }: PageProps<"/admin">) {
         }
       />
       {error === "forbidden" && (
-        <p className="mb-6 rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
+        <p className="mb-6 rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-800">
           That page needs super-admin access.
         </p>
       )}
@@ -88,7 +88,7 @@ export default async function Dashboard({ searchParams }: PageProps<"/admin">) {
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <Card title="SEO & content health" description="Published products that could be improved.">
           {issues.length === 0 ? (
-            <p className="text-sm text-emerald-300">All published products look complete.</p>
+            <p className="text-sm text-emerald-700">All published products look complete.</p>
           ) : (
             <ul className="divide-y divide-line">
               {issues.slice(0, 8).map((p) => (

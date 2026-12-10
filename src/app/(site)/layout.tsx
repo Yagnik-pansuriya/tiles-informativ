@@ -1,7 +1,10 @@
 import Script from "next/script";
+import Cursor from "@/components/site/Cursor";
 import Footer from "@/components/site/Footer";
 import Header from "@/components/site/Header";
+import Preloader from "@/components/site/Preloader";
 import RevealObserver from "@/components/site/RevealObserver";
+import ScrollProgress from "@/components/site/ScrollProgress";
 import { getSettings } from "@/lib/data";
 
 export default async function SiteLayout({ children }: LayoutProps<"/">) {
@@ -10,6 +13,9 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
   return (
     <div className={theme.grain ? "grain" : undefined}>
       <RevealObserver />
+      {theme.preloader && <Preloader siteName={brand.siteName} />}
+      <ScrollProgress />
+      {theme.cursor && <Cursor />}
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:rounded-full focus:bg-primary focus:px-4 focus:py-2 focus:text-bg">
         Skip to content
       </a>

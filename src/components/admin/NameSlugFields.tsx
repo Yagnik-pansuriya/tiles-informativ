@@ -47,7 +47,7 @@ export default function NameSlugFields({
             if (!touched) setSlug(slugify(e.target.value));
           }}
         />
-        {errors?.name && <p className="mt-1 text-xs text-red-400">{errors.name}</p>}
+        {errors?.name && <p className="mt-1 text-xs text-red-600">{errors.name}</p>}
       </div>
       <div>
         <label className="a-label">URL slug</label>
@@ -63,7 +63,7 @@ export default function NameSlugFields({
             }}
           />
         </div>
-        {errors?.slug ? <p className="mt-1 text-xs text-red-400">{errors.slug}</p> : <p className="mt-1 text-xs text-muted">Changing a live slug breaks old links.</p>}
+        {errors?.slug ? <p className="mt-1 text-xs text-red-600">{errors.slug}</p> : <p className="mt-1 text-xs text-muted">Changing a live slug breaks old links.</p>}
       </div>
     </div>
   );

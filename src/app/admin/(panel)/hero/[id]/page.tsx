@@ -15,7 +15,7 @@ export default async function EditHero({ params, searchParams }: PageProps<"/adm
   return (
     <>
       <PageTitle title="Edit hero slide" actions={<Link href="/admin/hero" className="a-btn">← All slides</Link>} />
-      {sp.created && <p className="mb-4 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-sm text-emerald-200">Slide created.</p>}
+      {sp.created && <p className="mb-4 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-sm text-emerald-800">Slide created.</p>}
       <HeroForm slide={value} />
     </>
   );

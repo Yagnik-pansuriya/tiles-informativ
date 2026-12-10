@@ -29,7 +29,7 @@ export default function LoginForm({ next }: { next?: string }) {
             </div>
           </div>
           {state.message && !state.ok && (
-            <p role="alert" className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">
+            <p role="alert" className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-700">
               {state.errors?.form ?? state.message}
             </p>
           )}

@@ -5,7 +5,7 @@ import clsx from "clsx";
 import MediaPicker from "./MediaPicker";
 
 function Meter({ length, min, max }: { length: number; min: number; max: number }) {
-  const tone = length === 0 ? "text-muted" : length < min ? "text-amber-300" : length > max ? "text-red-300" : "text-emerald-300";
+  const tone = length === 0 ? "text-muted" : length < min ? "text-amber-700" : length > max ? "text-red-700" : "text-emerald-700";
   const hint = length === 0 ? "uses fallback" : length < min ? "a bit short" : length > max ? "may be cut off" : "good length";
   return (
     <span className={clsx("text-[0.7rem]", tone)}>
@@ -72,7 +72,7 @@ export default function SeoPanel({
           <Meter length={title.length} min={30} max={60} />
         </div>
         <input name="seoTitle" className="a-input" value={title} placeholder={fallbackTitle} onChange={(e) => setTitle(e.target.value)} aria-invalid={!!errors?.seoTitle || undefined} />
-        {errors?.seoTitle && <p className="mt-1 text-xs text-red-400">{errors.seoTitle}</p>}
+        {errors?.seoTitle && <p className="mt-1 text-xs text-red-600">{errors.seoTitle}</p>}
       </div>
 
       <div>
@@ -117,7 +117,7 @@ export default function SeoPanel({
               const inTitle = shownTitle.toLowerCase().includes(k.toLowerCase());
               const inDesc = shownDesc.toLowerCase().includes(k.toLowerCase());
               return (
-                <li key={k} className={clsx("rounded-md px-2 py-0.5", inTitle || inDesc ? "bg-emerald-500/10 text-emerald-300" : "bg-amber-500/10 text-amber-300")}>
+                <li key={k} className={clsx("rounded-md px-2 py-0.5", inTitle || inDesc ? "bg-emerald-500/10 text-emerald-700" : "bg-amber-500/10 text-amber-700")}>
                   “{k}” {inTitle ? "in title" : inDesc ? "in description" : "not used yet"}
                 </li>
               );
@@ -136,7 +136,7 @@ export default function SeoPanel({
         <div>
           <label className="a-label">Canonical URL (optional)</label>
           <input name="canonicalUrl" className="a-input" defaultValue={defaults.canonicalUrl ?? ""} placeholder={`${siteUrl}${path}`} aria-invalid={!!errors?.canonicalUrl || undefined} />
-          {errors?.canonicalUrl && <p className="mt-1 text-xs text-red-400">{errors.canonicalUrl}</p>}
+          {errors?.canonicalUrl && <p className="mt-1 text-xs text-red-600">{errors.canonicalUrl}</p>}
         </div>
       )}
 

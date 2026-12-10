@@ -25,7 +25,7 @@ export default function GalleryPicker({ name, defaultValue }: { name: string; de
           <li key={url + i} className="group relative aspect-square overflow-hidden rounded-xl border border-line">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={url} alt="" className="h-full w-full object-cover" />
-            <div className="absolute inset-x-0 bottom-0 flex justify-between bg-black/70 p-1.5 opacity-0 transition group-hover:opacity-100 max-sm:opacity-100">
+            <div className="absolute inset-x-0 bottom-0 flex justify-between bg-black/70 p-1.5 text-white opacity-0 transition group-hover:opacity-100 max-sm:opacity-100">
               <button type="button" className="px-2 text-xs" onClick={() => move(i, -1)} aria-label="Move left">
                 ←
               </button>
@@ -36,7 +36,7 @@ export default function GalleryPicker({ name, defaultValue }: { name: string; de
                 →
               </button>
             </div>
-            {i === 0 && <span className="absolute left-1.5 top-1.5 rounded bg-black/70 px-1.5 py-0.5 text-[0.6rem]">First</span>}
+            {i === 0 && <span className="absolute left-1.5 top-1.5 rounded bg-black/70 px-1.5 py-0.5 text-[0.6rem] text-white">First</span>}
           </li>
         ))}
         <li>

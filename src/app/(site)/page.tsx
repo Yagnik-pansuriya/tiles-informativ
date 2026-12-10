@@ -8,6 +8,7 @@ import Showcase from "@/components/home/Showcase";
 import Stats from "@/components/home/Stats";
 import Story from "@/components/home/Story";
 import JsonLd from "@/components/site/JsonLd";
+import PageTransition from "@/components/site/PageTransition";
 import { getCategories, getFeaturedProducts, getHeroSlides, getPageSeo, getProducts, getSettings } from "@/lib/data";
 import { buildMetadata } from "@/lib/seo";
 import type { HomeSectionId } from "@/lib/settings-schema";
@@ -58,7 +59,7 @@ export default async function HomePage() {
       />
     ),
     categories: <CategoriesGrid categories={categories} title={home.categoriesTitle} subtitle={home.categoriesSubtitle} />,
-    story: <Story eyebrow={home.storyEyebrow} title={home.storyTitle} body={home.storyBody} image={home.storyImage} />,
+    story: <Story eyebrow={home.storyEyebrow} title={home.storyTitle} body={home.storyBody} image={home.storyImage} seal={`${brand.siteName} • ${home.storyEyebrow}`} />,
     gallery: (
       <HorizontalGallery
         title={home.galleryTitle}
@@ -78,8 +79,8 @@ export default async function HomePage() {
   const sameAs = Object.values(social).filter(Boolean);
 
   return (
-    <>
-      <Hero slides={slides} accent={theme.primary} enable3d={theme.enable3d} />
+    <PageTransition>
+      <Hero slides={slides} primary={theme.primary} accent={theme.accent} enable3d={theme.enable3d} />
       {home.sections.filter((s) => s.enabled).map((s) => (
         <div key={s.id}>{sections[s.id]}</div>
       ))}
@@ -99,6 +100,6 @@ export default async function HomePage() {
           { "@context": "https://schema.org", "@type": "WebSite", name: brand.siteName, url: SITE_URL },
         ]}
       />
-    </>
+    </PageTransition>
   );
 }
