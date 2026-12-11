@@ -39,13 +39,15 @@ function Piece({ url, scale, index, count, state }: { url: string; scale: number
   );
 }
 
-// The wheel: a ceramic disc that turns so the active product faces the camera.
-function Wheel({ items, state }: { items: { url: string; scale: number }[]; state: RefObject<TurntableState> }) {
+// The wheel: a dark, glossy stone disc (so white ceramics stand out) that turns so the active
+// product faces the camera. Edge, grooves and the front spotlight ring use the theme colour.
+function Wheel({ items, state, accent }: { items: { url: string; scale: number }[]; state: RefObject<TurntableState>; accent: string }) {
   const wheel = useRef<THREE.Group>(null);
   const tilt = useRef<THREE.Group>(null);
+  const spot = useRef<THREE.MeshBasicMaterial>(null);
   const count = items.length;
 
-  useFrame((_, delta) => {
+  useFrame(({ clock }, delta) => {
     const s = state.current;
     if (!wheel.current || !tilt.current || !s) return;
     const k = 1 - Math.pow(0.006, delta);
@@ -53,27 +55,50 @@ function Wheel({ items, state }: { items: { url: string; scale: number }[]; stat
     wheel.current.rotation.y = THREE.MathUtils.lerp(wheel.current.rotation.y, target, k);
     tilt.current.rotation.x = THREE.MathUtils.lerp(tilt.current.rotation.x, s.pointerY * 0.06, k);
     tilt.current.rotation.z = THREE.MathUtils.lerp(tilt.current.rotation.z, s.pointerX * -0.04, k);
+    if (spot.current) spot.current.opacity = 0.55 + Math.sin(clock.elapsedTime * 1.6) * 0.15;
   });
 
   return (
     <group ref={tilt}>
       <group ref={wheel}>
-        <mesh position={[0, -0.04, 0]} receiveShadow>
-          <cylinderGeometry args={[RADIUS + 0.75, RADIUS + 0.8, 0.08, 96]} />
-          <meshPhysicalMaterial color="#efeae2" roughness={0.25} clearcoat={0.8} clearcoatRoughness={0.2} />
+        {/* stone disc */}
+        <mesh position={[0, -0.06, 0]} receiveShadow>
+          <cylinderGeometry args={[RADIUS + 0.75, RADIUS + 0.82, 0.12, 128]} />
+          <meshPhysicalMaterial color="#141518" roughness={0.32} metalness={0.15} clearcoat={1} clearcoatRoughness={0.12} />
         </mesh>
+        {/* thin metallic edge */}
+        <mesh position={[0, 0.0, 0]} rotation-x={Math.PI / 2}>
+          <torusGeometry args={[RADIUS + 0.75, 0.012, 12, 192]} />
+          <meshStandardMaterial color={accent} metalness={1} roughness={0.25} />
+        </mesh>
+        {/* engraved grooves */}
         {[0.6, 1.1, RADIUS + 0.45].map((r) => (
           <mesh key={r} position={[0, 0.002, 0]} rotation-x={-Math.PI / 2}>
-            <ringGeometry args={[r, r + 0.008, 128]} />
-            <meshBasicMaterial color="#b9b2a6" />
+            <ringGeometry args={[r, r + 0.006, 160]} />
+            <meshBasicMaterial color={accent} transparent opacity={0.22} />
           </mesh>
         ))}
+        {/* a small plinth under every piece */}
+        {items.map((_, i) => {
+          const a = (i / count) * Math.PI * 2;
+          return (
+            <mesh key={i} position={[Math.sin(a) * RADIUS, 0.004, Math.cos(a) * RADIUS]} rotation-x={-Math.PI / 2}>
+              <circleGeometry args={[0.36, 64]} />
+              <meshStandardMaterial color="#202226" roughness={0.5} />
+            </mesh>
+          );
+        })}
         {items.map((it, i) => (
           <Suspense key={it.url + i} fallback={null}>
             <Piece url={it.url} scale={it.scale} index={i} count={count} state={state} />
           </Suspense>
         ))}
       </group>
+      {/* glowing ring that stays at the front, under the active product */}
+      <mesh position={[0, 0.008, RADIUS]} rotation-x={-Math.PI / 2}>
+        <ringGeometry args={[0.4, 0.43, 96]} />
+        <meshBasicMaterial ref={spot} color={accent} transparent opacity={0.6} toneMapped={false} />
+      </mesh>
     </group>
   );
 }
@@ -89,11 +114,12 @@ export default function Turntable({ items, state, accent, active }: { items: { u
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
       style={{ touchAction: "pan-y" }}
     >
-      <ambientLight intensity={0.3} />
+      <ambientLight intensity={0.35} />
+      <spotLight position={[0, 4, RADIUS + 1.2]} angle={0.45} penumbra={0.8} intensity={14} distance={9} />
       <directionalLight position={[3, 5, 4]} intensity={1.7} />
       <StudioEnvironment accent={accent} />
-      <ContactShadows position={[0, 0.001, 0]} opacity={0.35} scale={8} blur={2.4} far={1.2} resolution={512} />
-      <Wheel items={items} state={state} />
+      <ContactShadows position={[0, 0.006, 0]} opacity={0.75} scale={8} blur={2} far={1.2} resolution={512} />
+      <Wheel items={items} state={state} accent={accent} />
     </Canvas>
   );
 }

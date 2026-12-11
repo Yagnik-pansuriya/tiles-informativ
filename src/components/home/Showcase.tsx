@@ -145,7 +145,7 @@ export default function Showcase({ items, eyebrow, title, accent, enable3d }: { 
               <div className="rise-in mt-6" style={{ "--d": "300ms" } as React.CSSProperties}>
                 <Magnetic>
                   <Link href={`/products/${item.slug}`} className="btn-primary">
-                    Discover {item.name.split(" ")[0]} <span aria-hidden>→</span>
+                    Discover {item.name} <span aria-hidden>→</span>
                   </Link>
                 </Magnetic>
               </div>
