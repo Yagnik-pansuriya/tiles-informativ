@@ -100,10 +100,10 @@ export default function Hero({ slides, accent, enable3d }: { slides: PublicHeroS
               <div className="absolute inset-0" style={{ background: `linear-gradient(to top, rgba(0,0,0,${0.15 + s.overlayOpacity * 0.5}), transparent 55%)` }} />
             </div>
           ))}
+          {/* 3D model slides render inside the arch, so the model can never overlap the header or copy */}
+          {enable3d && modelUrl && <GlazeScene state={glaze} accent={accent} modelUrl={modelUrl} active={onScreen} />}
           <span className="absolute inset-x-0 bottom-5 hidden text-center text-eyebrow text-white/80 md:block">{slide.eyebrow}</span>
         </div>
-
-        {enable3d && <GlazeScene state={glaze} accent={accent} modelUrl={modelUrl} active={onScreen} />}
 
         {/* Copy */}
         <div className="container-x pointer-events-none relative flex h-full flex-col justify-end pb-24 md:justify-center md:pb-0">

@@ -7,23 +7,22 @@ import * as THREE from "three";
 import NormalizedModel from "./NormalizedModel";
 import { StudioEnvironment } from "./Stage";
 
-// Hero 3D layer: shows the GLB of a MODEL hero slide floating beside the copy.
+// Hero 3D layer: the GLB of a MODEL hero slide, rendered inside the hero arch.
 export type GlazeState = { progress: number; pointerX: number; pointerY: number };
 
 const lerp = THREE.MathUtils.lerp;
 
-// A hero slide's GLB floats in place of the droplet.
+// A hero slide's GLB, centred in the arch and fitted to it.
 function HeroModel({ url, state }: { url: string; state: RefObject<GlazeState> }) {
   const group = useRef<THREE.Group>(null);
   const { viewport } = useThree();
-  const wide = viewport.aspect > 1.05;
   useFrame((_, delta) => {
     const g = group.current;
     if (!g) return;
     const k = 1 - Math.pow(0.004, delta);
-    const size = Math.min(viewport.width, viewport.height) * (wide ? 0.42 : 0.4);
+    const size = Math.min(viewport.width * 0.8, viewport.height * 0.62);
     g.scale.setScalar(lerp(g.scale.x, size, k));
-    g.position.set(wide ? viewport.width * 0.26 : 0, wide ? -size * 0.55 : viewport.height * 0.06, 0);
+    g.position.set(0, -size * 0.5, 0);
     g.rotation.y += delta * 0.3;
     g.rotation.x = lerp(g.rotation.x, (state.current?.pointerY ?? 0) * 0.15, k);
   });
