@@ -1,6 +1,7 @@
 "use client";
 
 import type { SiteSettings } from "@/lib/settings-schema";
+import GalleryPicker from "./GalleryPicker";
 import MediaPicker from "./MediaPicker";
 import Repeater from "./Repeater";
 import SettingsForm from "./SettingsForm";
@@ -36,6 +37,35 @@ export default function PagesForm({ initial }: { initial: Pick<SiteSettings, "ab
                   addLabel="Add value"
                   max={6}
                 />
+              </Field>
+              <Field label="Photo strip" hint="Factory / production photos shown under the story.">
+                <GalleryPicker name="aboutGallery" defaultValue={v.about.gallery} onChange={(items) => update("about", "gallery", items)} />
+              </Field>
+              <Field label="Countries served" hint="Comma separated. Leave empty to hide the global presence section.">
+                <textarea
+                  className="a-input"
+                  rows={3}
+                  defaultValue={v.about.countries.join(", ")}
+                  onChange={(e) => update("about", "countries", e.target.value.split(",").map((c) => c.trim()).filter(Boolean))}
+                />
+              </Field>
+              <Field label="Map image">
+                <MediaPicker kind="image" value={v.about.mapImage} onChange={(u) => update("about", "mapImage", u)} aspect="aspect-[3/2]" />
+              </Field>
+              <Field label="Certifications">
+                <Repeater
+                  defaultValue={v.about.certifications}
+                  onChange={(rows) => update("about", "certifications", rows.map((r) => ({ title: r.title ?? "", description: r.description ?? "" })))}
+                  fields={[
+                    { key: "title", label: "Title" },
+                    { key: "description", label: "Description", type: "textarea" },
+                  ]}
+                  addLabel="Add certification"
+                  max={8}
+                />
+              </Field>
+              <Field label="Certificates image">
+                <MediaPicker kind="image" value={v.about.certificatesImage} onChange={(u) => update("about", "certificatesImage", u)} aspect="aspect-[16/10]" />
               </Field>
             </div>
           </Card>

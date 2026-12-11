@@ -45,3 +45,8 @@ next-env.d.ts
 /data/
 /storage/
 /src/generated/
+
+# catalogue source material (large; build output lives in public/catalogue)
+/selloza/
+/Selloza Brochure.pdf
+/brochure-pages/

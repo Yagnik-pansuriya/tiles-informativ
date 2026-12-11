@@ -15,6 +15,9 @@ npm ci
 echo "→ Applying database migrations"
 npx prisma migrate deploy
 
+echo "→ Syncing product catalogue (only when its version changed)"
+npm run catalogue:sync
+
 echo "→ Building"
 npm run build
 

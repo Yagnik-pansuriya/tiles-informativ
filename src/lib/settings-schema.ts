@@ -120,7 +120,7 @@ export const settingsSchemas = {
       "Explore premium ceramic wash basins, water closets, faucets, showers, bathtubs and tiles. Designed for modern washrooms.",
     ),
     keywords: str("sanitaryware, ceramic wash basin, water closet, faucets, shower, bathtub, bathroom tiles, washroom design"),
-    ogImage: str("/seed/og-default.jpg"),
+    ogImage: str("/catalogue/brand/og.jpg"),
     twitterHandle: str(""),
     googleVerification: str(""),
     bingVerification: str(""),
@@ -146,7 +146,7 @@ export const settingsSchemas = {
     storyBody: str(
       "Each piece begins as liquid clay, is cast, dried and fired to vitreous strength, then glazed for a surface that stays brilliant for decades. We obsess over curves, water flow and the quiet details you feel every day.",
     ),
-    storyImage: str("/seed/story.jpg"),
+    storyImage: str("/catalogue/brand/glazing.webp"),
     galleryTitle: str("The full range"),
     stats: z
       .array(z.object({ value: z.string(), label: z.string() }))
@@ -173,7 +173,7 @@ export const settingsSchemas = {
     body: str(
       "From a single basin to a complete hotel project, our collections are designed as one family — matching curves, finishes and details across every piece.\n\nOur ceramic is fired at high temperature for strength and low water absorption, then sealed with a smooth, easy-clean glaze. Faucets use ceramic disc cartridges for drip-free performance, and every product is tested before it leaves the factory.",
     ),
-    image: str("/seed/about.jpg"),
+    image: str("/catalogue/brand/factory-front.webp"),
     values: z
       .array(z.object({ title: z.string(), description: z.string() }))
       .catch([
@@ -186,6 +186,13 @@ export const settingsSchemas = {
         { title: "Durability", description: "Vitreous china and solid brass built for decades of daily use." },
         { title: "Hygiene", description: "Rimless bowls and smooth glazes that keep bacteria at bay." },
       ]),
+    // Photo strip (factory, production) shown under the story.
+    gallery: z.array(z.string()).catch([]).default([]),
+    // "Global presence" list; empty hides the section.
+    countries: z.array(z.string()).catch([]).default([]),
+    mapImage: str("/catalogue/brand/world-map.webp"),
+    certifications: z.array(z.object({ title: z.string(), description: z.string() })).catch([]).default([]),
+    certificatesImage: str("/catalogue/brand/certificates.webp"),
   }),
 };
 

@@ -1,11 +1,23 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import MediaLibrary from "./MediaLibrary";
 
 // Ordered list of image URLs, serialised to a hidden JSON input.
-export default function GalleryPicker({ name, defaultValue }: { name: string; defaultValue: string[] }) {
+export default function GalleryPicker({ name, defaultValue, onChange }: { name: string; defaultValue: string[]; onChange?: (items: string[]) => void }) {
   const [items, setItems] = useState<string[]>(defaultValue);
+  const onChangeRef = useRef(onChange);
+  const first = useRef(true);
+  useEffect(() => {
+    onChangeRef.current = onChange;
+  });
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    onChangeRef.current?.(items);
+  }, [items]);
   const [open, setOpen] = useState(false);
 
   const move = (i: number, d: number) =>

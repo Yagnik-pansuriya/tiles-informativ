@@ -53,9 +53,9 @@ user's `tokenVersion`, so changing a password or "sign out everywhere" invalidat
 prisma/
   schema.prisma        data model
   migrations/          SQL migrations (commit these)
-  seed.ts, seed-data.ts  mock catalogue + first admin
+  seed.ts, catalogue.ts  Selloza catalogue + first admin
 scripts/assets/        GLB builder + headless renderer for placeholder media
-public/seed/           generated placeholder images, video, GLB models
+public/catalogue/      product images, brochure crops, GLB models
 src/
   app/(site)/          public pages
   app/admin/           login + admin panel ((panel) group) + _actions (server actions)

@@ -12,13 +12,13 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
-    "db:reset": "prisma migrate reset --force && tsx prisma/seed.ts",
+    "db:reset": "prisma migrate reset --force && tsx prisma/seed.ts --force",
     "db:studio": "prisma studio",
-    "assets:models": "tsx scripts/assets/build-models.mts",
-    "assets:render": "tsx scripts/assets/render.mts",
-    "assets": "npm run assets:models && npm run assets:render",
     "setup": "prisma generate && prisma migrate deploy && tsx prisma/seed.ts",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "catalogue:images": "tsx scripts/catalogue/build-images.mts",
+    "catalogue:models": "tsx scripts/catalogue/build-models.mts",
+    "catalogue:sync": "tsx scripts/catalogue/sync.ts"
   },
   "dependencies": {
     "@prisma/adapter-better-sqlite3": "^7.10.1",
