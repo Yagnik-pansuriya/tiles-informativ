@@ -18,8 +18,8 @@ const GlazeScene = dynamic(() => import("@/components/three/GlazeScene"), { ssr:
 const ACT_SVH = 70;
 
 // Sticky scroll story: each active hero slide is one "act". Scrolling moves through the acts,
-// crossfades the media inside the arch and morphs the 3D glaze droplet from clay to gloss.
-export default function Hero({ slides, primary, accent, enable3d }: { slides: PublicHeroSlide[]; primary: string; accent: string; enable3d: boolean }) {
+// crossfades the media inside the arch and floats the GLB of 3D-model slides beside the copy.
+export default function Hero({ slides, accent, enable3d }: { slides: PublicHeroSlide[]; accent: string; enable3d: boolean }) {
   const root = useRef<HTMLElement>(null);
   const arch = useRef<HTMLDivElement>(null);
   const glaze = useRef<GlazeState>({ progress: 0, pointerX: 0, pointerY: 0 });
@@ -103,7 +103,7 @@ export default function Hero({ slides, primary, accent, enable3d }: { slides: Pu
           <span className="absolute inset-x-0 bottom-5 hidden text-center text-eyebrow text-white/80 md:block">{slide.eyebrow}</span>
         </div>
 
-        {enable3d && <GlazeScene state={glaze} primary={primary} accent={accent} modelUrl={modelUrl} active={onScreen} />}
+        {enable3d && <GlazeScene state={glaze} accent={accent} modelUrl={modelUrl} active={onScreen} />}
 
         {/* Copy */}
         <div className="container-x pointer-events-none relative flex h-full flex-col justify-end pb-24 md:justify-center md:pb-0">

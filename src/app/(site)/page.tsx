@@ -80,7 +80,7 @@ export default async function HomePage() {
 
   return (
     <PageTransition>
-      <Hero slides={slides} primary={theme.primary} accent={theme.accent} enable3d={theme.enable3d} />
+      <Hero slides={slides} accent={theme.accent} enable3d={theme.enable3d} />
       {home.sections.filter((s) => s.enabled).map((s) => (
         <div key={s.id}>{sections[s.id]}</div>
       ))}
