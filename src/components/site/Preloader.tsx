@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { LogoMark } from "./Logo";
+import Logo, { LogoMark } from "./Logo";
 
 const KEY = "intro-seen";
 
@@ -45,7 +45,7 @@ export default function Preloader({ siteName }: { siteName: string }) {
             <LogoMark className="h-20 w-20" />
           </div>
         </div>
-        <p className="mt-6 font-display text-3xl tracking-[0.25em]">{siteName.split(/\s+/)[0]?.toUpperCase()}</p>
+        <Logo siteName={siteName} className="mt-6 [&_svg]:!h-12" />
         <div className="mt-6 h-px w-48 overflow-hidden bg-line">
           <div className="h-full bg-primary" style={{ width: `${count}%` }} />
         </div>

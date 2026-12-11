@@ -91,7 +91,7 @@ export default async function HomePage() {
             "@type": "Organization",
             name: seo.organizationName || brand.siteName,
             url: SITE_URL,
-            logo: absoluteUrl(brand.logoUrl || undefined),
+            logo: absoluteUrl(brand.logoUrl || "/catalogue/brand/logo.png"),
             email: contact.email || undefined,
             telephone: contact.phone || undefined,
             address: contact.address || undefined,

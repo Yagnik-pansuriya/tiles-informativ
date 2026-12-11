@@ -59,12 +59,20 @@ export default function AppearanceForm({ initial }: { initial: Pick<SiteSettings
                 </div>
               </Card>
 
-              <Card title="Theme presets" description="20 complete looks: colours, font pairing and corner style. Pick one, then fine-tune below if you like.">
+              <Card title="Theme presets" description="Complete looks: colours, font pairing and corner style. Pick one, then fine-tune below if you like.">
+                <div className="mb-5">
+                  <p className="mb-2.5 text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-muted">Selloza logo themes</p>
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 2xl:grid-cols-5">
+                    {THEME_PRESETS.filter((p) => p.group === "brand").map((p) => (
+                      <PresetCard key={p.id} preset={p} active={activePreset === p.id} onPick={() => applyPreset(p)} />
+                    ))}
+                  </div>
+                </div>
                 {(["dark", "light"] as const).map((mode) => (
                   <div key={mode} className="mb-5 last:mb-0">
                     <p className="mb-2.5 text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-muted">{mode} themes</p>
                     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 2xl:grid-cols-5">
-                      {THEME_PRESETS.filter((p) => p.theme.mode === mode).map((p) => (
+                      {THEME_PRESETS.filter((p) => !p.group && p.theme.mode === mode).map((p) => (
                         <PresetCard key={p.id} preset={p} active={activePreset === p.id} onPick={() => applyPreset(p)} />
                       ))}
                     </div>

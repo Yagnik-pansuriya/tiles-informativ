@@ -7,9 +7,58 @@ export type PresetTheme = Pick<
   Theme,
   "mode" | "background" | "surface" | "foreground" | "muted" | "primary" | "accent" | "fontHeading" | "fontBody" | "radius"
 >;
-export type ThemePreset = { id: string; name: string; vibe: string; theme: PresetTheme };
+/** brand: derived from the Selloza logo (yellow #FACD0A + black), listed first in admin. */
+export type ThemePreset = { id: string; name: string; vibe: string; group?: "brand"; theme: PresetTheme };
+
+// Selloza logo colours. Dark themes use the yellow as the primary (buttons get dark text);
+// light themes use black as the primary for readable text/buttons and the yellow as the accent.
+const SELLOZA_THEMES: ThemePreset[] = [
+  {
+    id: "selloza-signature",
+    name: "Selloza Signature",
+    vibe: "The logo: yellow on black",
+    group: "brand",
+    theme: { mode: "dark", background: "#0a0a0c", surface: "#151518", foreground: "#f7f5ef", muted: "#9b978d", primary: "#facd0a", accent: "#e8e2d4", fontHeading: "outfit", fontBody: "manrope", radius: 14 },
+  },
+  {
+    id: "selloza-daylight",
+    name: "Selloza Daylight",
+    vibe: "Brochure pages: white, black, yellow",
+    group: "brand",
+    theme: { mode: "light", background: "#f7f7f5", surface: "#ffffff", foreground: "#0e0e10", muted: "#6b6b70", primary: "#0e0e10", accent: "#facd0a", fontHeading: "outfit", fontBody: "manrope", radius: 14 },
+  },
+  {
+    id: "selloza-graphite",
+    name: "Selloza Graphite",
+    vibe: "Showroom grey with yellow light",
+    group: "brand",
+    theme: { mode: "dark", background: "#1c1d20", surface: "#26282c", foreground: "#f2f1ed", muted: "#a3a199", primary: "#facd0a", accent: "#d9d6cf", fontHeading: "plus-jakarta", fontBody: "inter", radius: 20 },
+  },
+  {
+    id: "selloza-marble",
+    name: "Selloza Marble",
+    vibe: "Black marble, gold veins, yellow",
+    group: "brand",
+    theme: { mode: "dark", background: "#08080a", surface: "#121214", foreground: "#f5f3ee", muted: "#8f8b82", primary: "#facd0a", accent: "#b8925a", fontHeading: "playfair", fontBody: "manrope", radius: 8 },
+  },
+  {
+    id: "selloza-ceramic",
+    name: "Selloza Ceramic",
+    vibe: "Warm white glaze, yellow accents",
+    group: "brand",
+    theme: { mode: "light", background: "#f4f1ea", surface: "#fbf9f4", foreground: "#1a1916", muted: "#77726a", primary: "#1a1916", accent: "#f2b705", fontHeading: "urbanist", fontBody: "plus-jakarta", radius: 24 },
+  },
+  {
+    id: "selloza-sunlight",
+    name: "Selloza Sunlight",
+    vibe: "Bold pale yellow with black type",
+    group: "brand",
+    theme: { mode: "light", background: "#fff6cf", surface: "#fffbe8", foreground: "#111111", muted: "#6d6550", primary: "#111111", accent: "#e0a800", fontHeading: "sora", fontBody: "outfit", radius: 12 },
+  },
+];
 
 export const THEME_PRESETS: ThemePreset[] = [
+  ...SELLOZA_THEMES,
   // ---- Dark ----
   {
     id: "obsidian-gold",
