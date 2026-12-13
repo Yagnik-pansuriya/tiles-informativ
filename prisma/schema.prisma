@@ -73,6 +73,7 @@ model Product {
   noIndex          Boolean   @default(false)
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
+  catalogueSpots   CatalogueHotspot[]
 
   @@index([categoryId])
   @@index([isPublished, order])
@@ -136,4 +137,49 @@ model ActivityLog {
   createdAt DateTime   @default(now())
 
   @@index([createdAt])
+}
+
+// Downloadable PDF catalogue. The uploaded PDF is the base; on download the site stamps a QR code
+// + clickable link for every hotspot (pointing at the domain the visitor downloaded from) and appends
+// generated pages for the extra products. Output is cached per domain and version.
+model Catalogue {
+  id             String             @id @default(cuid())
+  title          String
+  slug           String             @unique
+  description    String             @default("")
+  fileName       String             @default("catalogue.pdf") // download file name
+  sourcePdf      String?            // path relative to UPLOAD_DIR
+  sourceSize     Int                @default(0)
+  pageCount      Int                @default(0)
+  coverImage     String?
+  isActive       Boolean            @default(true)
+  order          Int                @default(0)
+  qrSize         Float              @default(0.075) // default QR width, as a fraction of page width
+  showLabels     Boolean            @default(true)  // print the product name under each QR
+  extraProducts  Json               @default("[]")  // product ids added as generated pages
+  extraPosition  String             @default("BEFORE_LAST") // BEFORE_LAST | END
+  version        Int                @default(1)     // bumped on every change; part of the cache key
+  downloads      Int                @default(0)
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  hotspots       CatalogueHotspot[]
+}
+
+model CatalogueHotspot {
+  id          String    @id @default(cuid())
+  catalogueId String
+  catalogue   Catalogue @relation(fields: [catalogueId], references: [id], onDelete: Cascade)
+  page        Int       // 1-based page number in the source PDF
+  x           Float     // top-left corner of the QR, fraction of page width (0–1)
+  y           Float     // top-left corner of the QR, fraction of page height (0–1)
+  size        Float?    // QR width as a fraction of page width; null = catalogue default
+  label       String    @default("")
+  productId   String?
+  product     Product?  @relation(fields: [productId], references: [id], onDelete: SetNull)
+  linkPath    String?   // custom link: "/contact" (on the visitor's domain) or a full URL
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([catalogueId, page])
 }

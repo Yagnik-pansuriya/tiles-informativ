@@ -162,3 +162,35 @@ export async function getPageSeo(path: string): Promise<PageSeoData | null> {
     ? { title: row.title, description: row.description, keywords: row.keywords, ogImage: row.ogImage, noIndex: row.noIndex }
     : null;
 }
+
+export type PublicCatalogue = {
+  id: string;
+  title: string;
+  slug: string;
+  description: string;
+  coverImage: string | null;
+  pageCount: number;
+  sizeMb: number;
+  updatedAt: string;
+};
+
+// Active catalogues that have something to download.
+export async function getCatalogues(): Promise<PublicCatalogue[]> {
+  "use cache";
+  cacheLife("max");
+  cacheTag(TAGS.catalogues);
+
+  const rows = await db.catalogue.findMany({ where: { isActive: true }, orderBy: [{ order: "asc" }, { createdAt: "desc" }] });
+  return rows
+    .filter((c) => c.sourcePdf || (Array.isArray(c.extraProducts) && c.extraProducts.length > 0))
+    .map((c) => ({
+      id: c.id,
+      title: c.title,
+      slug: c.slug,
+      description: c.description,
+      coverImage: c.coverImage,
+      pageCount: c.pageCount,
+      sizeMb: Math.round((c.sourceSize / 1024 / 1024) * 10) / 10,
+      updatedAt: c.updatedAt.toISOString(),
+    }));
+}

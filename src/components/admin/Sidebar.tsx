@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import clsx from "clsx";
 import {
+  BookOpen,
   FileText,
   Home,
   Image as ImageIcon,
@@ -30,6 +31,7 @@ const GROUPS = [
       { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
       { href: "/admin/products", label: "Products", icon: Package },
       { href: "/admin/categories", label: "Collections", icon: LayoutGrid },
+      { href: "/admin/catalogue", label: "Catalogue", icon: BookOpen },
       { href: "/admin/hero", label: "Hero banners", icon: Images },
       { href: "/admin/media", label: "Media library", icon: ImageIcon },
     ],

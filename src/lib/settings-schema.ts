@@ -72,13 +72,14 @@ export const HOME_SECTION_LABELS: Record<HomeSectionId, string> = {
 };
 
 // Header (and footer "Explore") menu links. Admin can show/hide, rename and reorder them.
-export const NAV_ITEMS = ["home", "products", "collections", "about", "contact"] as const;
+export const NAV_ITEMS = ["home", "products", "collections", "catalogue", "about", "contact"] as const;
 export type NavItemId = (typeof NAV_ITEMS)[number];
 
 export const NAV_ITEM_META: Record<NavItemId, { href: string; label: string }> = {
   home: { href: "/", label: "Home" },
   products: { href: "/products", label: "Products" },
   collections: { href: "/collections", label: "Collections" },
+  catalogue: { href: "/catalogue", label: "Catalogue" },
   about: { href: "/about", label: "About" },
   contact: { href: "/contact", label: "Contact" },
 };
@@ -99,6 +100,13 @@ const navItemsSchema = z
   });
 
 export const settingsSchemas = {
+  catalogue: z.object({
+    // Domains this site is served from. A downloaded catalogue links to the domain it was downloaded from,
+    // as long as that domain is listed here (otherwise the main site URL is used).
+    domains: z.array(z.string().trim().toLowerCase().max(253)).catch([]).default([]),
+    pageTitle: str("Download our catalogue"),
+    pageIntro: str("Every product in one PDF. Scan the QR code next to a product to open its page, specifications and 3D view."),
+  }),
   nav: z.object({
     items: navItemsSchema,
     showCta: z.boolean().catch(true).default(true),

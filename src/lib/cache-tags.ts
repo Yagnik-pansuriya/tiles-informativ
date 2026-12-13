@@ -4,4 +4,5 @@ export const TAGS = {
   categories: "categories",
   products: "products",
   seo: "page-seo",
+  catalogues: "catalogues",
 } as const;

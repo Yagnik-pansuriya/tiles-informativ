@@ -8,9 +8,16 @@ function createClient() {
   return new PrismaClient({ adapter });
 }
 
-// Reuse one client across hot reloads in development.
-const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
+// Reuse one client across hot reloads in development, but not across `prisma generate`
+// (a regenerated client is a new class; the cached one would miss new models).
+const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient; prismaClass?: typeof PrismaClient };
 
-export const db = globalForPrisma.prisma ?? createClient();
+const cached = globalForPrisma.prismaClass === PrismaClient ? globalForPrisma.prisma : undefined;
+if (!cached && globalForPrisma.prisma) void globalForPrisma.prisma.$disconnect();
 
-if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = db;
+export const db = cached ?? createClient();
+
+if (process.env.NODE_ENV !== "production") {
+  globalForPrisma.prisma = db;
+  globalForPrisma.prismaClass = PrismaClient;
+}
