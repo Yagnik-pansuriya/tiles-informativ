@@ -1,8 +1,8 @@
 "use client";
 
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { ContactShadows } from "@react-three/drei";
-import { Suspense, useRef, type RefObject } from "react";
+import { Suspense, useEffect, useRef, type RefObject } from "react";
 import * as THREE from "three";
 import { useNormalizedModel } from "./NormalizedModel";
 import { StudioEnvironment } from "./Stage";
@@ -103,18 +103,45 @@ function Wheel({ items, state, accent }: { items: { url: string; scale: number }
   );
 }
 
+// Frames the wheel for any canvas shape: keeps the default framing on wide canvases and backs the
+// camera away (along the same viewing angle) when the canvas is too narrow to show the whole disc.
+const FOV = 32;
+const LOOK_AT = new THREE.Vector3(0, 0.35, RADIUS);
+const VIEW_DIR = new THREE.Vector3(0, 1.1, 3.7).normalize();
+const BASE_DISTANCE = Math.hypot(1.1, 3.7);
+const DISC_HALF_WIDTH = (RADIUS + 0.82) * 1.1; // disc radius plus breathing room
+
+function CameraRig() {
+  const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
+  const { width, height } = useThree((s) => s.size);
+
+  useEffect(() => {
+    if (!width || !height) return;
+    const aspect = width / height;
+    const tanHalfH = Math.tan(THREE.MathUtils.degToRad(FOV / 2)) * aspect;
+    // Depth of the disc's centre (its widest line) when the camera is `d` away from LOOK_AT.
+    const centreOffset = LOOK_AT.dot(VIEW_DIR);
+    const needed = DISC_HALF_WIDTH / tanHalfH - centreOffset;
+    const distance = Math.max(BASE_DISTANCE, needed);
+    camera.position.copy(LOOK_AT).addScaledVector(VIEW_DIR, distance);
+    camera.lookAt(LOOK_AT);
+    camera.updateProjectionMatrix();
+  }, [camera, width, height]);
+
+  return null;
+}
+
 export default function Turntable({ items, state, accent, active }: { items: { url: string; scale: number }[]; state: RefObject<TurntableState>; accent: string; active: boolean }) {
   return (
     <Canvas
       className="!absolute inset-0"
       dpr={[1, 1.6]}
       frameloop={active ? "always" : "never"}
-      camera={{ position: [0, 1.45, RADIUS + 3.7], fov: 32 }}
-      onCreated={({ camera }) => camera.lookAt(0, 0.35, RADIUS)}
+      camera={{ position: [0, 1.45, RADIUS + 3.7], fov: FOV }}
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
       style={{ touchAction: "pan-y" }}
     >
-      <ambientLight intensity={0.35} />
+      <CameraRig />      <ambientLight intensity={0.35} />
       <spotLight position={[0, 4, RADIUS + 1.2]} angle={0.45} penumbra={0.8} intensity={14} distance={9} />
       <directionalLight position={[3, 5, 4]} intensity={1.7} />
       <StudioEnvironment accent={accent} />
