@@ -7,6 +7,7 @@ import { requireAdmin } from "@/lib/auth/dal";
 import { clearGenerated, removeFile } from "@/lib/catalogue/build";
 import { isValidDomain, normalizeDomain } from "@/lib/catalogue/links";
 import { TAGS } from "@/lib/cache-tags";
+import { getSettings } from "@/lib/data";
 import { db } from "@/lib/db";
 import { bool, done, fail, jsonField, logActivity, slugify, str, zodErrors } from "./helpers";
 import type { ActionState } from "./types";
@@ -24,6 +25,10 @@ const catalogueSchema = z.object({
   qrSize: z.coerce.number().min(0.03).max(0.3).catch(0.075),
   showLabels: z.boolean(),
   extraPosition: z.enum(["BEFORE_LAST", "END"]).catch("BEFORE_LAST"),
+  productMode: z.enum(["ACTIVE", "ALL", "SELECTED"]).catch("SELECTED"),
+  showQr: z.boolean(),
+  showOpenButton: z.boolean(),
+  coverImage: z.string().trim().max(500).nullable(),
 });
 
 export async function createCatalogueAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -39,6 +44,11 @@ export async function createCatalogueAction(_prev: ActionState, formData: FormDa
     qrSize: 0.075,
     showLabels: true,
     extraPosition: "BEFORE_LAST",
+    // "From my products" (default) or "Upload a PDF".
+    productMode: str(formData, "source") === "pdf" ? "SELECTED" : "ACTIVE",
+    showQr: true,
+    showOpenButton: true,
+    coverImage: null,
   });
   if (!parsed.success) return fail("Please fix the highlighted fields.", renameTitle(zodErrors(parsed.error)));
   if (await db.catalogue.findUnique({ where: { slug: parsed.data.slug } })) return fail("Another catalogue already uses this slug.", { slug: "Slug already in use" });
@@ -66,6 +76,10 @@ export async function saveCatalogueAction(_prev: ActionState, formData: FormData
     qrSize: Number(formData.get("qrSize")) / 100,
     showLabels: bool(formData, "showLabels"),
     extraPosition: str(formData, "extraPosition"),
+    productMode: str(formData, "productMode"),
+    showQr: bool(formData, "showQr"),
+    showOpenButton: bool(formData, "showOpenButton"),
+    coverImage: str(formData, "coverImage") || null,
   });
   if (!parsed.success) return fail("Please fix the highlighted fields.", renameTitle(zodErrors(parsed.error)));
   if (await db.catalogue.findFirst({ where: { slug: parsed.data.slug, NOT: { id } } })) {
@@ -83,6 +97,21 @@ export async function saveCatalogueAction(_prev: ActionState, formData: FormData
   await logActivity(admin.id, "update", "catalogue", id, saved.title);
   updateTag(TAGS.catalogues);
   return done("Catalogue saved. New downloads use these settings.");
+}
+
+// One click: a catalogue of every active product, grouped by collection, with QR codes and buttons.
+export async function createProductCatalogueAction() {
+  const admin = await requireAdmin();
+  const { brand } = await getSettings();
+  let slug = "product-catalogue";
+  for (let i = 2; await db.catalogue.findUnique({ where: { slug } }); i++) slug = `product-catalogue-${i}`;
+  const title = `${brand.siteName} Product Catalogue`;
+  const created = await db.catalogue.create({
+    data: { title, slug, fileName: fileNameOf(`${brand.siteName} Catalogue ${new Date().getFullYear()}`), productMode: "ACTIVE" },
+  });
+  await logActivity(admin.id, "create", "catalogue", created.id, created.title);
+  updateTag(TAGS.catalogues);
+  redirect(`/admin/catalogue/${created.id}?created=1`);
 }
 
 export async function toggleCatalogueActiveAction(formData: FormData) {

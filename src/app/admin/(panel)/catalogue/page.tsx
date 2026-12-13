@@ -7,7 +7,7 @@ import { normalizeDomain } from "@/lib/catalogue/links";
 import { getSettings } from "@/lib/data";
 import { db } from "@/lib/db";
 import { SITE_URL } from "@/lib/site-url";
-import { deleteCatalogueAction, toggleCatalogueActiveAction } from "../../_actions/catalogue";
+import { createProductCatalogueAction, deleteCatalogueAction, toggleCatalogueActiveAction } from "../../_actions/catalogue";
 
 // Admin pages are per-request (session-gated); opt out of instant-navigation validation.
 export const instant = false;
@@ -26,9 +26,14 @@ export default async function CatalogueAdmin({ searchParams }: PageProps<"/admin
         title="Catalogue"
         description="Downloadable PDF catalogues. Each product gets a QR code and link pointing at the domain the PDF was downloaded from."
         actions={
-          <Link href="/admin/catalogue/new" className="a-btn a-btn-primary">
-            + New catalogue
-          </Link>
+          <>
+            <form action={createProductCatalogueAction}>
+              <ConfirmButton className="a-btn a-btn-primary">⚡ Catalogue from my products</ConfirmButton>
+            </form>
+            <Link href="/admin/catalogue/new" className="a-btn">
+              + New catalogue
+            </Link>
+          </>
         }
       />
       {sp.deleted && <p className="mb-4 rounded-lg bg-fg/5 px-4 py-2.5 text-sm">Catalogue deleted.</p>}
@@ -38,17 +43,17 @@ export default async function CatalogueAdmin({ searchParams }: PageProps<"/admin
           {catalogues.length === 0 ? (
             <EmptyState
               title="No catalogues yet"
-              description="Create one and upload your catalogue PDF."
+              description="Generate one from your products in one click (no upload needed), or create one from your own PDF."
               action={
-                <Link href="/admin/catalogue/new" className="a-btn a-btn-primary">
-                  + New catalogue
-                </Link>
+                <form action={createProductCatalogueAction}>
+                  <ConfirmButton className="a-btn a-btn-primary">⚡ Catalogue from my products</ConfirmButton>
+                </form>
               }
             />
           ) : (
             <ul className="space-y-4">
               {catalogues.map((c) => {
-                const extras = Array.isArray(c.extraProducts) ? c.extraProducts.length : 0;
+                const extras = c.productMode === "ACTIVE" ? "all active" : c.productMode === "ALL" ? "all" : Array.isArray(c.extraProducts) ? c.extraProducts.length : 0;
                 return (
                   <li key={c.id} className={`a-card flex gap-4 p-4 ${c.isActive ? "" : "opacity-70"}`}>
                     <Link href={`/admin/catalogue/${c.id}`} className="aspect-[3/4] w-24 shrink-0 overflow-hidden rounded-lg bg-fg/5">
@@ -61,10 +66,11 @@ export default async function CatalogueAdmin({ searchParams }: PageProps<"/admin
                           {c.title}
                         </Link>
                         {c.isActive ? <Badge tone="green">Active</Badge> : <Badge>Inactive</Badge>}
-                        {!c.sourcePdf && <Badge tone="amber">No PDF</Badge>}
+                        <Badge tone="blue">{c.sourcePdf ? "Uploaded PDF" : "From products"}</Badge>
                       </div>
                       <p className="mt-1 text-xs text-muted">
-                        {c.pageCount} pages · {c._count.hotspots} QR codes · {extras} new-arrival products · {c.downloads} downloads
+                        {c.sourcePdf ? `${c.pageCount} pages · ${c._count.hotspots} placed QR codes · ` : ""}
+                        {extras} products · {c.showQr ? "QR codes" : "no QR"} · {c.showOpenButton ? "buttons" : "no buttons"} · {c.downloads} downloads
                       </p>
                       <div className="mt-3 flex flex-wrap gap-2">
                         <Link href={`/admin/catalogue/${c.id}`} className="a-btn !py-1.5">

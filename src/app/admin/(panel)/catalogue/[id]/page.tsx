@@ -40,7 +40,11 @@ export default async function EditCatalogue({ params, searchParams }: PageProps<
     <>
       <PageTitle
         title={catalogue.title}
-        description={`${catalogue.pageCount} pages · ${catalogue.hotspots.length} QR codes · ${catalogue.downloads} downloads`}
+        description={
+          catalogue.sourcePdf
+            ? `Uploaded PDF · ${catalogue.pageCount} pages · ${catalogue.hotspots.length} placed QR codes · ${catalogue.downloads} downloads`
+            : `Generated from your products · ${catalogue.downloads} downloads`
+        }
         actions={
           <>
             <Link href="/admin/catalogue" className="a-btn">
@@ -50,11 +54,24 @@ export default async function EditCatalogue({ params, searchParams }: PageProps<
           </>
         }
       />
-      {sp.created && <p className="mb-4 rounded-lg bg-emerald-500/10 px-4 py-2.5 text-sm">Catalogue created. Now upload the PDF.</p>}
+      {sp.created && (
+        <p className="mb-4 rounded-lg bg-emerald-500/10 px-4 py-2.5 text-sm">
+          {catalogue.productMode === "SELECTED" && !catalogue.sourcePdf
+            ? "Catalogue created. Upload your PDF below, or choose products further down."
+            : "Catalogue created from your products and ready to download. Adjust the options below and click Preview."}
+        </p>
+      )}
 
       <div className="space-y-6">
         <div className="grid gap-6 lg:grid-cols-2">
-          <Card title="Catalogue PDF" description="The base file. Replace it any time, e.g. for a new edition; QR codes are kept.">
+          <Card
+            title={catalogue.sourcePdf ? "Uploaded PDF" : "Your own PDF (optional)"}
+            description={
+              catalogue.sourcePdf
+                ? "The base file. Replace it any time, e.g. for a new edition; placed QR codes are kept."
+                : "Not needed: without a PDF the catalogue is generated from your products. Upload one only to use your own designed catalogue."
+            }
+          >
             <SourceUpload
               catalogueId={catalogue.id}
               hasSource={!!catalogue.sourcePdf}
@@ -89,13 +106,14 @@ export default async function EditCatalogue({ params, searchParams }: PageProps<
           </Card>
         </div>
 
+        {catalogue.sourcePdf && (
         <Card title="QR codes on pages" description="Place a QR code next to each product. It links to the product page on whichever domain the catalogue was downloaded from.">
           {outside > 0 && (
             <p className="mb-4 rounded-lg bg-amber-500/10 px-4 py-2.5 text-sm">
               {outside} QR code(s) are on pages that no longer exist in the PDF and are skipped.
             </p>
           )}
-          {catalogue.sourcePdf ? (
+          {catalogue.sourcePdf && (
             <PageEditor
               catalogueId={catalogue.id}
               sourceKey={catalogue.sourcePdf}
@@ -106,10 +124,9 @@ export default async function EditCatalogue({ params, searchParams }: PageProps<
               products={editorProducts}
               domains={domains}
             />
-          ) : (
-            <p className="text-sm text-muted">Upload the catalogue PDF above to start placing QR codes.</p>
           )}
         </Card>
+        )}
 
         <CatalogueForm
           catalogue={{
@@ -124,6 +141,11 @@ export default async function EditCatalogue({ params, searchParams }: PageProps<
             showLabels: catalogue.showLabels,
             extraProducts: asStringArray(catalogue.extraProducts),
             extraPosition: catalogue.extraPosition,
+            productMode: catalogue.productMode,
+            showQr: catalogue.showQr,
+            showOpenButton: catalogue.showOpenButton,
+            coverImage: catalogue.coverImage,
+            hasSource: !!catalogue.sourcePdf,
           }}
           products={editorProducts}
         />

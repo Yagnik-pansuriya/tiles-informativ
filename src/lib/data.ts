@@ -182,7 +182,7 @@ export async function getCatalogues(): Promise<PublicCatalogue[]> {
 
   const rows = await db.catalogue.findMany({ where: { isActive: true }, orderBy: [{ order: "asc" }, { createdAt: "desc" }] });
   return rows
-    .filter((c) => c.sourcePdf || (Array.isArray(c.extraProducts) && c.extraProducts.length > 0))
+    .filter((c) => c.sourcePdf || c.productMode !== "SELECTED" || (Array.isArray(c.extraProducts) && c.extraProducts.length > 0))
     .map((c) => ({
       id: c.id,
       title: c.title,

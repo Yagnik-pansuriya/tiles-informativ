@@ -156,7 +156,11 @@ model Catalogue {
   order          Int                @default(0)
   qrSize         Float              @default(0.075) // default QR width, as a fraction of page width
   showLabels     Boolean            @default(true)  // print the product name under each QR
-  extraProducts  Json               @default("[]")  // product ids added as generated pages
+  // Which products get generated pages: ACTIVE (all published), ALL (incl. unpublished) or SELECTED (extraProducts).
+  productMode    String             @default("SELECTED")
+  extraProducts  Json               @default("[]")  // product ids added as generated pages (SELECTED mode)
+  showQr         Boolean            @default(true)  // QR code on each generated product block
+  showOpenButton Boolean            @default(true)  // clickable "View product" button on each block
   extraPosition  String             @default("BEFORE_LAST") // BEFORE_LAST | END
   version        Int                @default(1)     // bumped on every change; part of the cache key
   downloads      Int                @default(0)
