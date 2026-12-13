@@ -63,3 +63,15 @@ export async function deleteCategoryAction(formData: FormData) {
   }
   redirect("/admin/categories?deleted=1");
 }
+
+// Quick Active / Inactive switch from the collections list. Inactive collections are hidden on the site.
+export async function toggleCategoryActiveAction(formData: FormData) {
+  const admin = await requireAdmin();
+  const id = str(formData, "id");
+  const current = await db.category.findUnique({ where: { id }, select: { isActive: true } });
+  if (!current) return;
+  const category = await db.category.update({ where: { id }, data: { isActive: !current.isActive } });
+  await logActivity(admin.id, "update", "category", id, `${category.name} → ${category.isActive ? "active" : "inactive"}`);
+  updateTag(TAGS.categories);
+  updateTag(TAGS.products);
+}

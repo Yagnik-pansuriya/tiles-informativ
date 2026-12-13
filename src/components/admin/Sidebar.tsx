@@ -13,6 +13,7 @@ import {
   LayoutGrid,
   LogOut,
   Menu,
+  PanelTop,
   Package,
   Palette,
   Search,
@@ -37,6 +38,7 @@ const GROUPS = [
     label: "Website",
     items: [
       { href: "/admin/appearance", label: "Brand & theme", icon: Palette },
+      { href: "/admin/navigation", label: "Header menu", icon: PanelTop },
       { href: "/admin/homepage", label: "Home page", icon: Home },
       { href: "/admin/pages", label: "About & contact", icon: FileText },
       { href: "/admin/seo", label: "SEO", icon: Search },

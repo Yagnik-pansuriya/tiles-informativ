@@ -71,7 +71,40 @@ export const HOME_SECTION_LABELS: Record<HomeSectionId, string> = {
   cta: "Call to action",
 };
 
+// Header (and footer "Explore") menu links. Admin can show/hide, rename and reorder them.
+export const NAV_ITEMS = ["home", "products", "collections", "about", "contact"] as const;
+export type NavItemId = (typeof NAV_ITEMS)[number];
+
+export const NAV_ITEM_META: Record<NavItemId, { href: string; label: string }> = {
+  home: { href: "/", label: "Home" },
+  products: { href: "/products", label: "Products" },
+  collections: { href: "/collections", label: "Collections" },
+  about: { href: "/about", label: "About" },
+  contact: { href: "/contact", label: "Contact" },
+};
+
+// Collections is hidden from the menu by default (client requirement); admin can switch it back on.
+const DEFAULT_NAV = NAV_ITEMS.map((id) => ({ id, label: NAV_ITEM_META[id].label, enabled: id !== "collections" }));
+
+const navItemsSchema = z
+  .array(z.object({ id: z.enum(NAV_ITEMS), label: z.string().trim().max(40).catch(""), enabled: z.boolean().catch(true) }))
+  .catch(DEFAULT_NAV)
+  .default(DEFAULT_NAV)
+  // Keep every link exactly once, even if the saved list is old or incomplete.
+  .transform((items) => {
+    const seen = new Set<NavItemId>();
+    const out = items.filter((i) => !seen.has(i.id) && seen.add(i.id));
+    for (const d of DEFAULT_NAV) if (!seen.has(d.id)) out.push(d);
+    return out.map((i) => ({ ...i, label: i.label || NAV_ITEM_META[i.id].label }));
+  });
+
 export const settingsSchemas = {
+  nav: z.object({
+    items: navItemsSchema,
+    showCta: z.boolean().catch(true).default(true),
+    ctaLabel: str("Visit showroom"),
+    ctaHref: str("/contact"),
+  }),
   brand: z.object({
     siteName: str("Selloza Sanitaryware"),
     tagline: str("Sanitaryware & bath design, crafted in ceramic."),
@@ -205,4 +238,13 @@ export type SiteSettings = {
 
 export function parseSettingsGroup<K extends SettingsKey>(key: K, value: unknown): SiteSettings[K] {
   return settingsSchemas[key].parse(value ?? {}) as SiteSettings[K];
+}
+
+// Links to show in the site menu, in the admin's order.
+export function visibleNavLinks(nav: SiteSettings["nav"]) {
+  return nav.items.filter((i) => i.enabled).map((i) => ({ id: i.id, href: NAV_ITEM_META[i.id].href, label: i.label }));
+}
+
+export function isNavEnabled(nav: SiteSettings["nav"], id: NavItemId) {
+  return nav.items.some((i) => i.id === id && i.enabled);
 }

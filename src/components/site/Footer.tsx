@@ -1,21 +1,19 @@
 import Link from "next/link";
 import { cacheLife } from "next/cache";
 import { getCategories, getSettings } from "@/lib/data";
+import { isNavEnabled, visibleNavLinks } from "@/lib/settings-schema";
 import BackToTop from "./BackToTop";
 import Logo from "./Logo";
 import SocialIcons from "./SocialIcons";
 
-const PAGES = [
-  { href: "/products", label: "All products" },
-  { href: "/collections", label: "Collections" },
-  { href: "/about", label: "About us" },
-  { href: "/contact", label: "Contact & showroom" },
-];
 
 export default async function Footer() {
   "use cache";
   cacheLife("days");
-  const [{ brand, contact, social }, categories] = await Promise.all([getSettings(), getCategories()]);
+  const [{ brand, contact, social, nav }, categories] = await Promise.all([getSettings(), getCategories()]);
+  // The footer follows the header menu: hidden links (e.g. Collections) are hidden here too.
+  const pages = visibleNavLinks(nav).filter((l) => l.id !== "home");
+  const showCollections = isNavEnabled(nav, "collections") && categories.length > 0;
   const year = new Date().getFullYear();
   const wordmark = brand.siteName.split(/\s+/)[0] ?? brand.siteName;
 
@@ -59,6 +57,7 @@ export default async function Footer() {
             <SocialIcons social={social} />
           </div>
         </div>
+        {showCollections && (
         <div className="md:col-span-3">
           <p className="text-eyebrow text-muted">Collections</p>
           <ul className="mt-5 space-y-3 text-sm">
@@ -72,10 +71,11 @@ export default async function Footer() {
             ))}
           </ul>
         </div>
-        <div className="md:col-span-2">
+        )}
+        <div className={showCollections ? "md:col-span-2" : "md:col-span-5"}>
           <p className="text-eyebrow text-muted">Explore</p>
           <ul className="mt-5 space-y-3 text-sm">
-            {PAGES.map((p) => (
+            {pages.map((p) => (
               <li key={p.href}>
                 <Link href={p.href} className="group inline-flex items-center text-fg/80 transition hover:text-primary">
                   <span className="h-px w-0 bg-primary transition-all duration-500 group-hover:mr-2 group-hover:w-4" />

@@ -7,15 +7,15 @@ import clsx from "clsx";
 import Logo from "./Logo";
 import Magnetic from "./Magnetic";
 
-const NAV = [
-  { href: "/", label: "Home" },
-  { href: "/products", label: "Products" },
-  { href: "/collections", label: "Collections" },
-  { href: "/about", label: "About" },
-  { href: "/contact", label: "Contact" },
-];
+export type NavLink = { href: string; label: string };
 
-type HeaderProps = { siteName: string; logoUrl: string };
+type HeaderProps = {
+  siteName: string;
+  logoUrl: string;
+  // Menu links the admin has switched on (Admin → Header menu), in order.
+  links: NavLink[];
+  cta: NavLink | null;
+};
 
 // usePathname() is URL data under Cache Components, so it must render inside <Suspense>.
 // The fallback is the same header without the active-link highlight.
@@ -31,7 +31,7 @@ function HeaderWithPath(props: HeaderProps) {
   return <HeaderView {...props} pathname={usePathname()} />;
 }
 
-function HeaderView({ siteName, logoUrl, pathname }: HeaderProps & { pathname: string | null }) {
+function HeaderView({ siteName, logoUrl, links, cta, pathname }: HeaderProps & { pathname: string | null }) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -79,8 +79,9 @@ function HeaderView({ siteName, logoUrl, pathname }: HeaderProps & { pathname: s
             {logo}
           </Link>
 
+          {links.length > 0 && (
           <nav className="hidden items-center rounded-full border border-line bg-surface/40 p-1 backdrop-blur-md lg:flex" aria-label="Main">
-            {NAV.map((item) => (
+            {links.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
@@ -93,16 +94,19 @@ function HeaderView({ siteName, logoUrl, pathname }: HeaderProps & { pathname: s
               </Link>
             ))}
           </nav>
+          )}
 
           <div className="relative z-10 flex items-center gap-2">
             {/* Magnetic sets its own display, so the breakpoint lives on a wrapper. */}
-            <span className="hidden sm:block">
-              <Magnetic>
-                <Link href="/contact" className="btn-primary !py-2.5">
-                  Visit showroom
-                </Link>
-              </Magnetic>
-            </span>
+            {cta && (
+              <span className="hidden sm:block">
+                <Magnetic>
+                  <Link href={cta.href} className="btn-primary !py-2.5">
+                    {cta.label}
+                  </Link>
+                </Magnetic>
+              </span>
+            )}
             <button
               type="button"
               onClick={() => setOpen((o) => !o)}
@@ -129,7 +133,7 @@ function HeaderView({ siteName, logoUrl, pathname }: HeaderProps & { pathname: s
       >
         <div aria-hidden className="aura -right-20 top-1/3 h-80 w-80" style={{ background: "color-mix(in oklab, var(--primary) 30%, transparent)" }} />
         <nav className="container-x relative flex h-full flex-col justify-center gap-1" aria-label="Mobile">
-          {NAV.map((item, i) => (
+          {links.map((item, i) => (
             <Link
               key={item.href}
               href={item.href}
@@ -145,14 +149,16 @@ function HeaderView({ siteName, logoUrl, pathname }: HeaderProps & { pathname: s
               {item.label}
             </Link>
           ))}
-          <Link
-            href="/contact"
-            tabIndex={open ? 0 : -1}
-            className={clsx("btn-primary mt-10 self-start transition-all duration-700", open ? "opacity-100" : "opacity-0")}
-            style={{ transitionDelay: open ? "520ms" : "0ms" }}
-          >
-            Visit showroom →
-          </Link>
+          {cta && (
+            <Link
+              href={cta.href}
+              tabIndex={open ? 0 : -1}
+              className={clsx("btn-primary mt-10 self-start transition-all duration-700", open ? "opacity-100" : "opacity-0")}
+              style={{ transitionDelay: open ? `${150 + links.length * 70}ms` : "0ms" }}
+            >
+              {cta.label} →
+            </Link>
+          )}
         </nav>
       </div>
     </>
