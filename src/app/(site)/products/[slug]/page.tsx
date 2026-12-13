@@ -54,7 +54,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
 
   return (
     <PageTransition>
-    <article>
+    <article className="overflow-x-clip">
       {/* Intro */}
       <section className="container-x grid min-h-[100svh] items-center gap-10 pb-16 pt-[calc(var(--header-h)+2.5rem)] lg:grid-cols-12">
         <div className="lg:col-span-5">

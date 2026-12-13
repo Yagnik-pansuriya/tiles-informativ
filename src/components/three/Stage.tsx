@@ -11,17 +11,20 @@ type StageProps = {
   accent?: string;
   shadowOpacity?: number;
   className?: string;
+  // "none" lets drags rotate in every direction on touch screens (fullscreen viewer);
+  // "pan-y" keeps vertical page scrolling working for in-page canvases.
+  touchAction?: "pan-y" | "none";
 };
 
 // Shared studio: transparent canvas, local light-former environment (no network HDRs), soft contact shadow.
-export default function Stage({ children, camera = [1.7, 1.05, 2.4], fov = 30, accent = "#d6b98c", shadowOpacity = 0.5, className }: StageProps) {
+export default function Stage({ children, camera = [1.7, 1.05, 2.4], fov = 30, accent = "#d6b98c", shadowOpacity = 0.5, className, touchAction = "pan-y" }: StageProps) {
   return (
     <Canvas
       className={className}
       dpr={[1, 1.75]}
       camera={{ position: camera, fov, near: 0.05, far: 50 }}
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
-      style={{ touchAction: "pan-y" }}
+      style={{ touchAction }}
     >
       <ambientLight intensity={0.25} />
       <directionalLight position={[3, 5, 3]} intensity={1.6} />

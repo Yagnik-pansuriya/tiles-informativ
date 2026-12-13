@@ -32,6 +32,8 @@
 }
 
 html {
+  /* Phones ignore body clipping for the viewport, so decorative glows could still scroll sideways. */
+  overflow-x: clip;
   background: var(--bg);
   color: var(--fg);
   -webkit-text-size-adjust: 100%;

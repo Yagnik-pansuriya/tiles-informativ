@@ -86,13 +86,13 @@ export default function ProductStory({
     <section ref={section} className="relative" onPointerMove={onPointerMove} aria-label={`${name} highlights`}>
       <div className="lg:grid lg:grid-cols-12">
         {/* Sticky visual */}
-        <div className="sticky top-0 z-0 h-[52svh] lg:order-2 lg:col-span-7 lg:h-[100svh]">
+        <div className="sticky top-0 z-0 h-[60svh] lg:order-2 lg:col-span-7 lg:h-[100svh]">
           <div
             className="absolute inset-0"
             style={{ background: "radial-gradient(50% 50% at 50% 55%, color-mix(in oklab, var(--primary) 14%, transparent), transparent 70%)" }}
           />
           {show3d ? (
-            <Stage accent={accent} className="!absolute inset-0">
+            <Stage accent={accent} className="!absolute inset-x-0 bottom-0 top-[var(--header-h)] lg:top-0">
               <ScrollModel url={modelUrl!} scale={modelScale} state={state} />
             </Stage>
           ) : (
@@ -131,20 +131,20 @@ export default function ProductStory({
               ref={(el) => {
                 steps.current[i] = el;
               }}
-              className="container-x flex min-h-[80svh] items-center py-16 lg:min-h-[100svh] lg:pr-0"
+              className="container-x flex min-h-[70svh] items-end pb-8 pt-16 lg:min-h-[100svh] lg:items-center lg:py-16 lg:pr-0"
             >
-              <div className="glass rounded-[var(--radius)] p-7 lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
-                <span data-step-anim className="block font-display text-7xl text-primary/30 md:text-8xl">
+              <div className="glass w-full rounded-[var(--radius)] p-6 max-lg:!bg-bg/85 sm:p-7 lg:w-auto lg:border-0 lg:!bg-transparent lg:p-0 lg:backdrop-blur-none">
+                <span data-step-anim className="block font-display text-5xl text-primary/30 md:text-8xl">
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 <h3 data-step-anim className="font-display text-h2 mt-2">
                   {h.title}
                 </h3>
-                <p data-step-anim className="mt-5 max-w-md text-lg leading-relaxed text-fg/70">
+                <p data-step-anim className="mt-4 max-w-md leading-relaxed text-fg/70 md:mt-5 md:text-lg">
                   {h.body}
                 </p>
                 {h.image && show3d && (
-                  <div data-step-anim className="relative mt-8 aspect-[16/10] max-w-md overflow-hidden rounded-[var(--radius)]">
+                  <div data-step-anim className="relative mt-8 hidden aspect-[16/10] max-w-md overflow-hidden rounded-[var(--radius)] lg:block">
                     <Image src={h.image} alt={h.title} fill sizes="(min-width: 1024px) 28vw, 90vw" className="object-cover" />
                   </div>
                 )}
