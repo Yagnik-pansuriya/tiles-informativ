@@ -99,6 +99,26 @@ const navItemsSchema = z
     return out.map((i) => ({ ...i, label: i.label || NAV_ITEM_META[i.id].label }));
   });
 
+const ABOUT_STATEMENT = "Better living is our belief — it guides every product we design and every promise we keep.";
+
+const ABOUT_PILLARS = [
+  {
+    title: "Vision",
+    lead: "To be a global sanitaryware brand known for innovation, quality and customer satisfaction.",
+    body: "We want to take our products into more international markets, combining design, technology and sustainability, so that our name stands for excellence in every washroom it reaches.",
+  },
+  {
+    title: "Mission",
+    lead: "To elevate everyday living with premium, innovative and stylish sanitaryware.",
+    body: "We pair function with aesthetics for modern homes and commercial spaces, using advanced manufacturing, responsible practices and customer-focused service to build a brand people trust.",
+  },
+  {
+    title: "Production",
+    lead: "Advanced technology, skilled craftsmanship and strict quality control.",
+    body: "Our plants are built for precision and durability, with a focus on efficiency, eco-friendly processes and water-saving design across one piece closets, wall hung closets, basins and more.",
+  },
+];
+
 export const settingsSchemas = {
   catalogue: z.object({
     // Domains this site is served from. A downloaded catalogue links to the domain it was downloaded from,
@@ -234,6 +254,26 @@ export const settingsSchemas = {
     mapImage: str("/catalogue/brand/world-map.webp"),
     certifications: z.array(z.object({ title: z.string(), description: z.string() })).catch([]).default([]),
     certificatesImage: str("/catalogue/brand/certificates.webp"),
+    // Bold brand statement above the story text; empty hides it.
+    statement: str(ABOUT_STATEMENT),
+    // Button under the page title; empty label hides it.
+    ctaLabel: str("Get a quote"),
+    ctaHref: str("/contact"),
+    // Vision / Mission / Production style blocks; empty list hides the section.
+    pillars: z
+      .array(z.object({ title: z.string().catch(""), lead: z.string().catch(""), body: z.string().catch("") }))
+      .catch(ABOUT_PILLARS)
+      .default(ABOUT_PILLARS),
+    // "Our journey" timeline; empty list hides the section.
+    journeyTitle: str("Our journey through milestones"),
+    journeyIntro: str(""),
+    journey: z
+      .array(z.object({ year: z.string().catch(""), title: z.string().catch(""), description: z.string().catch(""), image: z.string().catch("") }))
+      .catch([])
+      .default([]),
+    // Certificate scans shown as a clickable wall (opens full size).
+    certificatesTitle: str("Certificates"),
+    certificateGallery: z.array(z.string()).catch([]).default([]),
   }),
 };
 

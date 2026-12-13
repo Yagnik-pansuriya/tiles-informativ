@@ -20,11 +20,36 @@ export default function PagesForm({ initial }: { initial: Pick<SiteSettings, "ab
               <Field label="Intro">
                 <textarea className="a-input" rows={2} value={v.about.intro} onChange={(e) => update("about", "intro", e.target.value)} />
               </Field>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field label="Button label" hint="Leave empty to hide the button.">
+                  <input className="a-input" value={v.about.ctaLabel} onChange={(e) => update("about", "ctaLabel", e.target.value)} placeholder="Get a quote" />
+                </Field>
+                <Field label="Button link">
+                  <input className="a-input" value={v.about.ctaHref} onChange={(e) => update("about", "ctaHref", e.target.value)} placeholder="/contact" />
+                </Field>
+              </div>
+              <Field label="Brand statement" hint="Bold line next to the story. Leave empty to hide.">
+                <textarea className="a-input" rows={2} value={v.about.statement} onChange={(e) => update("about", "statement", e.target.value)} />
+              </Field>
               <Field label="Body" hint="Separate paragraphs with a blank line.">
                 <textarea className="a-input" rows={7} value={v.about.body} onChange={(e) => update("about", "body", e.target.value)} />
               </Field>
               <Field label="Banner image">
                 <MediaPicker kind="image" value={v.about.image} onChange={(u) => update("about", "image", u)} aspect="aspect-[21/9]" />
+              </Field>
+              <Field label="Vision / Mission / Production" hint="Blocks under the story. Rename, reorder or remove them; an empty list hides the section.">
+                <Repeater
+                  defaultValue={v.about.pillars}
+                  onChange={(rows) => update("about", "pillars", rows.map((r) => ({ title: r.title ?? "", lead: r.lead ?? "", body: r.body ?? "" })))}
+                  fields={[
+                    { key: "title", label: "Title", placeholder: "Vision" },
+                    { key: "lead", label: "Highlight line", type: "textarea" },
+                    { key: "body", label: "Text", type: "textarea" },
+                  ]}
+                  columns={1}
+                  addLabel="Add block"
+                  max={6}
+                />
               </Field>
               <Field label="Values">
                 <Repeater
@@ -36,6 +61,28 @@ export default function PagesForm({ initial }: { initial: Pick<SiteSettings, "ab
                   ]}
                   addLabel="Add value"
                   max={6}
+                />
+              </Field>
+              <Field label="Journey title">
+                <input className="a-input" value={v.about.journeyTitle} onChange={(e) => update("about", "journeyTitle", e.target.value)} />
+              </Field>
+              <Field label="Journey intro" hint="Optional line under the title.">
+                <textarea className="a-input" rows={2} value={v.about.journeyIntro} onChange={(e) => update("about", "journeyIntro", e.target.value)} />
+              </Field>
+              <Field label="Journey milestones" hint="Timeline, top to bottom. An empty list hides the section.">
+                <Repeater
+                  defaultValue={v.about.journey}
+                  onChange={(rows) =>
+                    update("about", "journey", rows.map((r) => ({ year: r.year ?? "", title: r.title ?? "", description: r.description ?? "", image: r.image ?? "" })))
+                  }
+                  fields={[
+                    { key: "year", label: "Year", placeholder: "2017" },
+                    { key: "title", label: "Title" },
+                    { key: "description", label: "Description", type: "textarea" },
+                    { key: "image", label: "Icon / image (optional)", type: "image" },
+                  ]}
+                  addLabel="Add milestone"
+                  max={30}
                 />
               </Field>
               <Field label="Photo strip" hint="Factory / production photos shown under the story.">
@@ -66,6 +113,12 @@ export default function PagesForm({ initial }: { initial: Pick<SiteSettings, "ab
               </Field>
               <Field label="Certificates image">
                 <MediaPicker kind="image" value={v.about.certificatesImage} onChange={(u) => update("about", "certificatesImage", u)} aspect="aspect-[16/10]" />
+              </Field>
+              <Field label="Certificates gallery title">
+                <input className="a-input" value={v.about.certificatesTitle} onChange={(e) => update("about", "certificatesTitle", e.target.value)} />
+              </Field>
+              <Field label="Certificate scans" hint="Each certificate as its own image. Visitors can click to view it full size.">
+                <GalleryPicker name="aboutCertificates" defaultValue={v.about.certificateGallery} onChange={(items) => update("about", "certificateGallery", items)} />
               </Field>
             </div>
           </Card>
