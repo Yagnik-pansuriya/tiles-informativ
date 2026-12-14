@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import Stats from "@/components/home/Stats";
 import CertificateWall from "@/components/site/CertificateWall";
+import DeveloperCredit from "@/components/site/DeveloperCredit";
 import PageHeader from "@/components/site/PageHeader";
 import PageTransition from "@/components/site/PageTransition";
 import Parallax from "@/components/site/Parallax";
@@ -221,6 +222,7 @@ export default async function AboutPage() {
         </section>
       )}
       <Stats stats={home.stats} />
+      <DeveloperCredit />
     </PageTransition>
   );
 }
