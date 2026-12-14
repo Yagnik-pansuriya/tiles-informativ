@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import ModelCache from "@/components/site/ModelCache";
 import { getSettings } from "@/lib/data";
 import { fontVar, fontVariables } from "@/lib/fonts";
 import { absoluteUrl, SITE_URL } from "@/lib/site-url";
@@ -42,7 +43,10 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             Also skips the intro loader for the rest of the browser session once it has played. */}
         <script dangerouslySetInnerHTML={{ __html: REVEAL_BOOT }} />
       </head>
-      <body className="min-h-dvh">{children}</body>
+      <body className="min-h-dvh">
+        {children}
+        <ModelCache />
+      </body>
     </html>
   );
 }

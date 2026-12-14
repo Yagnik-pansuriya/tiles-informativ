@@ -9,6 +9,8 @@ const securityHeaders = [
   { key: "X-Accel-Buffering", value: "no" },
 ];
 
+const YEAR_CACHE = "public, max-age=31536000, immutable";
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
@@ -18,7 +20,14 @@ const nextConfig: NextConfig = {
     minimumCacheTTL: 60 * 60 * 24 * 30,
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // 3D models are large and only change when re-uploaded under a new name: cache for a year.
+      { source: "/:path*.glb", headers: [{ key: "Cache-Control", value: YEAR_CACHE }] },
+      { source: "/seed/:path*", headers: [{ key: "Cache-Control", value: YEAR_CACHE }] },
+      // The service worker itself must always be revalidated so cache-version bumps reach users.
+      { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }, { key: "Service-Worker-Allowed", value: "/" }] },
+    ];
   },
   turbopack: {
     rules: {
