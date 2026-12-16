@@ -63,13 +63,13 @@ export default function PagesForm({ initial }: { initial: Pick<SiteSettings, "ab
                   max={6}
                 />
               </Field>
-              <Field label="Journey title">
+              <Field label="Journey title" hint="Wrap a word in *stars* to highlight it.">
                 <input className="a-input" value={v.about.journeyTitle} onChange={(e) => update("about", "journeyTitle", e.target.value)} />
               </Field>
               <Field label="Journey intro" hint="Optional line under the title.">
                 <textarea className="a-input" rows={2} value={v.about.journeyIntro} onChange={(e) => update("about", "journeyIntro", e.target.value)} />
               </Field>
-              <Field label="Journey milestones" hint="Timeline, top to bottom. An empty list hides the section.">
+              <Field label="Journey milestones" hint="One entry per year, shown top to bottom (use the arrows to reorder). The timeline animates as visitors scroll. An empty list hides the section.">
                 <Repeater
                   defaultValue={v.about.journey}
                   onChange={(rows) =>
@@ -78,7 +78,7 @@ export default function PagesForm({ initial }: { initial: Pick<SiteSettings, "ab
                   fields={[
                     { key: "year", label: "Year", placeholder: "2017" },
                     { key: "title", label: "Title" },
-                    { key: "description", label: "Description", type: "textarea" },
+                    { key: "description", label: "Description", type: "textarea", placeholder: "What happened this year…" },
                     { key: "image", label: "Icon / image (optional)", type: "image" },
                   ]}
                   addLabel="Add milestone"

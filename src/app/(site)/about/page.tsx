@@ -4,10 +4,12 @@ import Link from "next/link";
 import Stats from "@/components/home/Stats";
 import CertificateWall from "@/components/site/CertificateWall";
 import DeveloperCredit from "@/components/site/DeveloperCredit";
+import Journey from "@/components/site/Journey";
 import PageHeader from "@/components/site/PageHeader";
 import PageTransition from "@/components/site/PageTransition";
 import Parallax from "@/components/site/Parallax";
 import ScrollText from "@/components/site/ScrollText";
+import SplitHeading from "@/components/site/SplitHeading";
 import { getPageSeo, getSettings } from "@/lib/data";
 import { buildMetadata } from "@/lib/seo";
 
@@ -105,9 +107,7 @@ export default async function AboutPage() {
               Our journey
             </p>
             {about.journeyTitle && (
-              <h2 className="mt-6 font-display text-4xl leading-tight md:text-6xl" data-reveal>
-                {about.journeyTitle}
-              </h2>
+              <SplitHeading text={about.journeyTitle} className="mt-6 font-display text-4xl leading-tight md:text-6xl" />
             )}
             {about.journeyIntro && (
               <p className="mt-6 text-lg leading-relaxed text-fg/70" data-reveal="blur">
@@ -115,37 +115,7 @@ export default async function AboutPage() {
               </p>
             )}
           </div>
-          <ol className="relative mt-16 md:mt-24">
-            <span aria-hidden className="absolute bottom-0 left-[1.1rem] top-0 w-px bg-gradient-to-b from-primary via-line to-transparent md:left-1/2" />
-            {about.journey.map((m, i) => {
-              const right = i % 2 === 1;
-              return (
-                <li key={m.year + m.title + i} className="relative grid pb-14 pl-14 last:pb-0 md:grid-cols-2 md:gap-24 md:pb-20 md:pl-0">
-                  <span aria-hidden className="absolute left-[1.1rem] top-3 h-3 w-3 -translate-x-1/2 rounded-full bg-primary ring-8 ring-bg md:left-1/2" />
-                  <div
-                    className={right ? "md:col-start-2" : "md:text-right"}
-                    data-reveal
-                    style={{ "--d": "80ms" } as React.CSSProperties}
-                  >
-                    <p className="font-display text-5xl leading-none text-outline md:text-7xl">{m.year}</p>
-                    <div className={`mt-5 flex items-start gap-5 ${right ? "" : "md:flex-row-reverse"}`}>
-                      {m.image && (
-                        <span className="relative h-16 w-16 shrink-0 overflow-hidden rounded-[var(--radius)] border border-line bg-surface p-2">
-                          <span className="relative block h-full w-full">
-                            <Image src={m.image} alt="" fill sizes="64px" className="object-contain" />
-                          </span>
-                        </span>
-                      )}
-                      <div>
-                        <h3 className="font-display text-2xl md:text-3xl">{m.title}</h3>
-                        {m.description && <p className="mt-2 leading-relaxed text-muted">{m.description}</p>}
-                      </div>
-                    </div>
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
+          <Journey items={about.journey} />
         </section>
       )}
       {about.gallery.length > 0 && (
