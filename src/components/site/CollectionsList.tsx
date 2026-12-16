@@ -1,72 +1,48 @@
-"use client";
-
-import Image from "next/image";
 import Link from "next/link";
-import { useRef, useState } from "react";
-import clsx from "clsx";
+import FitImage from "@/components/site/FitImage";
 import type { PublicCategory } from "@/lib/types";
 
-// Index-style list; on desktop the hovered collection's image floats after the cursor.
+// Card grid: every collection shows its image up front, uncropped, on all screen sizes.
 export default function CollectionsList({ categories }: { categories: PublicCategory[] }) {
-  const preview = useRef<HTMLDivElement>(null);
-  const [hovered, setHovered] = useState<number | null>(null);
-
-  const onMove = (e: React.PointerEvent) => {
-    if (e.pointerType !== "mouse" || !preview.current) return;
-    preview.current.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
-  };
-
   return (
-    <div className="relative" onPointerMove={onMove} onPointerLeave={() => setHovered(null)}>
-      <ul className="container-x">
-        {categories.map((c, i) => (
-          <li key={c.id} className="border-t border-line last:border-b" onPointerEnter={(e) => e.pointerType === "mouse" && setHovered(i)}>
-            <Link href={`/collections/${c.slug}`} className="group relative grid items-center gap-5 py-8 md:grid-cols-12 md:py-12" data-reveal>
-              <span className="font-display text-xl tabular-nums text-muted md:col-span-1">{String(i + 1).padStart(2, "0")}</span>
-              <h2 className="font-display text-5xl transition-all duration-700 ease-out-expo group-hover:translate-x-4 group-hover:text-primary md:col-span-6 md:text-7xl">
-                {c.name}
-              </h2>
-              <p className="text-sm leading-relaxed text-muted md:col-span-4">{c.description}</p>
-              <span className="flex items-center gap-3 md:col-span-1 md:justify-end">
-                <span className="text-xs text-muted">{String(c.productCount).padStart(2, "0")}</span>
-                <span className="flex h-11 w-11 items-center justify-center rounded-full border border-line transition-all duration-500 group-hover:rotate-[-45deg] group-hover:border-primary group-hover:bg-primary group-hover:text-bg">
-                  →
-                </span>
-              </span>
-              {/* Inline image for touch screens */}
-              {c.image && (
-                <div className="relative aspect-[16/9] overflow-hidden rounded-[var(--radius)] md:hidden">
-                  <Image src={c.image} alt={c.name} fill sizes="100vw" className="object-cover" />
-                </div>
-              )}
-            </Link>
-          </li>
-        ))}
-      </ul>
-
-      {/* Floating preview (desktop, mouse only) */}
-      <div ref={preview} className="pointer-events-none fixed left-0 top-0 z-30 hidden md:block" aria-hidden>
-        <div
-          className={clsx(
-            "arch relative -ml-36 -mt-48 h-96 w-72 overflow-hidden shadow-2xl transition-[opacity,transform] duration-500 ease-out-expo",
-            hovered === null ? "scale-75 opacity-0" : "scale-100 opacity-100",
-          )}
-        >
-          {categories.map(
-            (c, i) =>
-              c.image && (
-                <Image
-                  key={c.id}
+    <ul className="container-x grid gap-6 pb-24 md:grid-cols-2 md:gap-8">
+      {categories.map((c, i) => (
+        <li key={c.id} data-reveal style={{ "--d": `${(i % 2) * 110}ms` } as React.CSSProperties}>
+          <Link
+            href={`/collections/${c.slug}`}
+            className="group flex h-full flex-col overflow-hidden rounded-[calc(var(--radius)*1.25)] border border-line bg-surface/40 transition-colors duration-500 hover:border-primary/60"
+          >
+            <div className="relative aspect-4/3 overflow-hidden bg-surface">
+              {c.image ? (
+                <FitImage
                   src={c.image}
-                  alt=""
-                  fill
-                  sizes="288px"
-                  className={clsx("object-cover transition-[opacity,transform] duration-700 ease-out-expo", hovered === i ? "scale-100 opacity-100" : "scale-110 opacity-0")}
+                  alt={c.name}
+                  sizes="(min-width: 768px) 50vw, 100vw"
+                  imgClassName="p-6 transition-transform duration-[1.2s] ease-out-expo group-hover:scale-[1.05]"
                 />
-              ),
-          )}
-        </div>
-      </div>
-    </div>
+              ) : (
+                <span className="absolute inset-0 flex items-center justify-center font-display text-7xl text-outline">{c.name.charAt(0)}</span>
+              )}
+              <span className="glass absolute left-4 top-4 rounded-full px-3 py-1 text-xs tabular-nums">{String(i + 1).padStart(2, "0")}</span>
+              <span className="glass absolute right-4 top-4 rounded-full px-3 py-1 text-xs">
+                {c.productCount} {c.productCount === 1 ? "product" : "products"}
+              </span>
+            </div>
+            <div className="flex flex-1 items-end justify-between gap-6 p-6 md:p-8">
+              <div>
+                <h2 className="font-display text-3xl leading-tight transition-colors duration-300 group-hover:text-primary md:text-4xl">{c.name}</h2>
+                {c.description && <p className="mt-3 text-sm leading-relaxed text-muted">{c.description}</p>}
+              </div>
+              <span
+                aria-hidden
+                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-line transition-all duration-500 group-hover:rotate-[-45deg] group-hover:border-primary group-hover:bg-primary group-hover:text-bg"
+              >
+                →
+              </span>
+            </div>
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }

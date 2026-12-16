@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ViewTransition } from "react";
@@ -9,7 +8,7 @@ import Viewer3DButton from "@/components/product/Viewer3DButton";
 import Breadcrumbs from "@/components/site/Breadcrumbs";
 import JsonLd from "@/components/site/JsonLd";
 import PageTransition from "@/components/site/PageTransition";
-import Parallax from "@/components/site/Parallax";
+import FitImage from "@/components/site/FitImage";
 import ProductCard from "@/components/site/ProductCard";
 import SplitHeading from "@/components/site/SplitHeading";
 import { getProductBySlug, getProducts, getRelatedProducts, getSettings } from "@/lib/data";
@@ -98,11 +97,12 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
           <div aria-hidden className="aura -right-10 top-10 h-80 w-80" style={{ background: "color-mix(in oklab, var(--primary) 30%, transparent)" }} />
           <ViewTransition name={`product-${product.slug}`} share="morph">
             <div>
-              <Parallax speed={8} className="relative aspect-square rounded-[calc(var(--radius)*1.5)] bg-surface ring-1 ring-line">
+              {/* Whole image, never cropped: contained over a blurred copy of itself */}
+              <div className="relative aspect-square overflow-hidden rounded-[calc(var(--radius)*1.5)] bg-surface ring-1 ring-line">
                 {product.coverImage && (
-                  <Image src={product.coverImage} alt={product.name} fill priority sizes="(min-width: 1024px) 58vw, 100vw" className="object-cover" />
+                  <FitImage src={product.coverImage} alt={product.name} priority sizes="(min-width: 1024px) 58vw, 100vw" imgClassName="p-4 md:p-8" />
                 )}
-              </Parallax>
+              </div>
             </div>
           </ViewTransition>
         </div>
