@@ -43,12 +43,20 @@ export default async function ContactPage() {
                   </span>
                 )}
               </div>
-              <p className="mt-10 whitespace-pre-line font-display text-2xl leading-snug md:text-3xl">{c.value}</p>
+              {c.label === "Email" ? (
+                // Long addresses: smaller type, and wrap at the "@" rather than spilling out of the card.
+                <p className="mt-10 font-display text-xl leading-snug wrap-anywhere md:text-2xl">
+                  {c.value.split("@")[0]}
+                  <wbr />@{c.value.split("@").slice(1).join("@")}
+                </p>
+              ) : (
+                <p className="mt-10 whitespace-pre-line font-display text-2xl leading-snug wrap-anywhere md:text-3xl">{c.value}</p>
+              )}
             </>
           );
           const card = "spotlight group block h-full overflow-hidden rounded-[var(--radius)] border border-line bg-surface/50 p-8 transition-colors duration-500";
           return (
-            <div key={c.label} data-reveal="tile" style={{ "--d": `${(i % 3) * 100}ms` } as React.CSSProperties}>
+            <div key={c.label} className="min-w-0" data-reveal="tile" style={{ "--d": `${(i % 3) * 100}ms` } as React.CSSProperties}>
               {c.href ? (
                 <a href={c.href} target={c.href.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer" className={`${card} hover:border-primary`}>
                   {inner}
