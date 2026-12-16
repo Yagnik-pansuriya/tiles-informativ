@@ -9,6 +9,7 @@ import PageHeader from "@/components/site/PageHeader";
 import PageTransition from "@/components/site/PageTransition";
 import Parallax from "@/components/site/Parallax";
 import ScrollText from "@/components/site/ScrollText";
+import SizedImage, { layoutVars } from "@/components/site/SizedImage";
 import SplitHeading from "@/components/site/SplitHeading";
 import { getPageSeo, getSettings } from "@/lib/data";
 import { buildMetadata } from "@/lib/seo";
@@ -28,6 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function AboutPage() {
   const { about, home } = await getSettings();
   const [lead, ...rest] = about.body.split(/\n{2,}/);
+  const sizes = about.imageSizes;
   return (
     <PageTransition>
       <PageHeader eyebrow="About" title={about.title} intro={about.intro}>
@@ -41,9 +43,16 @@ export default async function AboutPage() {
       </PageHeader>
       {about.image && (
         <div className="container-x" data-reveal="clip">
-          <Parallax className="relative aspect-[4/5] rounded-[calc(var(--radius)*1.5)] sm:aspect-[21/9]">
-            <Image src={about.image} alt={about.title} fill priority sizes="100vw" className="object-cover" />
-          </Parallax>
+          <SizedImage
+            src={about.image}
+            alt={about.title}
+            layout={sizes.banner}
+            sizes="100vw"
+            priority
+            className="rounded-[calc(var(--radius)*1.5)]"
+            // Parallax only makes sense when the image is cropped to fill the box.
+            wrap={sizes.banner.fit === "cover" ? (img) => <Parallax className="h-full">{img}</Parallax> : undefined}
+          />
         </div>
       )}
       <section className="container-x grid gap-12 py-28 md:py-40 lg:grid-cols-12">
@@ -123,15 +132,22 @@ export default async function AboutPage() {
           <p className="chip mb-8 w-fit" data-reveal>
             Inside the factory
           </p>
-          <ul className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
+          <ul className="sized-grid gap-3 md:gap-4" style={layoutVars(sizes.gallery)}>
             {about.gallery.map((src, i) => (
               <li
                 key={src + i}
-                className="relative aspect-[4/5] overflow-hidden rounded-[var(--radius)] bg-surface"
+                className="rounded-[var(--radius)] bg-surface"
                 data-reveal="scale"
                 style={{ "--d": `${(i % 4) * 90}ms` } as React.CSSProperties}
               >
-                <Image src={src} alt="" fill sizes="(min-width: 768px) 25vw, 50vw" className="object-cover" />
+                <Image
+                  src={src}
+                  alt=""
+                  width={0}
+                  height={0}
+                  sizes={`(min-width: 1024px) ${Math.ceil(100 / sizes.gallery.desktop.cols)}vw, (min-width: 768px) ${Math.ceil(100 / sizes.gallery.tablet.cols)}vw, ${Math.ceil(100 / sizes.gallery.mobile.cols)}vw`}
+                  className="sized-img"
+                />
               </li>
             ))}
           </ul>
@@ -155,8 +171,14 @@ export default async function AboutPage() {
             </ul>
           </div>
           {about.mapImage && (
-            <div className="relative aspect-[3/2] overflow-hidden rounded-[var(--radius)] bg-white lg:col-span-8" data-reveal="clip">
-              <Image src={about.mapImage} alt={`Countries served by ${about.title}`} fill sizes="(min-width: 1024px) 66vw, 100vw" className="object-contain" />
+            <div className="lg:col-span-8" data-reveal="clip">
+              <SizedImage
+                src={about.mapImage}
+                alt={`Countries served by ${about.title}`}
+                layout={sizes.map}
+                sizes="(min-width: 1024px) 66vw, 100vw"
+                className="rounded-[var(--radius)] bg-white"
+              />
             </div>
           )}
         </section>
@@ -177,8 +199,14 @@ export default async function AboutPage() {
             </ul>
           </div>
           {about.certificatesImage && (
-            <div className="relative aspect-[16/10] overflow-hidden rounded-[var(--radius)] bg-white lg:col-span-7" data-reveal="clip">
-              <Image src={about.certificatesImage} alt="Certificates" fill sizes="(min-width: 1024px) 58vw, 100vw" className="object-contain" />
+            <div className="lg:col-span-7" data-reveal="clip">
+              <SizedImage
+                src={about.certificatesImage}
+                alt="Certificates"
+                layout={sizes.certificates}
+                sizes="(min-width: 1024px) 58vw, 100vw"
+                className="rounded-[var(--radius)] bg-white"
+              />
             </div>
           )}
         </section>

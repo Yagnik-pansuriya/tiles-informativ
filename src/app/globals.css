@@ -340,6 +340,55 @@ body {
   transform: none;
 }
 
+/* ---------- Admin-sized images (SizedImage.tsx) ----------
+   Variables are set inline per image; these pick the mobile / tablet / laptop value. */
+.sized-box {
+  --h: var(--h-m);
+  --w: var(--w-m);
+  --cols: var(--cols-m);
+  position: relative;
+  overflow: hidden;
+  height: var(--h);
+  width: var(--w);
+  margin-left: var(--ml, auto);
+  margin-right: var(--mr, auto);
+}
+.sized-grid {
+  --h: var(--h-m);
+  --cols: var(--cols-m);
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+}
+.sized-grid > * {
+  position: relative;
+  overflow: hidden;
+  height: var(--h);
+}
+@media (min-width: 768px) {
+  .sized-box,
+  .sized-grid {
+    --h: var(--h-t);
+    --w: var(--w-t);
+    --cols: var(--cols-t);
+  }
+}
+@media (min-width: 1024px) {
+  .sized-box,
+  .sized-grid {
+    --h: var(--h-d);
+    --w: var(--w-d);
+    --cols: var(--cols-d);
+  }
+}
+/* With a fixed height the image fills the box; with "auto" height:100% resolves to auto = natural proportions. */
+.sized-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: var(--fit, cover);
+  object-position: var(--pos, center);
+}
+
 /* ---------- Journey timeline (Journey.tsx) ----------
    JS sets --progress (0 → 1) on the list, data-active while the line has reached a milestone,
    and data-seen once it has been reached at least once. */

@@ -2,6 +2,7 @@
 
 import type { SiteSettings } from "@/lib/settings-schema";
 import GalleryPicker from "./GalleryPicker";
+import ImageSizeControl from "./ImageSizeControl";
 import MediaPicker from "./MediaPicker";
 import Repeater from "./Repeater";
 import SettingsForm from "./SettingsForm";
@@ -10,7 +11,10 @@ import { Card, Field } from "./ui";
 export default function PagesForm({ initial }: { initial: Pick<SiteSettings, "about" | "contact" | "social"> }) {
   return (
     <SettingsForm initial={initial}>
-      {(v, update) => (
+      {(v, update) => {
+        const setSize = (key: keyof typeof v.about.imageSizes) => (layout: (typeof v.about.imageSizes)[typeof key]) =>
+          update("about", "imageSizes", { ...v.about.imageSizes, [key]: layout });
+        return (
         <div className="grid gap-6 xl:grid-cols-2">
           <Card title="About page">
             <div className="space-y-4">
@@ -36,6 +40,9 @@ export default function PagesForm({ initial }: { initial: Pick<SiteSettings, "ab
               </Field>
               <Field label="Banner image">
                 <MediaPicker kind="image" value={v.about.image} onChange={(u) => update("about", "image", u)} aspect="aspect-[21/9]" />
+              </Field>
+              <Field label="Banner image size" hint="Pick a device, then set the height and width. The preview shows how it looks on that screen.">
+                <ImageSizeControl value={v.about.imageSizes.banner} onChange={setSize("banner")} images={v.about.image ? [v.about.image] : []} />
               </Field>
               <Field label="Vision / Mission / Production" hint="Blocks under the story. Rename, reorder or remove them; an empty list hides the section.">
                 <Repeater
@@ -88,6 +95,9 @@ export default function PagesForm({ initial }: { initial: Pick<SiteSettings, "ab
               <Field label="Photo strip" hint="Factory / production photos shown under the story.">
                 <GalleryPicker name="aboutGallery" defaultValue={v.about.gallery} onChange={(items) => update("about", "gallery", items)} />
               </Field>
+              <Field label="Photo strip size" hint="Photo height and how many photos sit in one row on each device.">
+                <ImageSizeControl mode="grid" value={v.about.imageSizes.gallery} onChange={setSize("gallery")} images={v.about.gallery} />
+              </Field>
               <Field label="Countries served" hint="Comma separated. Leave empty to hide the global presence section.">
                 <textarea
                   className="a-input"
@@ -98,6 +108,9 @@ export default function PagesForm({ initial }: { initial: Pick<SiteSettings, "ab
               </Field>
               <Field label="Map image">
                 <MediaPicker kind="image" value={v.about.mapImage} onChange={(u) => update("about", "mapImage", u)} aspect="aspect-[3/2]" />
+              </Field>
+              <Field label="Map image size">
+                <ImageSizeControl value={v.about.imageSizes.map} onChange={setSize("map")} images={v.about.mapImage ? [v.about.mapImage] : []} columnShare={8 / 12} />
               </Field>
               <Field label="Certifications">
                 <Repeater
@@ -113,6 +126,9 @@ export default function PagesForm({ initial }: { initial: Pick<SiteSettings, "ab
               </Field>
               <Field label="Certificates image">
                 <MediaPicker kind="image" value={v.about.certificatesImage} onChange={(u) => update("about", "certificatesImage", u)} aspect="aspect-[16/10]" />
+              </Field>
+              <Field label="Certificates image size">
+                <ImageSizeControl value={v.about.imageSizes.certificates} onChange={setSize("certificates")} images={v.about.certificatesImage ? [v.about.certificatesImage] : []} columnShare={7 / 12} />
               </Field>
               <Field label="Certificates gallery title">
                 <input className="a-input" value={v.about.certificatesTitle} onChange={(e) => update("about", "certificatesTitle", e.target.value)} />
@@ -140,7 +156,7 @@ export default function PagesForm({ initial }: { initial: Pick<SiteSettings, "ab
                 <Field label="Address" className="sm:col-span-2">
                   <textarea className="a-input" rows={3} value={v.contact.address} onChange={(e) => update("contact", "address", e.target.value)} />
                 </Field>
-                <Field label="Google Maps embed URL" className="sm:col-span-2" hint="Google Maps → Share → Embed a map → copy the src=&quot;…&quot; URL.">
+                <Field label="Google Maps link or embed code" className="sm:col-span-2" hint="Paste the Google Maps link, or Share → Embed a map → copy the HTML. Short maps.app.goo.gl links can't be embedded, so the address is shown instead.">
                   <input className="a-input" value={v.contact.mapEmbedUrl} onChange={(e) => update("contact", "mapEmbedUrl", e.target.value)} placeholder="https://www.google.com/maps/embed?pb=…" />
                 </Field>
               </div>
@@ -156,7 +172,8 @@ export default function PagesForm({ initial }: { initial: Pick<SiteSettings, "ab
             </Card>
           </div>
         </div>
-      )}
+        );
+      }}
     </SettingsForm>
   );
 }

@@ -47,9 +47,6 @@ export default function AppearanceForm({ initial }: { initial: Pick<SiteSettings
                   <Field label="Tagline">
                     <input className="a-input" value={v.brand.tagline} onChange={(e) => update("brand", "tagline", e.target.value)} />
                   </Field>
-                  <Field label="Footer text" className="sm:col-span-2">
-                    <textarea className="a-input" rows={2} value={v.brand.footerText} onChange={(e) => update("brand", "footerText", e.target.value)} />
-                  </Field>
                   <Field label="Logo (optional)" hint="Transparent PNG/WebP. If empty, the brand name is shown as a wordmark.">
                     <MediaPicker kind="image" value={v.brand.logoUrl} onChange={(u) => update("brand", "logoUrl", u)} aspect="aspect-[3/1]" />
                   </Field>

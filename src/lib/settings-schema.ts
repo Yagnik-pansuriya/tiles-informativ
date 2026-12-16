@@ -99,6 +99,50 @@ const navItemsSchema = z
     return out.map((i) => ({ ...i, label: i.label || NAV_ITEM_META[i.id].label }));
   });
 
+// Size of an image on each screen size. height 0 = automatic (the image's own proportions).
+// width is % of the available space (single images); cols is images per row (photo grids).
+export const DEVICES = ["mobile", "tablet", "desktop"] as const;
+export type Device = (typeof DEVICES)[number];
+export const DEVICE_META: Record<Device, { label: string; width: number; min: number }> = {
+  mobile: { label: "Mobile", width: 390, min: 0 },
+  tablet: { label: "Tablet", width: 820, min: 768 },
+  desktop: { label: "Laptop", width: 1440, min: 1024 },
+};
+export const IMAGE_FITS = ["cover", "contain"] as const;
+export const IMAGE_POSITIONS = ["center", "top", "bottom", "left", "right"] as const;
+export const IMAGE_ALIGNS = ["left", "center", "right"] as const;
+
+const deviceSize = (d: { height: number; width?: number; cols?: number }) =>
+  z
+    .object({
+      height: z.coerce.number().int().min(0).max(1600).catch(d.height),
+      width: z.coerce.number().int().min(20).max(100).catch(d.width ?? 100),
+      cols: z.coerce.number().int().min(1).max(6).catch(d.cols ?? 1),
+    })
+    .catch({ width: 100, cols: 1, ...d })
+    .default({ width: 100, cols: 1, ...d });
+
+type LayoutDefaults = { fit: (typeof IMAGE_FITS)[number]; mobile: { height: number; cols?: number }; tablet: { height: number; cols?: number }; desktop: { height: number; cols?: number } };
+const imageLayout = (d: LayoutDefaults) => {
+  const s = z.object({
+    fit: z.enum(IMAGE_FITS).catch(d.fit).default(d.fit),
+    position: z.enum(IMAGE_POSITIONS).catch("center").default("center"),
+    align: z.enum(IMAGE_ALIGNS).catch("center").default("center"),
+    mobile: deviceSize(d.mobile),
+    tablet: deviceSize(d.tablet),
+    desktop: deviceSize(d.desktop),
+  });
+  return s.catch(() => s.parse({})).default(() => s.parse({}));
+};
+export type ImageLayout = z.infer<ReturnType<typeof imageLayout>>;
+
+const aboutImageSizes = z.object({
+  banner: imageLayout({ fit: "cover", mobile: { height: 480 }, tablet: { height: 420 }, desktop: { height: 560 } }),
+  gallery: imageLayout({ fit: "cover", mobile: { height: 220, cols: 2 }, tablet: { height: 260, cols: 4 }, desktop: { height: 380, cols: 4 } }),
+  map: imageLayout({ fit: "contain", mobile: { height: 0 }, tablet: { height: 0 }, desktop: { height: 0 } }),
+  certificates: imageLayout({ fit: "contain", mobile: { height: 0 }, tablet: { height: 0 }, desktop: { height: 0 } }),
+});
+
 const ABOUT_STATEMENT = "Better living is our belief — it guides every product we design and every promise we keep.";
 
 const ABOUT_PILLARS = [
@@ -274,6 +318,36 @@ export const settingsSchemas = {
     // Certificate scans shown as a clickable wall (opens full size).
     certificatesTitle: str("Certificates"),
     certificateGallery: z.array(z.string()).catch([]).default([]),
+    // Image sizes per screen size (mobile / tablet / laptop), set in admin with a live preview.
+    imageSizes: aboutImageSizes.catch(() => aboutImageSizes.parse({})).default(() => aboutImageSizes.parse({})),
+  }),
+  footer: z.object({
+    // Big call-to-action row at the top of the footer.
+    showCta: z.boolean().catch(true).default(true),
+    ctaEyebrow: str("Let's talk"),
+    ctaTitle: str("Planning a washroom? *Come and see it in person.*"),
+    ctaLabel: str("Visit the showroom ↗"),
+    ctaHref: str("/contact"),
+    // Columns.
+    showSocial: z.boolean().catch(true).default(true),
+    showCollections: z.boolean().catch(true).default(true),
+    collectionsTitle: str("Collections"),
+    showExplore: z.boolean().catch(true).default(true),
+    exploreTitle: str("Explore"),
+    linksTitle: str("Quick links"),
+    links: z
+      .array(z.object({ label: z.string().trim().max(80).catch(""), href: z.string().trim().max(500).catch("") }))
+      .catch([])
+      .default([]),
+    showContact: z.boolean().catch(true).default(true),
+    contactTitle: str("Showroom"),
+    // Bottom bar. {year}, {site} and {tagline} are replaced on the site.
+    copyright: str("© {year} {site}. All rights reserved."),
+    bottomText: str("{tagline}"),
+    showBackToTop: z.boolean().catch(true).default(true),
+    // Oversized brand word at the very bottom; empty text = first word of the site name.
+    showWordmark: z.boolean().catch(true).default(true),
+    wordmark: str(""),
   }),
 };
 
