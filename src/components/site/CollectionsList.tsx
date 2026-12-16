@@ -5,7 +5,7 @@ import type { PublicCategory } from "@/lib/types";
 // Card grid: every collection shows its image up front, uncropped, on all screen sizes.
 export default function CollectionsList({ categories }: { categories: PublicCategory[] }) {
   return (
-    <ul className="container-x grid gap-6 pb-24 md:grid-cols-2 md:gap-8">
+    <ul className="container-x grid gap-6 pb-24 pt-10 md:grid-cols-2 md:pt-16 md:gap-8">
       {categories.map((c, i) => (
         <li key={c.id} data-reveal style={{ "--d": `${(i % 2) * 110}ms` } as React.CSSProperties}>
           <Link
