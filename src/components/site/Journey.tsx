@@ -8,7 +8,7 @@ type Milestone = { year: string; title: string; description: string; image: stri
 
 // Scroll-driven timeline: a line draws itself down the page, each milestone lights up as the line
 // reaches its dot (year fills in, card slides in from its side), and the current year sits large behind it.
-export default function Journey({ items }: { items: Milestone[] }) {
+export default function Journey({ items, iconStyle }: { items: Milestone[]; iconStyle?: React.CSSProperties }) {
   const ref = useRef<HTMLOListElement>(null);
   // Last milestone the line has reached, and the furthest one ever reached (cards stay revealed).
   const [active, setActive] = useState(-1);
@@ -68,9 +68,9 @@ export default function Journey({ items }: { items: Milestone[] }) {
               </p>
               <div className={`journey-card mt-6 flex items-start gap-5 rounded-[var(--radius)] border border-line bg-surface/60 p-6 backdrop-blur-sm md:p-8 ${right ? "" : "md:flex-row-reverse"}`}>
                 {m.image && (
-                  <span className="journey-media relative h-20 w-20 shrink-0 overflow-hidden rounded-[var(--radius)] border border-line bg-bg p-2">
+                  <span className="journey-media rimg-icon relative shrink-0 overflow-hidden rounded-[var(--radius)] border border-line bg-bg p-2" style={iconStyle}>
                     <span className="relative block h-full w-full">
-                      <Image src={m.image} alt="" fill sizes="80px" className="object-contain" />
+                      <Image src={m.image} alt="" fill sizes="160px" className="rimg-media" />
                     </span>
                   </span>
                 )}

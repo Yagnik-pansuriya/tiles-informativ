@@ -11,6 +11,7 @@ import Parallax from "@/components/site/Parallax";
 import ScrollText from "@/components/site/ScrollText";
 import SplitHeading from "@/components/site/SplitHeading";
 import { getPageSeo, getSettings } from "@/lib/data";
+import { anyContain, layoutVars } from "@/lib/image-layout";
 import { buildMetadata } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -28,6 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function AboutPage() {
   const { about, home } = await getSettings();
   const [lead, ...rest] = about.body.split(/\n{2,}/);
+  const layout = about.imageLayout;
   return (
     <PageTransition>
       <PageHeader eyebrow="About" title={about.title} intro={about.intro}>
@@ -41,9 +43,16 @@ export default async function AboutPage() {
       </PageHeader>
       {about.image && (
         <div className="container-x" data-reveal="clip">
-          <Parallax className="relative aspect-[4/5] rounded-[calc(var(--radius)*1.5)] sm:aspect-[21/9]">
-            <Image src={about.image} alt={about.title} fill priority sizes="100vw" className="object-cover" />
-          </Parallax>
+          {/* Parallax zooms the image, which would crop an uncropped ("fit") image. */}
+          {anyContain(layout.banner) ? (
+            <div className="rimg-box rimg-w overflow-hidden rounded-[calc(var(--radius)*1.5)]" style={layoutVars(layout.banner, "single")}>
+              <Image src={about.image} alt={about.title} fill priority sizes="100vw" className="rimg-media" />
+            </div>
+          ) : (
+            <Parallax className="rimg-box rimg-w rounded-[calc(var(--radius)*1.5)]" style={layoutVars(layout.banner, "single")}>
+              <Image src={about.image} alt={about.title} fill priority sizes="100vw" className="rimg-media" />
+            </Parallax>
+          )}
         </div>
       )}
       <section className="container-x grid gap-12 py-28 md:py-40 lg:grid-cols-12">
@@ -115,7 +124,7 @@ export default async function AboutPage() {
               </p>
             )}
           </div>
-          <Journey items={about.journey} />
+          <Journey items={about.journey} iconStyle={layoutVars(layout.journey, "icon")} />
         </section>
       )}
       {about.gallery.length > 0 && (
@@ -123,15 +132,15 @@ export default async function AboutPage() {
           <p className="chip mb-8 w-fit" data-reveal>
             Inside the factory
           </p>
-          <ul className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
+          <ul className="rimg-grid rimg-w gap-3 md:gap-4" style={layoutVars(layout.gallery, "grid")}>
             {about.gallery.map((src, i) => (
               <li
                 key={src + i}
-                className="relative aspect-[4/5] overflow-hidden rounded-[var(--radius)] bg-surface"
+                className="rimg-box overflow-hidden rounded-[var(--radius)] bg-surface"
                 data-reveal="scale"
                 style={{ "--d": `${(i % 4) * 90}ms` } as React.CSSProperties}
               >
-                <Image src={src} alt="" fill sizes="(min-width: 768px) 25vw, 50vw" className="object-cover" />
+                <Image src={src} alt="" fill sizes={`(min-width: 1024px) ${Math.ceil(100 / layout.gallery.desktop.columns)}vw, (min-width: 768px) ${Math.ceil(100 / layout.gallery.tablet.columns)}vw, ${Math.ceil(100 / layout.gallery.mobile.columns)}vw`} className="rimg-media" />
               </li>
             ))}
           </ul>
@@ -155,8 +164,10 @@ export default async function AboutPage() {
             </ul>
           </div>
           {about.mapImage && (
-            <div className="relative aspect-[3/2] overflow-hidden rounded-[var(--radius)] bg-white lg:col-span-8" data-reveal="clip">
-              <Image src={about.mapImage} alt={`Countries served by ${about.title}`} fill sizes="(min-width: 1024px) 66vw, 100vw" className="object-contain" />
+            <div className="lg:col-span-8" data-reveal="clip">
+              <div className="rimg-box rimg-w overflow-hidden rounded-[var(--radius)] bg-white" style={layoutVars(layout.map, "single")}>
+                <Image src={about.mapImage} alt={`Countries served by ${about.title}`} fill sizes="(min-width: 1024px) 66vw, 100vw" className="rimg-media" />
+              </div>
             </div>
           )}
         </section>
@@ -177,8 +188,10 @@ export default async function AboutPage() {
             </ul>
           </div>
           {about.certificatesImage && (
-            <div className="relative aspect-[16/10] overflow-hidden rounded-[var(--radius)] bg-white lg:col-span-7" data-reveal="clip">
-              <Image src={about.certificatesImage} alt="Certificates" fill sizes="(min-width: 1024px) 58vw, 100vw" className="object-contain" />
+            <div className="lg:col-span-7" data-reveal="clip">
+              <div className="rimg-box rimg-w overflow-hidden rounded-[var(--radius)] bg-white" style={layoutVars(layout.certificates, "single")}>
+                <Image src={about.certificatesImage} alt="Certificates" fill sizes="(min-width: 1024px) 58vw, 100vw" className="rimg-media" />
+              </div>
             </div>
           )}
         </section>
@@ -188,7 +201,7 @@ export default async function AboutPage() {
           <h2 className="mb-10 font-display text-4xl leading-tight md:text-5xl" data-reveal>
             {about.certificatesTitle || "Certificates"}
           </h2>
-          <CertificateWall images={about.certificateGallery} />
+          <CertificateWall images={about.certificateGallery} layout={layout.certificateWall} />
         </section>
       )}
       <Stats stats={home.stats} />

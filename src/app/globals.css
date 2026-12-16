@@ -758,3 +758,70 @@ body {
     }
   }
 }
+
+/* About page images sized per device from admin settings (see src/lib/image-layout.ts).
+   --m-* mobile, --t-* tablet (≥768px), --d-* desktop (≥1024px). */
+@layer components {
+  .rimg-box {
+    position: relative;
+    aspect-ratio: var(--m-ar);
+    height: var(--m-h);
+  }
+  .rimg-w {
+    width: var(--m-w);
+    max-width: 100%;
+    margin-inline: auto;
+  }
+  .rimg-icon {
+    width: var(--m-w);
+    height: var(--m-w);
+  }
+  .rimg-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--m-cols), minmax(0, 1fr));
+  }
+  .rimg-media {
+    object-fit: var(--m-fit);
+    object-position: var(--m-pos);
+  }
+  @media (min-width: 768px) {
+    .rimg-box {
+      aspect-ratio: var(--t-ar);
+      height: var(--t-h);
+    }
+    .rimg-w {
+      width: var(--t-w);
+    }
+    .rimg-icon {
+      width: var(--t-w);
+      height: var(--t-w);
+    }
+    .rimg-grid {
+      grid-template-columns: repeat(var(--t-cols), minmax(0, 1fr));
+    }
+    .rimg-media {
+      object-fit: var(--t-fit);
+      object-position: var(--t-pos);
+    }
+  }
+  @media (min-width: 1024px) {
+    .rimg-box {
+      aspect-ratio: var(--d-ar);
+      height: var(--d-h);
+    }
+    .rimg-w {
+      width: var(--d-w);
+    }
+    .rimg-icon {
+      width: var(--d-w);
+      height: var(--d-w);
+    }
+    .rimg-grid {
+      grid-template-columns: repeat(var(--d-cols), minmax(0, 1fr));
+    }
+    .rimg-media {
+      object-fit: var(--d-fit);
+      object-position: var(--d-pos);
+    }
+  }
+}

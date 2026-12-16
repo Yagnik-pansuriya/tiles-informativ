@@ -2,9 +2,10 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
+import { layoutVars, type ImageLayout } from "@/lib/image-layout";
 
 // Grid of certificate scans; clicking one opens it full size (arrows / Esc to navigate).
-export default function CertificateWall({ images }: { images: string[] }) {
+export default function CertificateWall({ images, layout }: { images: string[]; layout: ImageLayout }) {
   const [open, setOpen] = useState<number | null>(null);
   const count = images.length;
 
@@ -27,13 +28,13 @@ export default function CertificateWall({ images }: { images: string[] }) {
 
   return (
     <>
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-4 lg:grid-cols-5">
+      <ul className="rimg-grid rimg-w gap-3 md:gap-4" style={layoutVars(layout, "grid")}>
         {images.map((src, i) => (
           <li key={src + i} data-reveal="scale" style={{ "--d": `${(i % 5) * 80}ms` } as React.CSSProperties}>
             <button
               type="button"
               onClick={() => setOpen(i)}
-              className="group relative block aspect-[3/4] w-full overflow-hidden rounded-[var(--radius)] border border-line bg-white p-3 transition-colors hover:border-primary"
+              className="rimg-box group block w-full overflow-hidden rounded-[var(--radius)] border border-line bg-white p-3 transition-colors hover:border-primary"
               aria-label={`Open certificate ${i + 1}`}
             >
               <span className="relative block h-full w-full">
@@ -41,8 +42,8 @@ export default function CertificateWall({ images }: { images: string[] }) {
                   src={src}
                   alt={`Certificate ${i + 1}`}
                   fill
-                  sizes="(min-width: 1024px) 20vw, (min-width: 640px) 33vw, 50vw"
-                  className="object-contain transition-transform duration-700 ease-out-expo group-hover:scale-[1.04]"
+                  sizes={`(min-width: 1024px) ${Math.ceil(100 / layout.desktop.columns)}vw, (min-width: 768px) ${Math.ceil(100 / layout.tablet.columns)}vw, ${Math.ceil(100 / layout.mobile.columns)}vw`}
+                  className="rimg-media transition-transform duration-700 ease-out-expo group-hover:scale-[1.04]"
                 />
               </span>
             </button>

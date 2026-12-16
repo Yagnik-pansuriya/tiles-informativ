@@ -2,6 +2,7 @@
 
 import type { SiteSettings } from "@/lib/settings-schema";
 import GalleryPicker from "./GalleryPicker";
+import ImageLayoutEditor from "./ImageLayoutEditor";
 import MediaPicker from "./MediaPicker";
 import Repeater from "./Repeater";
 import SettingsForm from "./SettingsForm";
@@ -10,7 +11,12 @@ import { Card, Field } from "./ui";
 export default function PagesForm({ initial }: { initial: Pick<SiteSettings, "about" | "contact" | "social"> }) {
   return (
     <SettingsForm initial={initial}>
-      {(v, update) => (
+      {(v, update) => {
+        const layout = v.about.imageLayout;
+        const sizes = (slot: keyof typeof layout, images: string[]) => (
+          <ImageLayoutEditor slot={slot} value={layout[slot]} images={images} onChange={(l) => update("about", "imageLayout", { ...layout, [slot]: l })} />
+        );
+        return (
         <div className="grid gap-6 xl:grid-cols-2">
           <Card title="About page">
             <div className="space-y-4">
@@ -36,6 +42,7 @@ export default function PagesForm({ initial }: { initial: Pick<SiteSettings, "ab
               </Field>
               <Field label="Banner image">
                 <MediaPicker kind="image" value={v.about.image} onChange={(u) => update("about", "image", u)} aspect="aspect-[21/9]" />
+                {sizes("banner", [v.about.image])}
               </Field>
               <Field label="Vision / Mission / Production" hint="Blocks under the story. Rename, reorder or remove them; an empty list hides the section.">
                 <Repeater
@@ -84,9 +91,11 @@ export default function PagesForm({ initial }: { initial: Pick<SiteSettings, "ab
                   addLabel="Add milestone"
                   max={30}
                 />
+                {sizes("journey", v.about.journey.map((m) => m.image).filter(Boolean))}
               </Field>
               <Field label="Photo strip" hint="Factory / production photos shown under the story.">
                 <GalleryPicker name="aboutGallery" defaultValue={v.about.gallery} onChange={(items) => update("about", "gallery", items)} />
+                {sizes("gallery", v.about.gallery)}
               </Field>
               <Field label="Countries served" hint="Comma separated. Leave empty to hide the global presence section.">
                 <textarea
@@ -98,6 +107,7 @@ export default function PagesForm({ initial }: { initial: Pick<SiteSettings, "ab
               </Field>
               <Field label="Map image">
                 <MediaPicker kind="image" value={v.about.mapImage} onChange={(u) => update("about", "mapImage", u)} aspect="aspect-[3/2]" />
+                {sizes("map", [v.about.mapImage])}
               </Field>
               <Field label="Certifications">
                 <Repeater
@@ -113,12 +123,14 @@ export default function PagesForm({ initial }: { initial: Pick<SiteSettings, "ab
               </Field>
               <Field label="Certificates image">
                 <MediaPicker kind="image" value={v.about.certificatesImage} onChange={(u) => update("about", "certificatesImage", u)} aspect="aspect-[16/10]" />
+                {sizes("certificates", [v.about.certificatesImage])}
               </Field>
               <Field label="Certificates gallery title">
                 <input className="a-input" value={v.about.certificatesTitle} onChange={(e) => update("about", "certificatesTitle", e.target.value)} />
               </Field>
               <Field label="Certificate scans" hint="Each certificate as its own image. Visitors can click to view it full size.">
                 <GalleryPicker name="aboutCertificates" defaultValue={v.about.certificateGallery} onChange={(items) => update("about", "certificateGallery", items)} />
+                {sizes("certificateWall", v.about.certificateGallery)}
               </Field>
             </div>
           </Card>
@@ -156,7 +168,8 @@ export default function PagesForm({ initial }: { initial: Pick<SiteSettings, "ab
             </Card>
           </div>
         </div>
-      )}
+        );
+      }}
     </SettingsForm>
   );
 }

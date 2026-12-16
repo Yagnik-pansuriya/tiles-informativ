@@ -1,5 +1,6 @@
 // Settings shapes + defaults. Shared by server (validation) and admin forms.
 import { z } from "zod";
+import { ABOUT_IMAGE_SLOTS, layoutSchema } from "./image-layout";
 
 export const FONT_OPTIONS = [
   "inter",
@@ -118,6 +119,22 @@ const ABOUT_PILLARS = [
     body: "Our plants are built for precision and durability, with a focus on efficiency, eco-friendly processes and water-saving design across one piece closets, wall hung closets, basins and more.",
   },
 ];
+
+// Per-device size / crop of each About page image. Missing slots (older saves) get their defaults.
+const imageLayouts = z.preprocess(
+  (x) => (x && typeof x === "object" ? x : {}),
+  z.object({
+    banner: layoutSchema(ABOUT_IMAGE_SLOTS.banner.defaults),
+    gallery: layoutSchema(ABOUT_IMAGE_SLOTS.gallery.defaults),
+    map: layoutSchema(ABOUT_IMAGE_SLOTS.map.defaults),
+    certificates: layoutSchema(ABOUT_IMAGE_SLOTS.certificates.defaults),
+    certificateWall: layoutSchema(ABOUT_IMAGE_SLOTS.certificateWall.defaults),
+    journey: layoutSchema(ABOUT_IMAGE_SLOTS.journey.defaults),
+  }),
+);
+
+// Extra footer link columns. Links are one per line: "Label | /link".
+const footerColumn = z.object({ title: z.string().trim().max(60).catch(""), links: z.string().max(3000).catch("") });
 
 export const settingsSchemas = {
   catalogue: z.object({
@@ -274,6 +291,39 @@ export const settingsSchemas = {
     // Certificate scans shown as a clickable wall (opens full size).
     certificatesTitle: str("Certificates"),
     certificateGallery: z.array(z.string()).catch([]).default([]),
+    imageLayout: imageLayouts,
+  }),
+  // Every block of the site footer. Contact details come from the contact group, the description from brand.footerText.
+  footer: z.object({
+    showCta: z.boolean().catch(true).default(true),
+    ctaEyebrow: str("Let's talk"),
+    ctaTitle: str("Planning a washroom? *Come and see it in person.*"),
+    ctaButtonLabel: str("Visit the showroom ↗"),
+    ctaButtonHref: str("/contact"),
+    showBrand: z.boolean().catch(true).default(true),
+    showSocial: z.boolean().catch(true).default(true),
+    showCollections: z.boolean().catch(true).default(true),
+    collectionsTitle: str("Collections"),
+    showExplore: z.boolean().catch(true).default(true),
+    exploreTitle: str("Explore"),
+    // Empty: follow the header menu. Otherwise one "Label | /link" per line.
+    exploreLinks: str(""),
+    columns: z.array(footerColumn).catch([]).default([]),
+    showContact: z.boolean().catch(true).default(true),
+    contactTitle: str("Showroom"),
+    showAddress: z.boolean().catch(true).default(true),
+    showHours: z.boolean().catch(true).default(true),
+    showPhone: z.boolean().catch(true).default(true),
+    showEmail: z.boolean().catch(true).default(true),
+    showWhatsapp: z.boolean().catch(false).default(false),
+    showBottomBar: z.boolean().catch(true).default(true),
+    // {year} and {siteName} are filled in.
+    copyright: str("© {year} {siteName}. All rights reserved."),
+    showTagline: z.boolean().catch(true).default(true),
+    showBackToTop: z.boolean().catch(true).default(true),
+    showWordmark: z.boolean().catch(true).default(true),
+    // Empty: first word of the site name.
+    wordmark: str(""),
   }),
 };
 
@@ -291,6 +341,17 @@ export function parseSettingsGroup<K extends SettingsKey>(key: K, value: unknown
 // Links to show in the site menu, in the admin's order.
 export function visibleNavLinks(nav: SiteSettings["nav"]) {
   return nav.items.filter((i) => i.enabled).map((i) => ({ id: i.id, href: NAV_ITEM_META[i.id].href, label: i.label }));
+}
+
+// "Label | /link" lines (footer link lists) → links. A line without "|" links to itself.
+export function parseLinkLines(text: string) {
+  return text
+    .split("\n")
+    .map((line) => {
+      const [label, href] = line.split("|").map((s) => s.trim());
+      return { label, href: href || label };
+    })
+    .filter((l) => l.label);
 }
 
 export function isNavEnabled(nav: SiteSettings["nav"], id: NavItemId) {

@@ -1,13 +1,23 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
 
 // Moves its child vertically as the wrapper scrolls through the viewport.
-export default function Parallax({ children, speed = 12, className = "" }: { children: ReactNode; speed?: number; className?: string }) {
+export default function Parallax({
+  children,
+  speed = 12,
+  className = "",
+  style,
+}: {
+  children: ReactNode;
+  speed?: number;
+  className?: string;
+  style?: CSSProperties;
+}) {
   const wrap = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
 
@@ -25,7 +35,7 @@ export default function Parallax({ children, speed = 12, className = "" }: { chi
   }, [speed]);
 
   return (
-    <div ref={wrap} className={`overflow-hidden ${className}`}>
+    <div ref={wrap} className={`overflow-hidden ${className}`} style={style}>
       <div ref={inner} className="relative h-full w-full scale-[1.25] will-change-transform">
         {children}
       </div>
