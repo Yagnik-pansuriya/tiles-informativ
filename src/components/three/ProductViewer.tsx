@@ -1,8 +1,8 @@
 "use client";
 
-import { Html, OrbitControls } from "@react-three/drei";
+import { OrbitControls } from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
-import { Suspense, useEffect, useImperativeHandle, useMemo, useRef, type Ref } from "react";
+import { useEffect, useImperativeHandle, useMemo, useRef, type Ref } from "react";
 import * as THREE from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import Stage from "./Stage";
@@ -24,14 +24,18 @@ export type ViewerApi = {
   zoom: (factor: number) => void;
 };
 
+export type FinishChoice = { name: string; hex: string; hex2?: string };
+export type ModelInfo = { hasLid: boolean; colors: FinishChoice[]; defaultColor: number };
+
 type Props = {
+  finish?: FinishChoice;
   url: string;
   scale?: number;
   accent?: string;
   lidOpen: boolean;
   autoRotate: boolean;
   apiRef: Ref<ViewerApi>;
-  onReady?: (info: { hasLid: boolean }) => void;
+  onReady?: (info: ModelInfo) => void;
   onInteract?: () => void;
 };
 
@@ -39,49 +43,80 @@ type Props = {
 export default function ProductViewer({ url, scale = 1, accent, ...rest }: Props) {
   return (
     <Stage accent={accent} className="!absolute inset-0" touchAction="none">
-      <Suspense
-        fallback={
-          <Html center>
-            <p className="whitespace-nowrap text-sm text-muted">Loading 3D model…</p>
-          </Html>
-        }
-      >
-        <Rig url={url} scale={scale} {...rest} />
-      </Suspense>
+      <Rig url={url} scale={scale} {...rest} />
     </Stage>
   );
 }
 
-function Rig({ url, scale = 1, lidOpen, autoRotate, apiRef, onReady, onInteract }: Omit<Props, "accent">) {
+function Rig({ url, scale = 1, finish, lidOpen, autoRotate, apiRef, onReady, onInteract }: Omit<Props, "accent">) {
   const object = useNormalizedModel(url, scale);
+  // Only the full screen instance receives a finish. GLTFLoader shares
+  // materials between the story, viewer and other instances of the same GLB.
+  const palette = useMemo(() => {
+    let colors: FinishChoice[] = [];
+    let defaultColor = 0;
+    object.traverse((node) => {
+      const options = node.userData.colors;
+      if (!Array.isArray(options)) return;
+      colors = options.filter((f) => typeof f?.name === "string" && /^#[0-9a-f]{6}$/i.test(f.hex) && (!f.hex2 || /^#[0-9a-f]{6}$/i.test(f.hex2)));
+      defaultColor = colors[node.userData.defaultColor] ? node.userData.defaultColor : 0;
+    });
+    return { colors, defaultColor };
+  }, [object]);
+
+  useEffect(() => {
+    if (!finish) return;
+    const cleanup: Array<() => void> = [];
+    object.traverse((mesh) => {
+      if (!(mesh instanceof THREE.Mesh) || !(mesh.material instanceof THREE.MeshStandardMaterial)) return;
+      const original = mesh.material;
+      const name = original.name;
+      if (!["Ceramic_Body", "Seat_Colour", "Accent_Line"].includes(name)) return;
+      const secondary = name === "Accent_Line" || (name === "Seat_Colour" && url.endsWith("/opal.glb"));
+      const copy = original.clone();
+      copy.color.set(secondary && finish.hex2 ? finish.hex2 : finish.hex);
+      mesh.material = copy;
+      cleanup.push(() => {
+        mesh.material = original;
+        copy.dispose();
+      });
+    });
+    return () => cleanup.forEach((restore) => restore());
+  }, [object, finish, url]);
+
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
   const aspect = useThree((s) => s.size.width / s.size.height);
   const controls = useRef<OrbitControlsImpl>(null);
 
-  // Model bounds → orbit centre and a framing distance that also fits narrow (portrait) screens.
+  // Measure both poses once. A clone shares geometry but lets us measure the
+  // raised lid without moving the visible hinge mid-animation.
+  const { lid, closedBox, openBox } = useMemo(() => {
+    const closedBox = new THREE.Box3().setFromObject(object);
+    const node = object.getObjectByName("Lid_Pivot");
+    if (!node) return { lid: null, closedBox, openBox: closedBox };
+    const closed = node.quaternion.clone();
+    const degrees = Number.isFinite(node.userData.openAngle) ? node.userData.openAngle : 100;
+    const open = closed.clone().multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), THREE.MathUtils.degToRad(-degrees)));
+    const raised = object.clone();
+    raised.getObjectByName("Lid_Pivot")!.quaternion.copy(open);
+    const openBox = new THREE.Box3().setFromObject(raised);
+    return { lid: { node, closed, open }, closedBox, openBox };
+  }, [object]);
+
+  const box = lidOpen ? openBox : closedBox;
   const { center, fitDist } = useMemo(() => {
-    const box = new THREE.Box3().setFromObject(object);
     const size = box.getSize(new THREE.Vector3());
     const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     const max = Math.max(size.x, size.y, size.z);
     const dist = Math.max((max * 0.8) / t, (Math.max(size.x, size.z) * 0.75) / (t * Math.min(aspect, 1)));
     return { center: box.getCenter(new THREE.Vector3()), fitDist: dist };
-  }, [object, camera.fov, aspect]);
-
-  // Seat lid hinge (closets only).
-  const lid = useMemo(() => {
-    const node = object.getObjectByName("Lid_Pivot");
-    if (!node) return null;
-    const closed = node.quaternion.clone();
-    const open = closed.clone().multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), THREE.MathUtils.degToRad(-100)));
-    return { node, closed, open };
-  }, [object]);
+  }, [box, camera.fov, aspect]);
 
   const lidT = useRef(0);
 
   useEffect(() => {
-    onReady?.({ hasLid: !!lid });
-  }, [lid, onReady]);
+    onReady?.({ hasLid: !!lid, ...palette });
+  }, [lid, onReady, palette]);
 
   // Camera animation goal (null = user is in control).
   const goal = useRef<THREE.Vector3 | null>(null);
@@ -100,14 +135,21 @@ function Rig({ url, scale = 1, lidOpen, autoRotate, apiRef, onReady, onInteract 
     },
   }));
 
-  // Frame the model on load and whenever the screen shape changes.
+  // Keep the selected viewing angle while tracking the changing lid height.
+  const previousPose = useRef(lidOpen);
   useEffect(() => {
+    if (previousPose.current !== lidOpen && controls.current) {
+      previousPose.current = lidOpen;
+      const direction = (goal.current ?? camera.position).clone().sub(controls.current.target).normalize();
+      goal.current = center.clone().addScaledVector(direction, fitDist);
+      return;
+    }
     camera.position.copy(viewPosition("iso"));
     controls.current?.target.copy(center);
     controls.current?.update();
     goal.current = null;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [center, fitDist]);
+  }, [center, fitDist, lidOpen, camera]);
 
   useFrame((_, delta) => {
     const k = 1 - Math.pow(0.001, delta);
@@ -130,7 +172,6 @@ function Rig({ url, scale = 1, lidOpen, autoRotate, apiRef, onReady, onInteract 
       <OrbitControls
         ref={controls}
         makeDefault
-        target={center}
         enablePan={false}
         autoRotate={autoRotate}
         autoRotateSpeed={1.2}

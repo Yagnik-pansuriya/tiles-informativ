@@ -1,0 +1,96 @@
+# Selloza model review
+
+[Open the 17-page comparison PDF](catalogue-review.pdf). Each row shows the previous file, the rebuilt model and a second view of the rebuilt model. The page numbers below correspond to the PDF.
+
+## Coverage
+
+The 51 public products include every non-accessory entry in the catalogue. Each link opens its GLB. All models include the Selloza mark. Display taps have been removed. The four colour products include finish choices for the full-screen viewer. Marble options use the catalogue swatch colours. The six accessory records retain their files for admin use and have no public 3D controls.
+
+The source report is `issuesin modle.docx`. Unlabelled screenshots were matched by shape and the adjacent factory images. The models use published dimensions where available. Afon, Sendy, Rocket, Joy and the Orbit set use estimates from the previous assets and catalogue photos. The side profiles, recesses and other details without measurements are visual estimates. Use the factory drawings for installation.
+
+| Page | Product GLB | Details to inspect |
+| --- | --- | --- |
+| 1 | [Perryware E.W.C. – S](../public/catalogue/models/perryware-ewc-s.glb) | Single rim band, paired fixing holes and exposed S-trap. |
+| 1 | [Perryware E.W.C. – P](../public/catalogue/models/perryware-ewc-p.glb) | Horizontal outlet, revised support and aligned fixing holes. |
+| 1 | [Selvo Concealed E.W.C. – S](../public/catalogue/models/selvo-concealed-ewc-s.glb) | Concealed rear shroud and two small fixings per side. |
+| 2 | [Euro](../public/catalogue/models/euro.glb) | Continuous floor surrounding the waste opening. |
+| 2 | [Lenz](../public/catalogue/models/lenz.glb) | Straight rectangular sides and rounded internal corners. |
+| 2 | [Gen-X](../public/catalogue/models/gen-x.glb) | Rounded oblong profile and sloped interior. |
+| 3 | [Mini Taj](../public/catalogue/models/mini-taj.glb) | Oval lip and a deeper curved wall. |
+| 3 | [Swiften](../public/catalogue/models/swiften.glb) | Rectangular bowl with a central tap opening. |
+| 3 | [Sweets](../public/catalogue/models/sweets.glb) | Compact deck and tapered sides. |
+| 4 | [Rado](../public/catalogue/models/rado.glb) | Straighter walls and a narrow edge. |
+| 4 | [Rocket](../public/catalogue/models/rocket.glb) | Low rectangular profile and nearly vertical walls. |
+| 4 | [Joy](../public/catalogue/models/joy.glb) | Continuous oval wall and a level rim. |
+| 5 | [Inox](../public/catalogue/models/inox.glb) | Curved nose and a central tap opening. |
+| 5 | [Liza](../public/catalogue/models/liza.glb) | Straight back and a shallow rectangular bowl. |
+| 5 | [Mega](../public/catalogue/models/mega.glb) | Curved bowl and three recessed holes in the wall rail. |
+| 6 | [Spicy](../public/catalogue/models/spicy.glb) | Shallow taper with a broad deck. |
+| 6 | [Stefin](../public/catalogue/models/stefin.glb) | Oval bowl within the curved wall-mounted rim. |
+| 6 | [Shipla](../public/catalogue/models/shipla.glb) | Straight slopes, corner tap opening and three soap ribs. |
+| 7 | [Sogo](../public/catalogue/models/sogo.glb) | Diagonal corner deck and sloping sides. |
+| 7 | [Motto](../public/catalogue/models/motto.glb) | Circular bowl with a straight-sided corner deck. |
+| 7 | [Kia](../public/catalogue/models/kia.glb) | Rectangular pedestal and matching drain passage. |
+| 8 | [Icon](../public/catalogue/models/icon.glb) | Curved front with a connected pedestal. |
+| 8 | [Salsa](../public/catalogue/models/salsa.glb) | Continuous rim and a flared square shroud. |
+| 8 | [Fine](../public/catalogue/models/fine.glb) | Rounded shoulder and a shorter, tapered lower profile. |
+| 9 | [Metro](../public/catalogue/models/metro.glb) | Full pedestal and a separate hinge behind the seat. |
+| 9 | [Kolar](../public/catalogue/models/kolar.glb) | Round front, curved neck and a broader base. |
+| 9 | [Dream](../public/catalogue/models/dream.glb) | Narrow foot and a distinct shoulder below the seat. |
+| 10 | [Selenza](../public/catalogue/models/selenza.glb) | Tapered waist and revised side outline. |
+| 10 | [Simon](../public/catalogue/models/simon.glb) | Thinner base lip, rear recess and slimmer tank. |
+| 10 | [Asco](../public/catalogue/models/asco.glb) | Straight outer walls and a wide, squared foot. |
+| 11 | [Spono](../public/catalogue/models/spono.glb) | Tapered base, rounded corners and high tank. |
+| 11 | [Casio](../public/catalogue/models/casio.glb) | Recessed side panel below the bowl. |
+| 11 | [Selon](../public/catalogue/models/selon.glb) | Rear groove and a reduced projecting foot. |
+| 12 | [Skoda](../public/catalogue/models/skoda.glb) | Continuous base with no projecting rear step. |
+| 12 | [Arbo](../public/catalogue/models/arbo.glb) | Round nose, narrower waist and a raised lid edge. |
+| 12 | [Niyon](../public/catalogue/models/niyon.glb) | Square front with a wider apron and a rear return. |
+| 13 | [Sonet](../public/catalogue/models/sonet.glb) | Rounded front, lower apron and rear recess. |
+| 13 | [Baby One Piece](../public/catalogue/models/baby-one-piece.glb) | Short bowl, moulded plinth and low hinge. |
+| 13 | [Rossa](../public/catalogue/models/rossa.glb) | Curved underside, narrow base and full rear port. |
+| 14 | [Torento](../public/catalogue/models/torento.glb) | Straight back and square front corners. |
+| 14 | [Afon](../public/catalogue/models/afon.glb) | Horizontal side recess and rounded front. |
+| 14 | [Sendy](../public/catalogue/models/sendy.glb) | Straight back and a flared bowl over a narrower base. |
+| 15 | [Onix](../public/catalogue/models/onix.glb) | Curved rear foot and ten selectable finishes. |
+| 15 | [Opal](../public/catalogue/models/opal.glb) | Low arched tank and contrasting curved inlay. |
+| 15 | [Opera](../public/catalogue/models/opera.glb) | Lower hood, centred button and two flowing bands. |
+| 16 | [Orbit Set](../public/catalogue/models/orbit-set.glb) | Centred inlays, tap holes and open drains on both basins. |
+| 16 | [Flat Back Urinal](../public/catalogue/models/flat-back.glb) | Rounded scoop, top inlet and perforated waste. |
+| 16 | [Nano Large Urinal](../public/catalogue/models/nano-large.glb) | High side wings and a curved lower lip. |
+| 17 | [Orissa Pan – 23"](../public/catalogue/models/orissa-pan-23.glb) | Broad treads, elongated opening and underside pockets. |
+| 17 | [City Pan – 20"](../public/catalogue/models/city-pan-20.glb) | Shallower bowl with a larger rear opening. |
+| 17 | [Orissa Pan – 20"](../public/catalogue/models/orissa-pan-20.glb) | Angled foot ribs, tapered bowl and rear outlet. |
+
+## Reference checklist
+
+The report contains 92 embedded images. Of these, 87 relate to the model review and five refer to other site changes. The image numbers below are the embedded media names in the Word file. Groupings follow the order of the notes. Several notes describe the same correction across a family of products.
+
+| Source images | Scope |
+| --- | --- |
+| 54, 73, 47 | Perryware S |
+| 43, 30 | Perryware P |
+| 46, 15 | Selvo concealed S |
+| 64, 14, 8, 16 | Table top basin floors, straight sides and oval outlines |
+| 78, 19, 10, 63, 59, 24 | Wall-mounted basins, particularly Mega |
+| 60, 70 | Clearance for all 25 seat and lid assemblies |
+| 11, 2, 36, 77, 34, 26, 92, 55, 67, 40, 80, 18, 39, 58, 38, 53, 57, 9, 87, 90, 13, 86, 61, 12, 44, 22, 1, 56 | One-piece closets, including the foot, waist, recesses, tank and seat |
+| 32 | Waste openings across the basin range |
+| 68, 50, 45, 52, 33 | Wall-hung closets and rear ports |
+| 49, 75, 79, 76, 69, 25, 74 | Shipla, Motto and other small basins |
+| 7, 81, 3, 48, 42 | Pedestal and integrated basins |
+| 41, 20, 51, 37, 84, 82, 27, 35, 28 | Both urinals |
+| 89, 29, 31, 66, 71, 65 | Onix, Opal, Opera and Orbit |
+| 23, 91, 83, 4, 72, 88, 62 | Three pans, including their undersides |
+| 17, 6, 21, 85, 5 | Separate location, footer, contact and homepage requests outside the 3D review |
+
+## Verification
+
+Run `npm run catalogue:models` to rebuild the 51 public GLBs. Run `npm run catalogue:check` to read the exported binaries and verify them without a database connection.
+
+- Check glTF validation, factory marks, finish options and lid animations.
+- Compare the ceramic geometry with all 46 published size sets to within 1 mm. The seat, controls, decorative trims, caps and soap ribs can extend beyond these measurements.
+- Test 23 basin drains, including the two in the Orbit set. Rays must pass through the opening and any stand beneath it, with ceramic around the opening.
+- Check the seat gap and test the 25 moving covers against the body, seat, cistern and hinge supports at one-degree intervals.
+
+These checks establish file integrity, dimensions and clearance. The shapes still need visual review against the source photographs. In particular, the report refers to additional group photos for some one-piece models and provides no factory photo for Opal.

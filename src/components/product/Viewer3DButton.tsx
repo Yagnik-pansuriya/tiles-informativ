@@ -2,12 +2,12 @@
 
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import clsx from "clsx";
-import type { ViewName, ViewerApi } from "@/components/three/ProductViewer";
+import type { ModelInfo, ViewName, ViewerApi } from "@/components/three/ProductViewer";
 
 const ProductViewer = dynamic(() => import("@/components/three/ProductViewer"), {
   ssr: false,
-  loading: () => <div className="grid h-full place-items-center text-sm text-muted">Loading 3D…</div>,
 });
 
 const VIEW_BUTTONS: { id: ViewName; label: string }[] = [
@@ -40,7 +40,9 @@ export default function Viewer3DButton({ url, scale, name, accent }: { url: stri
   const [view, setView] = useState<ViewName | null>("iso");
   const [lidOpen, setLidOpen] = useState(false);
   const [autoRotate, setAutoRotate] = useState(true);
-  const [hasLid, setHasLid] = useState(false);
+  const [info, setInfo] = useState<ModelInfo>();
+  const [finish, setFinish] = useState<number>();
+  const choices = info?.colors ?? [];
   const api = useRef<ViewerApi>(null);
 
   useEffect(() => {
@@ -58,6 +60,8 @@ export default function Viewer3DButton({ url, scale, name, accent }: { url: stri
     setView("iso");
     setLidOpen(false);
     setAutoRotate(true);
+    setInfo(undefined);
+    setFinish(undefined);
     setOpen(true);
   };
   const goTo = (v: ViewName) => {
@@ -69,13 +73,12 @@ export default function Viewer3DButton({ url, scale, name, accent }: { url: stri
     setLidOpen(false);
     goTo("iso");
   };
-  const onReady = useCallback(({ hasLid }: { hasLid: boolean }) => setHasLid(hasLid), []);
   const onInteract = useCallback(() => {
     setView(null);
     setAutoRotate(false);
   }, []);
 
-  const tool = "flex h-11 items-center justify-center gap-2 rounded-full border px-4 text-sm transition-colors";
+  const tool = "flex h-11 items-center justify-center gap-1 whitespace-nowrap rounded-full border px-2 text-sm transition-colors md:gap-2 md:px-4";
   const off = "border-line bg-surface/70 text-fg hover:border-fg/40";
   const on = "border-primary bg-primary text-bg";
 
@@ -85,7 +88,8 @@ export default function Viewer3DButton({ url, scale, name, accent }: { url: stri
         <Icon d={ICONS.cube} />
         View in 3D
       </button>
-      {open && (
+      {/* Keep the viewer outside the product introduction's animated stacking context. */}
+      {open && createPortal(
         <div className="fixed inset-0 z-[70] flex flex-col bg-bg/95 backdrop-blur-xl" role="dialog" aria-modal="true" aria-label={`${name} 3D viewer`}>
           {/* Header */}
           <div className="relative z-10 flex items-start justify-between gap-4 p-4 pt-[max(1rem,env(safe-area-inset-top))] md:p-8">
@@ -93,7 +97,7 @@ export default function Viewer3DButton({ url, scale, name, accent }: { url: stri
               <p className="text-eyebrow text-primary">3D viewer</p>
               <p className="font-display mt-1 truncate text-2xl md:text-3xl">{name}</p>
             </div>
-            <button type="button" onClick={() => setOpen(false)} className={clsx(tool, off, "w-11 px-0 md:w-auto md:px-5")} aria-label="Close 3D viewer" autoFocus>
+            <button type="button" onClick={() => setOpen(false)} className={clsx(tool, off, "w-11 !px-0 md:w-auto md:!px-5")} aria-label="Close 3D viewer" autoFocus>
               <Icon d={ICONS.close} />
               <span className="hidden md:inline">Close</span>
             </button>
@@ -101,11 +105,35 @@ export default function Viewer3DButton({ url, scale, name, accent }: { url: stri
 
           {/* Canvas */}
           <div className="relative min-h-0 flex-1">
-            <ProductViewer url={url} scale={scale} accent={accent} lidOpen={lidOpen} autoRotate={autoRotate} apiRef={api} onReady={onReady} onInteract={onInteract} />
+            {!info && <p role="status" className="absolute inset-0 grid place-items-center text-sm text-muted">Loading 3D model…</p>}
+            <ProductViewer
+              url={url}
+              scale={scale}
+              accent={accent}
+              lidOpen={lidOpen}
+              autoRotate={autoRotate}
+              apiRef={api}
+              onReady={setInfo}
+              finish={finish === undefined ? undefined : choices[finish]}
+              onInteract={onInteract}
+            />
           </div>
 
           {/* Controls */}
-          <div className="relative z-10 space-y-3 px-3 pb-[max(1rem,env(safe-area-inset-bottom))] pt-2 md:px-8 md:pb-8">
+          <fieldset disabled={!info} className="relative z-10 min-w-0 space-y-3 px-3 pb-[max(1rem,env(safe-area-inset-bottom))] pt-2 disabled:opacity-50 md:px-8 md:pb-8">
+            {choices.length > 1 && (
+              <label className="mx-auto flex w-fit items-center gap-2 rounded-full border border-line bg-surface px-4 text-sm">
+                <span className="text-muted">Finish</span>
+                <select
+                  aria-label="Model finish"
+                  className="h-10 max-w-48 bg-surface text-fg"
+                  value={finish ?? info?.defaultColor}
+                  onChange={(event) => setFinish(Number(event.target.value))}
+                >
+                  {choices.map((color, i) => <option key={color.name} value={i}>{color.name}</option>)}
+                </select>
+              </label>
+            )}
             <p className="text-center text-xs text-muted">
               <span className="md:hidden">Drag to rotate · Pinch to zoom</span>
               <span className="hidden md:inline">Drag to rotate · Scroll to zoom</span>
@@ -127,7 +155,7 @@ export default function Viewer3DButton({ url, scale, name, accent }: { url: stri
               </div>
               {/* Actions */}
               <div className="flex w-full items-center justify-center gap-2 md:w-auto">
-                {hasLid && (
+                {info?.hasLid && (
                   <button type="button" onClick={() => setLidOpen((o) => !o)} aria-pressed={lidOpen} className={clsx(tool, "flex-1 md:flex-none", lidOpen ? on : off)}>
                     <Icon d={ICONS.lid} />
                     {lidOpen ? "Close lid" : "Open lid"}
@@ -137,19 +165,20 @@ export default function Viewer3DButton({ url, scale, name, accent }: { url: stri
                   <Icon d={ICONS.rotate} />
                   Rotate
                 </button>
-                <button type="button" onClick={() => api.current?.zoom(0.75)} className={clsx(tool, off, "w-11 px-0")} aria-label="Zoom in">
+                <button type="button" onClick={() => api.current?.zoom(0.75)} className={clsx(tool, off, "w-11 !px-0")} aria-label="Zoom in">
                   <Icon d={ICONS.plus} />
                 </button>
-                <button type="button" onClick={() => api.current?.zoom(1.33)} className={clsx(tool, off, "w-11 px-0")} aria-label="Zoom out">
+                <button type="button" onClick={() => api.current?.zoom(1.33)} className={clsx(tool, off, "w-11 !px-0")} aria-label="Zoom out">
                   <Icon d={ICONS.minus} />
                 </button>
-                <button type="button" onClick={reset} className={clsx(tool, off, "w-11 px-0")} aria-label="Reset view">
+                <button type="button" onClick={reset} className={clsx(tool, off, "w-11 !px-0")} aria-label="Reset view">
                   <Icon d={ICONS.reset} />
                 </button>
               </div>
             </div>
-          </div>
-        </div>
+          </fieldset>
+        </div>,
+        document.body,
       )}
     </>
   );

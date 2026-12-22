@@ -1,0 +1,127 @@
+import { BufferGeometry, Float32BufferAttribute, ShapeUtils, Vector2 } from "three";
+export type Point = [number, number, number];
+export type Ring = Point[];
+export const STEPS = 6; // samples per spline span
+export const circle = (x: number, y: number, z: number, w: number, d = w, n = 96): Ring =>
+  Array.from({ length: n }, (_, i) => {
+    const t = (2 * Math.PI * i) / n;
+    return [x + w * Math.sin(t), y, z + d * Math.cos(t)];
+  });
+
+// Uniform cubic B-spline. Periodic in plan, clamped at the ends of a profile.
+export function spline(points: Ring, closed: boolean, steps: number): Ring {
+  const p = closed ? [points.at(-1)!, ...points, points[0], points[1]] : [points[0], ...points, points.at(-1)!];
+  const out: Ring = [];
+  for (let i = 1; i < p.length - 2; i++) {
+    for (let j = 0; j < steps; j++) {
+      const t = j / steps,
+        u = 1 - t;
+      const a = u ** 3,
+        b = 4 - 6 * t ** 2 + 3 * t ** 3,
+        c = 4 - 6 * u ** 2 + 3 * u ** 3,
+        d = t ** 3;
+      const coord = (k: number) => (a * p[i - 1][k] + b * p[i][k] + c * p[i + 1][k] + d * p[i + 2][k]) / 6;
+      out.push([coord(0), coord(1), coord(2)]);
+    }
+  }
+  if (!closed) out.push(points.at(-1)!);
+  return out;
+}
+
+export function mirror(half: Ring): Ring {
+  return [
+    ...half,
+    ...half
+      .slice(1, -1)
+      .reverse()
+      .map(([x, y, z]): Point => [-x, y, z]),
+  ];
+}
+
+export function surface(rows: Ring[], steps = STEPS): Ring[] {
+  const cols = rows[0].map((_, i) =>
+    spline(
+      rows.map((r) => r[i]),
+      false,
+      steps,
+    ),
+  );
+  return cols[0].map((_, j) =>
+    spline(
+      cols.map((c) => c[j]),
+      true,
+      steps,
+    ),
+  );
+}
+
+// Indexed strips share vertices at the seam. Planar closures can have real
+// cut-outs, so a view up through the foot also sees the mounting bores.
+export class Shell {
+  points: Ring = [];
+  indices: number[] = [];
+  shades: number[] = [];
+
+  vertex(p: Point, shade: number) {
+    this.shades.push(shade);
+    return this.points.push(p) - 1;
+  }
+
+  ring(points: Ring, shade = 1) {
+    return points.map((p) => this.vertex(p, shade));
+  }
+
+  join(a: number[], b: number[], skip?: (i: number) => boolean) {
+    for (let i = 0; i < a.length; i++) {
+      if (skip?.(i)) continue;
+      const j = (i + 1) % a.length;
+      this.indices.push(a[i], a[j], b[i], b[i], a[j], b[j]);
+    }
+  }
+
+  fill(outer: number[], holes: number[][] = [], up = true) {
+    // Triangulate at export precision so nearly straight segments stay collinear.
+    const project = (r: number[]) => r.map((i) => new Vector2(Math.fround(this.points[i][0] * 0.001), Math.fround(this.points[i][2] * 0.001)));
+    const ids = outer.concat(...holes);
+    for (const [a, b, c] of ShapeUtils.triangulateShape(project(outer), holes.map(project))) {
+      this.indices.push(ids[a], ids[up ? c : b], ids[up ? b : c]);
+    }
+  }
+
+  geometry() {
+    const g = new BufferGeometry();
+    g.setAttribute("position", new Float32BufferAttribute(this.points.flat(), 3));
+    g.setIndex(this.indices);
+    g.computeVertexNormals();
+    if (this.shades.some((s) => s !== 1)) {
+      g.setAttribute(
+        "color",
+        new Float32BufferAttribute(
+          this.shades.flatMap((s) => [s, s, s]),
+          3,
+        ),
+      );
+    }
+    return g;
+  }
+}
+
+export function section(y: number, plan: number[], inset = 0): Ring {
+  const half: Ring = [];
+  for (let i = 0; i < plan.length; i += 2) {
+    half.push([plan[i] * (1 - inset / 150), y, plan[i + 1] + ((300 - plan[i + 1]) * inset) / 250]);
+  }
+  return mirror(half);
+}
+
+// Leave a patch out of the spline grid for each aperture. Stitch the
+// outline to the chamfer, sharing indices all the way around the opening.
+export type Patch = { i: number; j: number; width: number; height: number };
+export function perimeter(grid: number[][], { i, j, width, height }: Patch) {
+  const edge = [];
+  for (let k = 0; k < width; k++) edge.push(grid[j][i + k]);
+  for (let k = 0; k < height; k++) edge.push(grid[j + k][i + width]);
+  for (let k = 0; k < width; k++) edge.push(grid[j + height][i + width - k]);
+  for (let k = 0; k < height; k++) edge.push(grid[j + height - k][i]);
+  return edge;
+}

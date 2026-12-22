@@ -4,10 +4,16 @@ import { useGLTF } from "@react-three/drei";
 import { useMemo } from "react";
 import * as THREE from "three";
 
+// Both the browser and the service worker cache GLBs for a year. Keep the
+// stored catalogue path stable, including for existing product records.
+function modelUrl(url: string) {
+  return /^\/catalogue\/models\/[a-z0-9-]+\.glb$/.test(url) ? `${url}?v=3` : url;
+}
+
 // Loads any GLB and fits it into a 1-unit box standing on y = 0, centred on X/Z,
 // so admin-uploaded models of any size or origin display consistently.
 export function useNormalizedModel(url: string, scale = 1) {
-  const { scene } = useGLTF(url);
+  const { scene } = useGLTF(modelUrl(url));
   return useMemo(() => {
     const inner = scene.clone(true);
     const box = new THREE.Box3().setFromObject(inner);
@@ -36,4 +42,4 @@ export default function NormalizedModel({ url, scale = 1 }: { url: string; scale
   return <primitive object={object} />;
 }
 
-export const preloadModel = (url: string) => useGLTF.preload(url);
+export const preloadModel = (url: string) => useGLTF.preload(modelUrl(url));

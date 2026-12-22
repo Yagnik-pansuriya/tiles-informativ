@@ -70,6 +70,12 @@ const productInclude = { category: { select: { name: true, slug: true, isActive:
 type ProductRow = Prisma.ProductGetPayload<{ include: typeof productInclude }>;
 
 function toPublicProduct(p: ProductRow): PublicProduct {
+  const gallery = asStringArray(p.gallery);
+  // Some older records point at another model's bundled cover. Use the
+  // product's own gallery image in that case, preserving custom uploads.
+  const ownCover = `/catalogue/products/${p.slug}/cover.webp`;
+  const staleCover =
+    p.coverImage && /^\/catalogue\/products\/[^/]+\/cover\.webp$/.test(p.coverImage) && !gallery.includes(p.coverImage);
   return {
     id: p.id,
     name: p.name,
@@ -79,9 +85,9 @@ function toPublicProduct(p: ProductRow): PublicProduct {
     shortDescription: p.shortDescription,
     description: p.description,
     category: p.category?.isActive ? { name: p.category.name, slug: p.category.slug } : null,
-    coverImage: p.coverImage,
-    gallery: asStringArray(p.gallery),
-    modelUrl: p.modelUrl,
+    coverImage: staleCover && gallery.includes(ownCover) ? ownCover : p.coverImage,
+    gallery,
+    modelUrl: p.category?.slug === "accessories" ? null : p.modelUrl,
     modelScale: p.modelScale,
     features: asArray(p.features, pickFeature),
     specs: asArray(p.specs, pickSpec),
