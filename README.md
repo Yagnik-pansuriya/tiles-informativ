@@ -126,6 +126,92 @@ dimensions, centred 45 mm drain and 75 mm recess. The white cover is a separate
 `Waste_Cap` mesh. Its profile, the rim thickness, corner radii and underside
 are estimates. See the [photo comparison](docs/lenz-comparison.webp).
 
+### Gen-X tabletop basin
+
+Run `npm run catalogue:models -- --only gen-x` to rebuild the
+[Gen-X GLB](public/catalogue/models/gen-x.glb) from [its profile](scripts/catalogue/gen-x.mts).
+Revision 2 follows the rim traced in DOCX image 16. It narrows the shoulders,
+widens the bowl floor and slopes the ceramic into the drain. The uploaded
+product photo and technical drawing show squarer corners than the factory basin.
+The drawing supplies the 455 × 320 × 145 mm dimensions, 45 mm drain and
+75 mm recess. The profile of the foot, bowl depth and rim thickness are
+estimates. Hide the separate `Waste_Cap` mesh to compare the open drain
+with the factory photo. See the [photo comparison](docs/gen-x-comparison.webp)
+and [both revisions against the same rim trace](docs/gen-x-rim-comparison.webp).
+
+### Mini Taj tabletop basin
+
+Run `npm run catalogue:models -- --only mini-taj` to rebuild the
+[Mini Taj GLB](public/catalogue/models/mini-taj.glb) from [its profile](scripts/catalogue/mini-taj.mts).
+The drawing supplies the 500 × 360 × 145 mm dimensions, 45 mm opening and
+75 mm recess. The installation photo guides the rim, walls and inner logo.
+DOCX image 32 illustrates a shared drain issue on another basin. Hide
+`Waste_Cap` to inspect the opening. Bowl depth, cover height and the
+inset foot profile are estimates. See the [photo comparison](docs/mini-taj-comparison.webp)
+and [outline comparison](docs/mini-taj-outline.webp).
+
+### Swiften tabletop basin
+
+Run `npm run catalogue:models -- --only swiften` to rebuild the
+[Swiften GLB](public/catalogue/models/swiften.glb) from [its profile](scripts/catalogue/swiften.mts).
+The drawing specifies 480 × 375 × 130 mm, a 35 mm tap hole, a 45 mm
+drain and a 75 mm recess. The bowl extends on either side of the curved
+tap ledge. The installation photo guides the wall taper and logo position.
+Hide `Waste_Cap` to check the opening against the shared drain issue in DOCX
+image 32. Hole positions, corner radii and bowl depth are estimates.
+See the [photo comparison](docs/swiften-comparison.webp)
+and [outline comparison](docs/swiften-outline.webp).
+
+### Sweets tabletop basin
+
+Run `npm run catalogue:models -- --only sweets` to rebuild the
+[Sweets GLB](public/catalogue/models/sweets.glb) from [its profile](scripts/catalogue/sweets.mts).
+The drawing gives the 405 × 305 × 130 mm dimensions and 35 mm tap hole.
+The installation photo guides the rectangular tap block, side taper and
+logo. It shows the drain closer to the centre than the drawing does, so
+the model uses the photo position. The 45 mm drain, 55 mm recess, cover
+and bowl depth are estimates. Hide `Waste_Cap` to inspect the opening
+against the shared drain issue in DOCX image 32.
+See the [photo comparison](docs/sweets-comparison.webp)
+and [outline comparison](docs/sweets-outline.webp).
+
+### Rado tabletop basin
+
+Run `npm run catalogue:models -- --only rado` to rebuild the
+[Rado GLB](public/catalogue/models/rado.glb) from [its profile](scripts/catalogue/rado.mts).
+The drawing specifies 510 × 415 × 135 mm and places the 45 mm drain
+and 75 mm recess 200 mm from the rear edge. Hide `Waste_Cap` to check the
+opening against the shared drain example in DOCX image 32. The installation
+photo shows the logo on the inner back wall and a shallower profile than
+the drawing suggests. The model keeps the stated dimensions. The corner
+radii, bowl depth, foot and cover shape are estimates.
+See the [photo comparison](docs/rado-comparison.webp)
+and [outline comparison](docs/rado-outline.webp).
+
+### Rocket tabletop basin
+
+Run `npm run catalogue:models -- --only rocket` to rebuild the
+[Rocket GLB](public/catalogue/models/rocket.glb) from [its profile](scripts/catalogue/rocket.mts).
+Both product images show the same view. With the previous width estimate
+of 600 mm, the photo suggests a depth of 375 mm and height of 115 mm.
+The 45 mm drain, 75 mm recess, underside and inside logo position are
+also estimates. Hide `Waste_Cap` to inspect the opening alongside the
+shared drain example in DOCX image 32.
+See the [photo comparison](docs/rocket-comparison.webp)
+and [outline comparison](docs/rocket-outline.webp).
+
+### Joy tabletop basin
+
+Run `npm run catalogue:models -- --only joy` to rebuild the
+[Joy GLB](public/catalogue/models/joy.glb) from [its profile](scripts/catalogue/joy.mts).
+The model retains the previous 500 × 380 × 145 mm estimate. Both product
+uploads show the same angle. The rim, oval sides and wider base follow
+the photo. The bowl depth, underside, 45 mm opening, 75 mm recess and
+inside logo position are estimates. Hide `Waste_Cap` to inspect the opening
+alongside the shared drain issue in DOCX image 32.
+See the [photo comparison](docs/joy-comparison.webp)
+and [outline comparison](docs/joy-outline.webp).
+
 For future replacements at the same path, update the cache key in `NormalizedModel.tsx`.
 Replacing a file at its existing catalogue path requires no database import.
 

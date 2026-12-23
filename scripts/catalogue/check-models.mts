@@ -57,16 +57,173 @@ function checkDimensions(nodes: Node[], product: CatalogueProduct) {
   }
 }
 
-function checkLenz(basin: Node, cap: Node | undefined, tree: MeshBVH) {
-  assert(cap && cap.getMesh(), "Lenz needs a separate white drain cover");
+const coveredBasins = {
+  lenz: { z: 182.5, seatHeight: 14.5 },
+  "gen-x": { z: 160, seatHeight: 14.5 },
+  "mini-taj": { z: 180, seatHeight: 30.5 },
+  swiften: { z: 187.5, seatHeight: 22.5 },
+  sweets: { z: 152.5, seatHeight: 22.5 },
+  rado: { z: 200, seatHeight: 29.5 },
+  rocket: { z: 187.5, seatHeight: 24 },
+  joy: { z: 190, seatHeight: 39.5 },
+};
+
+function hasCover(slug: string): slug is keyof typeof coveredBasins {
+  return Object.hasOwn(coveredBasins, slug);
+}
+
+function checkCoveredBasin(slug: keyof typeof coveredBasins, basin: Node, cap: Node | undefined, tree: MeshBVH) {
+  const { z, seatHeight } = coveredBasins[slug];
+  assert.deepEqual(basin.getExtras().waste_mm, [0, z], slug + " waste position");
+  assert(cap && cap.getMesh(), slug + " needs a separate drain cover");
   const cover = bounds(cap).applyMatrix4(new Matrix4().fromArray(basin.getWorldMatrix()).invert());
   const middle = cover.getCenter(new Vector3()).multiplyScalar(1000);
-  assert(Math.hypot(middle.x, middle.z - 182.5) < 0.1 && cover.min.y > 0.013, "Lenz cover displaced or inside the bore");
+  assert(Math.hypot(middle.x, middle.z - z) < 0.1 && Math.abs(cover.min.y * 1000 - seatHeight) < 0.1, slug + " cover displaced");
   const distance = (origin: Vector3, direction: Vector3) => {
     const hit = tree.raycastFirst(new Ray(origin.multiplyScalar(0.001), direction), DoubleSide);
-    assert(hit, "Missing Lenz surface");
+    assert(hit, slug + " missing surface");
     return hit.distance * 1000;
   };
+  for (let i = 0; i < 32; i++) {
+    const angle = (i * Math.PI) / 16;
+    const out = new Vector3(Math.cos(angle), 0, Math.sin(angle));
+    const radius = (y: number) => distance(new Vector3(0, y, z), out);
+    assert(Math.abs(radius(6) - 22.5) < 0.05, slug + " waste must be 45 mm");
+    const recess = slug === "sweets" ? 55 : 75;
+    assert(Math.abs(radius(seatHeight) - recess / 2) < 0.05, slug + " recess must be " + recess + " mm");
+  }
+
+  if (slug === "joy") {
+    // Both versions have the same estimated spans. Sample the shoulders
+    // and lower wall as well so the old taper fails this check.
+    const size = bounds(basin).getSize(new Vector3()).multiplyScalar(1000);
+    assert(size.distanceTo(new Vector3(500, 145, 380)) < 0.1, "Joy body proportions");
+    assert(Math.abs(cover.getSize(new Vector3()).x * 1000 - 69) < 0.25, "Joy cover diameter");
+    for (const sign of [-1, 1]) {
+      const outside = (x: number, y: number) =>
+        200 - distance(new Vector3(x, y, z + sign * 200), new Vector3(0, 0, -sign));
+      assert(Math.abs(outside(0, 10) - 183.4) < 1 && Math.abs(outside(0, 123) - 190) < 0.2, "Joy wall taper");
+      for (const x of [-190, 190]) {
+        assert(Math.abs(outside(x, 123) - 131) < 1, "Joy oval shoulders");
+      }
+      const rim = outside(0, 141) - distance(new Vector3(0, 141, z), new Vector3(0, 0, sign));
+      assert(Math.abs(rim - 5.7) < 0.5, "Joy rim thickness");
+      const floor = 150 - distance(new Vector3(sign * 150, 150, z), new Vector3(0, -1, 0));
+      assert(floor > 41 && floor < 44, "Joy bowl floor");
+    }
+    return;
+  }
+
+  if (slug === "rocket") {
+    // Rocket has no published dimensions. Guard the proportions fitted to
+    // its wide image separately from the catalogue measurement checks.
+    const size = bounds(basin).getSize(new Vector3()).multiplyScalar(1000);
+    assert(size.distanceTo(new Vector3(600, 115, 375)) < 0.1, "Rocket body proportions");
+    assert(Math.abs(cover.getSize(new Vector3()).x * 1000 - 61) < 0.25, "Rocket cover diameter");
+    for (const sign of [-1, 1]) {
+      const side = (y: number, depth = z) =>
+        315 - distance(new Vector3(sign * 315, y, depth), new Vector3(-sign, 0, 0));
+      assert(Math.abs(side(10) - 300) < 0.1 && Math.abs(side(105) - 300) < 0.1, "Rocket vertical walls");
+      for (const end of [-1, 1]) {
+        assert(Math.abs(side(85, z + end * (z - 10)) - 292) < 1, "Rocket corner profile");
+      }
+      const inside = distance(new Vector3(0, 107, z), new Vector3(0, 0, sign));
+      assert(Math.abs(z - inside - 6.2) < 0.5, "Rocket thin rim without tap ledge");
+      const floor = 120 - distance(new Vector3(sign * 205, 120, z), new Vector3(0, -1, 0));
+      assert(floor > 27 && floor < 29, "Rocket bowl floor");
+    }
+    return;
+  }
+
+  if (slug === "rado") {
+    // The waste is offset 7.5 mm toward the back. Sample the walls about
+    // the plan centre independently of the drain and cover.
+    for (const sign of [-1, 1]) {
+      const side = (y: number, depth = 207.5) =>
+        270 - distance(new Vector3(sign * 270, y, depth), new Vector3(-sign, 0, 0));
+      assert(Math.abs(side(3) - 242) < 1 && Math.abs(side(20) - 252) < 1, "Rado inset foot");
+      assert(Math.abs(side(124) - 255) < 0.5 && Math.abs(side(80, 15) - 234) < 3, "Rado side and corner");
+      const inside = distance(new Vector3(0, 127, 207.5), new Vector3(0, 0, sign));
+      assert(Math.abs(207.5 - inside - 7) < 1, "Rado narrow rim without tap ledge");
+      const floor = 140 - distance(new Vector3(sign * 155, 140, z), new Vector3(0, -1, 0));
+      assert(floor > 31 && floor < 34, "Rado bowl floor");
+    }
+    return;
+  }
+
+  if (slug === "sweets") {
+    assert.deepEqual(basin.getExtras().tap_mm, [0, 39], "Sweets tap position");
+    for (const sign of [-1, 1]) {
+      const back = (x: number) => z - distance(new Vector3(sign * x, 110, z), new Vector3(0, 0, -1));
+      assert(Math.abs(back(0) - 72) < 2 && Math.abs(back(75) - 72) < 2 && back(115) < 15, "Sweets tap block");
+      const side = (y: number) => 210 - distance(new Vector3(sign * 210, y, z), new Vector3(-sign, 0, 0));
+      assert(Math.abs(side(125) - 202.5) < 1 && Math.abs(side(33) - 181) < 2, "Sweets tapered sides");
+      // A direct loft from the two rear pockets to the waste can fold
+      // under the block. Each vertical ray must meet a single floor.
+      for (const x of [70, 85, 95, 110, 125]) {
+        for (const depth of [82, 95, 110]) {
+          const ray = new Ray(new Vector3(sign * x, 120, depth).multiplyScalar(0.001), new Vector3(0, -1, 0));
+          const hits = tree.raycast(ray, DoubleSide).filter((hit) => hit.distance < 0.115);
+          assert(hits.length === 1 && hits[0].distance > 0.075, "Sweets floor folded or missing beside tap block");
+        }
+      }
+    }
+    return;
+  }
+
+  if (slug === "swiften") {
+    assert.deepEqual(basin.getExtras().tap_mm, [0, 34], "Swiften tap position");
+    // A full-width shelf blocks the two pockets to either side of the tap.
+    for (const sign of [-1, 1]) {
+      const back = (x: number) => z - distance(new Vector3(sign * x, 115, z), new Vector3(0, 0, -1));
+      assert(Math.abs(back(0) - 77) < 2 && Math.abs(back(55) - 50) < 5 && back(130) < 12, "Swiften curved ledge");
+      const side = (y: number) => 250 - distance(new Vector3(sign * 250, y, z), new Vector3(-sign, 0, 0));
+      assert(Math.abs(side(125) - 240) < 1 && Math.abs(side(25) - 230) < 2, "Swiften side taper");
+      const floor = 140 - distance(new Vector3(sign * 150, 140, z), new Vector3(0, -1, 0));
+      assert(floor > 28 && floor < 35, "Swiften floor depth");
+    }
+    return;
+  }
+
+  if (slug === "mini-taj") {
+    // Check the straight runs and the return at both ends. A simple ellipse
+    // with the same dimensions would taper too early along the long walls.
+    for (const sign of [-1, 1]) {
+      const side = (x: number, y: number) => 200 - distance(new Vector3(x, y, z + sign * 200), new Vector3(0, 0, -sign));
+      for (const x of [-200, -70, 0, 70, 200]) {
+        assert(Math.abs(side(x, 85) - (Math.abs(x) === 200 ? 126 : 180)) < 1, "Mini Taj plan");
+      }
+      const lip = side(0, 140) - distance(new Vector3(0, 140, z), new Vector3(0, 0, sign));
+      assert(lip > 5 && lip < 8, "Mini Taj rim thickness");
+      assert(Math.abs(side(0, 6) - 118) < 2 && Math.abs(side(0, 50) - 180) < 1, "Mini Taj inset foot");
+      const floor = 150 - distance(new Vector3(sign * 100, 150, z), new Vector3(0, -1, 0));
+      assert(floor > 35 && floor < 43, "Mini Taj bowl floor");
+    }
+    return;
+  }
+
+  if (slug === "gen-x") {
+    // Regression samples from revision 2. The earlier rim also passed an
+    // overall size check but stayed too wide as it curved around each end.
+    for (const sign of [-1, 1]) {
+      const span = (y: number) => 240 - distance(new Vector3(sign * 240, y, z), new Vector3(-sign, 0, 0));
+      const foot = span(10);
+      const shoulder = span(80);
+      assert(foot > 180 && foot < 192 && shoulder > 217 && shoulder < 225, "Gen-X wall slope");
+      for (const side of [-1, 1]) {
+        for (const [x, halfDepth] of [[140, 140], [170, 121], [190, 101], [210, 71]]) {
+          const measured = 180 - distance(new Vector3(sign * x, 138, z + side * 180), new Vector3(0, 0, -side));
+          assert(Math.abs(measured - halfDepth) < 2, `Gen-X rim at ${sign * x} mm, expected half-depth near ${halfDepth} mm`);
+        }
+      }
+      const inner = distance(new Vector3(0, 35, z), new Vector3(sign, 0, 0));
+      assert(inner > 182 && inner < 189, "Gen-X lower bowl width");
+      const floor = 150 - distance(new Vector3(sign * 100, 150, z), new Vector3(0, -1, 0));
+      assert(floor > 17 && floor < 30, "Gen-X bowl floor depth");
+    }
+    return;
+  }
+
   // Probe all four outer faces at different heights. A tapered foot could
   // still pass the overall dimension check using the width of the rim.
   for (const y of [12, 60, 110]) {
@@ -77,13 +234,6 @@ function checkLenz(basin: Node, cap: Node | undefined, tree: MeshBVH) {
         assert(Math.abs(end - 10) < 0.05 && Math.abs(side - 10) < 0.05, "Lenz sides must be vertical");
       }
     }
-  }
-  for (let i = 0; i < 32; i++) {
-    const angle = (i * Math.PI) / 16;
-    const out = new Vector3(Math.cos(angle), 0, Math.sin(angle));
-    const radius = (y: number) => distance(new Vector3(0, y, 182.5), out);
-    assert(Math.abs(radius(6) - 22.5) < 0.05, "Lenz waste must be 45 mm");
-    assert(Math.abs(radius(14.5) - 37.5) < 0.05, "Lenz recess must be 75 mm");
   }
 }
 
@@ -96,7 +246,8 @@ function checkBasins(nodes: Node[], slug: string, expected: number) {
     const center = basin.getExtras().waste_mm;
     assert(Array.isArray(center) && center.length === 2 && center.every(Number.isFinite), slug);
     const parts = nodes.filter((n) => n.getMesh() && n.getParentNode() === basin.getParentNode());
-    const cover = slug === "lenz" ? parts.find((n) => n.getName() === "Waste_Cap") : undefined;
+    const covered = hasCover(slug);
+    const cover = covered ? parts.find((n) => n.getName() === "Waste_Cap") : undefined;
     const solids = parts.flatMap((n) =>
       n
         .getMesh()!
@@ -107,11 +258,10 @@ function checkBasins(nodes: Node[], slug: string, expected: number) {
           local: new Matrix4().fromArray(n.getWorldMatrix()).invert(),
         })),
     );
-    if (slug === "lenz") {
-      assert.deepEqual(center, [0, 182.5], "Lenz waste must be centred");
+    if (covered) {
       const body = solids.find((s) => s.node === basin);
-      assert(body, "Lenz ceramic missing");
-      checkLenz(basin, cover, body.tree);
+      assert(body, slug + " ceramic missing");
+      checkCoveredBasin(slug, basin, cover, body.tree);
     }
     const world = new Matrix4().fromArray(basin.getWorldMatrix());
     const probe = (x: number, z: number) => {
@@ -124,7 +274,7 @@ function checkBasins(nodes: Node[], slug: string, expected: number) {
         const hits = probe(center[0] + radius * Math.cos(t), center[1] + radius * Math.sin(t));
         if (radius < 22.5) {
           assert.equal(hits.length, cover ? 1 : 0, slug + " obstructed waste");
-          if (cover) assert.equal(hits[0].node, cover, "Only the removable cover may span the Lenz opening");
+          if (cover) assert.equal(hits[0].node, cover, slug + " opening obstructed below the cover");
         } else {
           assert(
             hits.some((s) => s.node === basin),
@@ -143,14 +293,17 @@ function checkBasins(nodes: Node[], slug: string, expected: number) {
           assert(probe(x, z).some((s) => s.node === basin), `Euro floor gap at ${x}, ${z} mm`);
         }
       }
+    }
+    if (slug === "euro" || slug === "swiften" || slug === "sweets") {
       const tap = basin.getExtras().tap_mm;
       assert(Array.isArray(tap) && tap.length === 2 && tap.every(Number.isFinite));
       for (const [origin, radius] of [[tap, 17.5], [center, 22.5]] as const) {
         for (let i = 0; i < 32; i++) {
           const angle = (i * Math.PI) / 16;
           const at = (r: number) => probe(origin[0] + r * Math.cos(angle), origin[1] + r * Math.sin(angle));
-          assert.equal(at(radius - 0.3).length, 0, "Euro bore obstructed");
-          assert(at(radius + 0.3).some((s) => s.node === basin), "Euro bore too wide");
+          const inside = at(radius - 0.3);
+          assert(inside.every((s) => origin === center && s.node === cover), slug + " bore obstructed");
+          assert(at(radius + 0.3).some((s) => s.node === basin), slug + " bore too wide");
         }
       }
     }

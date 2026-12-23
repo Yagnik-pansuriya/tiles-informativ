@@ -17,13 +17,13 @@ The source report is `issuesin modle.docx`. Unlabelled screenshots were matched 
 | 1 | [Selvo Concealed E.W.C. – S](../public/catalogue/models/selvo-concealed-ewc-s.glb) | Concealed rear shroud and two small fixings per side. |
 | 2 | [Euro](../public/catalogue/models/euro.glb) | Continuous sloping floor, centred 45 mm drain and 35 mm tap hole. [Photo comparison](euro-comparison.webp). |
 | 2 | [Lenz](../public/catalogue/models/lenz.glb) | Vertical sides, rounded corners, thin rim and separate white drain cover. [Photo comparison](lenz-comparison.webp). |
-| 2 | [Gen-X](../public/catalogue/models/gen-x.glb) | Rounded oblong profile and sloped interior. |
-| 3 | [Mini Taj](../public/catalogue/models/mini-taj.glb) | Oval lip and a deeper curved wall. |
-| 3 | [Swiften](../public/catalogue/models/swiften.glb) | Rectangular bowl with a central tap opening. |
-| 3 | [Sweets](../public/catalogue/models/sweets.glb) | Compact deck and tapered sides. |
-| 4 | [Rado](../public/catalogue/models/rado.glb) | Straighter walls and a narrow edge. |
-| 4 | [Rocket](../public/catalogue/models/rocket.glb) | Low rectangular profile and nearly vertical walls. |
-| 4 | [Joy](../public/catalogue/models/joy.glb) | Continuous oval wall and a level rim. |
+| 2 | [Gen-X](../public/catalogue/models/gen-x.glb) | Rounded ends, wider bowl floor, sloping drain recess and removable white cover. [Photo comparison](gen-x-comparison.webp) · [Rim trace](gen-x-rim-comparison.webp). |
+| 3 | [Mini Taj](../public/catalogue/models/mini-taj.glb) | Thin oval rim, straight middle sections, rounded ends, inset foot and removable drain cover. [Photo comparison](mini-taj-comparison.webp) · [Outline](mini-taj-outline.webp). |
+| 3 | [Swiften](../public/catalogue/models/swiften.glb) | Curved tap ledge, 35 mm tap hole, tapered sides and removable white drain cover. [Photo comparison](swiften-comparison.webp) · [Outline](swiften-outline.webp). |
+| 3 | [Sweets](../public/catalogue/models/sweets.glb) | Compact tap block, open rear corners, tapered walls and white drain cover. [Photo comparison](sweets-comparison.webp) · [Outline](sweets-outline.webp). |
+| 4 | [Rado](../public/catalogue/models/rado.glb) | Thin rim, rounded corners, inset foot and separate white cover over a 45 mm drain. Check the front wall height against the photo. [Photo comparison](rado-comparison.webp) · [Outline](rado-outline.webp). |
+| 4 | [Rocket](../public/catalogue/models/rocket.glb) | Low rectangular bowl, tight corners, nearly vertical walls and a removable white drain cover. [Photo comparison](rocket-comparison.webp) · [Outline](rocket-outline.webp). |
+| 4 | [Joy](../public/catalogue/models/joy.glb) | Fuller oval sides, narrow level rim, broad rounded base and covered centre drain. [Photo comparison](joy-comparison.webp) · [Outline](joy-outline.webp). |
 | 5 | [Inox](../public/catalogue/models/inox.glb) | Curved nose and a central tap opening. |
 | 5 | [Liza](../public/catalogue/models/liza.glb) | Straight back and a shallow rectangular bowl. |
 | 5 | [Mega](../public/catalogue/models/mega.glb) | Curved bowl and three recessed holes in the wall rail. |
@@ -75,7 +75,7 @@ The report contains 92 embedded images. Of these, 87 relate to the model review 
 | 46, 15 | Selvo concealed S |
 | 64 | Euro tabletop basin floor around the drain |
 | 14 | Lenz vertical sides on all four faces, overriding the taper in the drawing |
-| 8, 16 | Gen-X oval outline |
+| 8, 16 | Gen-X marked outline and factory basin with the drain cover removed |
 | 78, 19, 10, 63, 59, 24 | Wall-mounted basins, particularly Mega |
 | 60, 70 | Clearance for all 25 seat and lid assemblies |
 | 11, 2, 36, 77, 34, 26, 92, 55, 67, 40, 80, 18, 39, 58, 38, 53, 57, 9, 87, 90, 13, 86, 61, 12, 44, 22, 1, 56 | One-piece closets, including the foot, waist, recesses, tank and seat |

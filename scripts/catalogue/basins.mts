@@ -2,20 +2,20 @@ import type { CatalogueProduct } from "../../prisma/catalogue";
 import { Shell, circle, mirror, spline, type Ring } from "./profile.mjs";
 import { Ware, plan, solid, blend, stamp, sweep, shift, hollowPedestal } from "./ceramic.mjs";
 import { writeEuro } from "./euro.mjs";
+import { writeGenX } from "./gen-x.mjs";
+import { writeJoy } from "./joy.mjs";
 import { writeLenz } from "./lenz.mjs";
+import { writeMiniTaj } from "./mini-taj.mjs";
+import { writeRado } from "./rado.mjs";
+import { writeRocket } from "./rocket.mjs";
+import { writeSwiften } from "./swiften.mjs";
+import { writeSweets } from "./sweets.mjs";
 
 // Front/rear corner radii as a fraction of the half span, deck and
 // lip in mm, foot width ratio and fraction of depth occupied by the floor.
 // These profiles follow the individual plan and side views in the catalogue.
 type Profile = [number, number, number, number, number, number];
 const shapes: Record<string, Profile> = {
-  "gen-x": [0.83, 0.83, 0, 11, 0.69, 0.45],
-  "mini-taj": [0.95, 0.95, 0, 10, 0.92, 0.51],
-  swiften: [0.22, 0.18, 79, 10, 0.86, 0.56],
-  sweets: [0.35, 0.16, 81, 11, 0.91, 0.53],
-  rado: [0.22, 0.22, 0, 10, 0.99, 0.62],
-  rocket: [0.12, 0.12, 0, 9, 1, 0.72],
-  joy: [1, 1, 0, 10, 0.81, 0.45],
   inox: [0.65, 0.12, 86, 12, 0.91, 0.5],
   liza: [0.31, 0.13, 82, 11, 0.92, 0.52],
   mega: [0.8, 0.08, 99, 17, 0.48, 0.28],
@@ -60,10 +60,19 @@ export async function writeBasin(file: string, p: CatalogueProduct) {
   if (p.model.kind !== "basin") throw new Error(p.slug);
   const id = p.slug,
     mount = p.model.mount;
-  const [w, d, H] = p.mm ?? (id === "rocket" ? [600, 380, 125] : [500, 380, 145]);
+  // Rocket and Joy have no dimensioned drawings. Keep Joy's original
+  // size estimate and use the photo proportions at Rocket's previous width.
+  const [w, d, H] = p.mm ?? (id === "rocket" ? [600, 375, 115] : [500, 380, 145]);
   const a = new Ware(id, w, d, H, mount);
   if (id === "euro") return writeEuro(file, a, w, d, H);
   if (id === "lenz") return writeLenz(file, a);
+  if (id === "gen-x") return writeGenX(file, a);
+  if (id === "mini-taj") return writeMiniTaj(file, a);
+  if (id === "swiften") return writeSwiften(file, a);
+  if (id === "sweets") return writeSweets(file, a);
+  if (id === "rado") return writeRado(file, a);
+  if (id === "rocket") return writeRocket(file, a);
+  if (id === "joy") return writeJoy(file, a);
   const [f, r, deck, lip, foot, floor] = shapes[id];
   const pedestal = mount === "pedestal",
     integrated = mount === "integrated";
@@ -79,21 +88,9 @@ export async function writeBasin(file: string, p: CatalogueProduct) {
   const drainZ = integrated ? d * 0.51 : motto ? d * 0.604 : mega ? d * 0.5 : shipla ? d * 0.54 : (d + deck) * 0.5;
   const drainX = sogo ? 10 : 0;
   const z0 = deck || lip;
-  // Mini Taj has short straight runs between semicircular ends in plan.
-  const oval = (y: number, rx: number, rz: number): Ring => {
-    const ring = circle(0, y, d / 2, rx, rz, 120);
-    if (id === "mini-taj") {
-      for (const q of ring) {
-        const sin = q[0] / rx;
-        q[0] = rz * sin + ((rx - rz) * Math.tanh(3.8 * sin)) / Math.tanh(3.8);
-      }
-    }
-    return ring;
-  };
   const top = (inset: number, y: number) => {
     if (motto) return corner(y, inset, w, d);
     if (mega) return plan(w - 2 * inset, 10 + inset, d - inset, y, f, r);
-    if (id === "joy" || id === "mini-taj") return oval(y, w / 2 - inset, d / 2 - inset);
     return plan(w - 2 * inset, inset, d - inset, y, f, r);
   };
   const inner = (i: number, y: number): Ring => {
@@ -101,7 +98,6 @@ export async function writeBasin(file: string, p: CatalogueProduct) {
       fw = d - lip - i,
       width = w - 2 * (lip + i);
     if (motto) return circle(0, y, drainZ, d - drainZ - lip - i, d - drainZ - lip - i, 120);
-    if (id === "joy" || id === "mini-taj") return top(lip + i, y);
     if (id === "fine") return circle(0, y, d * 0.585, w * 0.443 - i, d * 0.382 - i, 120);
     if (stefin) return circle(0, y, d * 0.51, w * 0.412 - i, d * 0.414 - i, 120);
     if (shipla || sogo) {
@@ -116,9 +112,7 @@ export async function writeBasin(file: string, p: CatalogueProduct) {
   };
   const shell = new Shell();
   const section = (ratio: number, y: number, round = f, back = r) =>
-    id === "joy" || id === "mini-taj"
-      ? oval(y, (w / 2) * ratio, (d / 2) * ratio)
-      : plan(w * ratio, d * (1 - ratio) * 0.5, d * (1 + ratio) * 0.5, y, round, back);
+    plan(w * ratio, d * (1 - ratio) * 0.5, d * (1 + ratio) * 0.5, y, round, back);
   const base = (y: number, shrink = 0) => section(foot - shrink, y, f, r);
   const outer: Ring[] = [];
   if (integrated) {
@@ -140,8 +134,7 @@ export async function writeBasin(file: string, p: CatalogueProduct) {
     else outer.push(section(0.74, y0 + h * 0.29), section(0.94, y0 + h * 0.52), top(1, H - h * 0.24));
   } else {
     outer.push(base(y0, 0.035), base(y0), base(y0 + 8));
-    if (id === "gen-x" || id === "mini-taj" || id === "joy") outer.push(section(0.94, y0 + h * 0.23), section(1, y0 + h * 0.63));
-    else outer.push(section((1 + foot) / 2, y0 + h * 0.5));
+    outer.push(section((1 + foot) / 2, y0 + h * 0.5));
   }
   outer.push(top(0, H - 8), top(0, H), top(2, H));
   const outside = sweep(shell, outer);
@@ -156,7 +149,7 @@ export async function writeBasin(file: string, p: CatalogueProduct) {
     bowl.push(inner(12, H - depth * 0.27), inner(40, H - depth * 0.69), blend(inner(47, bottom + 11), floorRing, 0.65));
   } else if (shipla || sogo) {
     bowl.push(inner(4, H - 14), blend(inner(4, H - 14), throat(37, bottom), 0.56));
-  } else if (mega || stefin || motto || id === "icon" || id === "mini-taj") {
+  } else if (mega || stefin || motto || id === "icon") {
     bowl.push(inner(4, H - depth * 0.29), inner(16, H - depth * 0.57), blend(inner(18, bottom + 11), floorRing, 0.54));
   } else {
     bowl.push(inner(5, H - depth * 0.51), inner(13, bottom + 24), inner(25, bottom + 13));

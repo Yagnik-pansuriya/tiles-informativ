@@ -1,6 +1,6 @@
 # GLB review checklist
 
-**5 of 51 individual checks passed** · 46 remaining · Next up is **06 · Gen-X**.
+**12 of 51 individual checks passed** · 39 remaining · Next **13 · Inox**.
 
 Follow the order of the [catalogue comparison](catalogue-review.pdf). The [DOCX image index](catalogue-models.md#reference-checklist) groups the original notes by product family. Some notes apply to several models. The six archived accessories are outside the public 3D catalogue.
 
@@ -17,6 +17,13 @@ The viewer links open the local files in `storage/exports`. Record **Approved** 
 | 03 · Selvo Concealed E.W.C. – S | [Compare](../storage/exports/selvo-concealed-ewc-s/selvo-concealed-ewc-s-viewer.html) | Pending | Revision 2. Check the curve above the lower ledge with the 50% overlay. |
 | 04 · Euro | [Compare](../storage/exports/euro/euro-viewer.html) | Pending | Check the bowl floor, waste ring and corner profile. |
 | 05 · Lenz | [Compare](../storage/exports/lenz/lenz-viewer.html) | Pending | Use the 50% overlay to check the straight sides against image 14. Compare the rim and white cover with the product photo. |
+| 06 · Gen-X | [Compare](../storage/exports/gen-x/gen-x-viewer.html) | Approved | Revision 2 approved after the rim, bowl floor and drain changes. [Rim comparison](gen-x-rim-comparison.webp). |
+| 07 · Mini Taj | [Compare](../storage/exports/mini-taj/mini-taj-viewer.html) | Pending | Select **Outline** on the product photo. Check the front lip, straight walls, inset foot and white cover. [Outline comparison](mini-taj-outline.webp). |
+| 08 · Swiften | [Compare](../storage/exports/swiften/swiften-viewer.html) | Pending | Select **Outline** to check the side taper. Switch to **Top** and compare the curved tap ledge, rear corners and drain cover. [Outline comparison](swiften-outline.webp). |
+| 09 · Sweets | [Compare](../storage/exports/sweets/sweets-viewer.html) | Pending | Check the taper with **Outline**, then select **Block and logo** and **Top** to inspect the rear corners and drain position. [Outline comparison](sweets-outline.webp). |
+| 10 · Rado | [Compare](../storage/exports/rado/rado-viewer.html) | Pending | Select **Outline** to check the front rim and lower wall. The basin looks shallower in the photo than the drawing dimensions suggest. [Outline comparison](rado-outline.webp). |
+| 11 · Rocket | [Compare](../storage/exports/rocket/rocket-viewer.html) | Pending | Check the lower profile and corner curves with **Outline**, then inspect the cover and inside logo. Both uploads show the same angle. [Outline comparison](rocket-outline.webp). |
+| 12 · Joy | [Compare](../storage/exports/joy/joy-viewer.html) | Pending | Select **Outline** to compare the oval rim and the curve into the base. Use **50%** to check how much of the drain cover shows above the front rim. [Outline comparison](joy-outline.webp). |
 
 ## Individual checks
 
@@ -32,13 +39,13 @@ Use the first open box as the next model. For each product, compare the GLB with
 
 - [x] 04 · [Euro](../public/catalogue/models/euro.glb) · DOCX 64, 32 · Continuous bowl floor, centred drain and tap opening. Image 32 is a shared drain example.
 - [x] 05 · [Lenz](../public/catalogue/models/lenz.glb) · DOCX 14, 32 · Vertical walls, thin rim, rounded corners and centred drain with a separate cover. Image 32 is a shared drain example. [Photo comparison](lenz-comparison.webp).
-- [ ] 06 · [Gen-X](../public/catalogue/models/gen-x.glb) · DOCX 8, 16 · Oval outline, wall slope and bowl depth.
-- [ ] 07 · [Mini Taj](../public/catalogue/models/mini-taj.glb) · Oval lip and a deeper curved wall.
-- [ ] 08 · [Swiften](../public/catalogue/models/swiften.glb) · Rectangular bowl with a central tap opening.
-- [ ] 09 · [Sweets](../public/catalogue/models/sweets.glb) · Compact deck and tapered sides.
-- [ ] 10 · [Rado](../public/catalogue/models/rado.glb) · Straighter walls and a narrow edge.
-- [ ] 11 · [Rocket](../public/catalogue/models/rocket.glb) · Low rectangular profile and nearly vertical walls.
-- [ ] 12 · [Joy](../public/catalogue/models/joy.glb) · Continuous oval wall and a level rim.
+- [x] 06 · [Gen-X](../public/catalogue/models/gen-x.glb) · DOCX 8, 16, 32 · Revision 2 approved. Image 32 is a shared drain example. [Photo comparison](gen-x-comparison.webp).
+- [x] 07 · [Mini Taj](../public/catalogue/models/mini-taj.glb) · DOCX 32 (shared drain example) · Oval lip, curved ends, inset foot, inside logo and separate drain cover. [Photo comparison](mini-taj-comparison.webp).
+- [x] 08 · [Swiften](../public/catalogue/models/swiften.glb) · DOCX 32 (shared drain example) · Curved tap ledge, inner logo, tapered sides, 35 mm tap hole and separate white drain cover. [Photo comparison](swiften-comparison.webp).
+- [x] 09 · [Sweets](../public/catalogue/models/sweets.glb) · DOCX 32 (shared drain example) · Rectangular tap block, 35 mm tap hole, tapered walls, inside logo and removable drain cover. [Photo comparison](sweets-comparison.webp).
+- [x] 10 · [Rado](../public/catalogue/models/rado.glb) · DOCX 32 (shared drain example) · Thin rim, inset foot, inside logo and covered 45 mm drain 200 mm from the rear edge. [Photo comparison](rado-comparison.webp).
+- [x] 11 · [Rocket](../public/catalogue/models/rocket.glb) · DOCX 32 (shared drain example) · Low rectangular bowl, narrow rim, flat base and removable white cover. Dimensions are estimates. [Photo comparison](rocket-comparison.webp).
+- [x] 12 · [Joy](../public/catalogue/models/joy.glb) · DOCX 32 (shared drain example) · Fuller oval sides, narrow level rim, broad base and removable white cover. Dimensions are estimates. [Photo comparison](joy-comparison.webp).
 
 ### Wall-mounted basins
 

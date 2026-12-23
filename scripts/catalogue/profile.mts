@@ -40,12 +40,12 @@ export function mirror(half: Ring): Ring {
 
 // Circular corners tangent to four straight runs. Keep the same vertex
 // layout at every inset so the lip and bowl can share a continuous surface.
-export function roundedRectangle(width: number, back: number, front: number, radius: number, y: number): Ring {
+export function roundedRectangle(width: number, back: number, front: number, radius: number, y: number, halfRunSteps = 12): Ring {
   const half = width / 2 - radius;
   const mid = (front + back) / 2;
   const run = (front - back) / 2 - radius;
   const quarter: Ring = [];
-  for (let i = 0; i < 12; i++) quarter.push([(half * i) / 12, y, front]);
+  for (let i = 0; i < halfRunSteps; i++) quarter.push([(half * i) / halfRunSteps, y, front]);
   for (let i = 0; i < 24; i++) {
     const t = (Math.PI * i) / 48;
     quarter.push([half + radius * Math.sin(t), y, front - radius + radius * Math.cos(t)]);
@@ -53,6 +53,20 @@ export function roundedRectangle(width: number, back: number, front: number, rad
   for (let i = 0; i <= 12; i++) quarter.push([width / 2, y, mid + run * (1 - i / 12)]);
   const rear = quarter.slice(0, -1).reverse().map(([x, h, z]): Point => [x, h, 2 * mid - z]);
   return mirror([...quarter, ...rear]);
+}
+
+// Round out the straight runs while keeping the specified width and depth
+// on the centre lines. Reuse the same vertex layout from base to bowl.
+export function bowedRectangle(width: number, depth: number, corner: number, bowX: number, bowZ: number, power = 2) {
+  return (inset: number, y: number, radius = corner - inset): Ring => {
+    const span = width - 2 * inset;
+    const ring = roundedRectangle(span, inset, depth - inset, radius, y);
+    return ring.map(([x, h, z]) => {
+      const u = x / (span / 2);
+      const v = (z - depth / 2) / (depth / 2 - inset);
+      return [x - bowX * u * Math.abs(v) ** power, h, z - bowZ * v * Math.abs(u) ** power];
+    });
+  };
 }
 
 export function surface(rows: Ring[], steps = STEPS): Ring[] {
