@@ -1,0 +1,100 @@
+# GLB review checklist
+
+**4 of 51 individual checks passed** · 47 remaining · Next up is **05 · Lenz**.
+
+Follow the order of the [catalogue comparison](catalogue-review.pdf). The [DOCX image index](catalogue-models.md#reference-checklist) groups the original notes by product family. Some notes apply to several models. The six archived accessories are outside the public 3D catalogue.
+
+A checked box means the individual model passed its technical checks and has a photo comparison ready. A catalogue-wide test alone leaves the box open. If a model needs rework, clear its box until the revised GLB has been checked again.
+
+## Visual decisions
+
+The viewer links open the local files in `storage/exports`. Record **Approved** or **Needs changes** here after viewing the comparison. Keep **Pending** until someone confirms the shape.
+
+| Model | Viewer | Decision | Detail to verify |
+| --- | --- | --- | --- |
+| 01 · Perryware E.W.C. – S | [Compare](../storage/exports/perryware-ewc-s/perryware-ewc-s-viewer.html) | Pending | S-trap profile and mounting holes. |
+| 02 · Perryware E.W.C. – P | [Compare](../storage/exports/perryware-ewc-p/perryware-ewc-p-viewer.html) | Pending | P-trap outlet and foot. |
+| 03 · Selvo Concealed E.W.C. – S | [Compare](../storage/exports/selvo-concealed-ewc-s/selvo-concealed-ewc-s-viewer.html) | Pending | Revision 2. Check the curve above the lower ledge with the 50% overlay. |
+| 04 · Euro | [Compare](../storage/exports/euro/euro-viewer.html) | Pending | Check the bowl floor, waste ring and corner profile. |
+
+## Individual checks
+
+Use the first open box as the next model. For each product, compare the GLB with the DOCX and uploaded images, check the applicable dimensions and openings or moving parts, and save the comparison views. Run `npm run catalogue:check` to validate the exported models.
+
+### European closets
+
+- [x] 01 · [Perryware E.W.C. – S](../public/catalogue/models/perryware-ewc-s.glb) · DOCX 54, 73, 47 · Rim, paired fixing holes and exposed S-trap.
+- [x] 02 · [Perryware E.W.C. – P](../public/catalogue/models/perryware-ewc-p.glb) · DOCX 43, 30 · Rim, paired holes, rear support and horizontal outlet.
+- [x] 03 · [Selvo Concealed E.W.C. – S](../public/catalogue/models/selvo-concealed-ewc-s.glb) · DOCX 46, 15 · Curved recess, rear housing and fixing ledge. Check revision 2.
+
+### Tabletop basins
+
+- [x] 04 · [Euro](../public/catalogue/models/euro.glb) · DOCX 64, 32 · Continuous bowl floor, centred drain and tap opening. Image 32 is a shared drain example.
+- [ ] 05 · [Lenz](../public/catalogue/models/lenz.glb) · DOCX 14 · Straight side walls and rounded inside corners.
+- [ ] 06 · [Gen-X](../public/catalogue/models/gen-x.glb) · DOCX 8, 16 · Oval outline, wall slope and bowl depth.
+- [ ] 07 · [Mini Taj](../public/catalogue/models/mini-taj.glb) · Oval lip and a deeper curved wall.
+- [ ] 08 · [Swiften](../public/catalogue/models/swiften.glb) · Rectangular bowl with a central tap opening.
+- [ ] 09 · [Sweets](../public/catalogue/models/sweets.glb) · Compact deck and tapered sides.
+- [ ] 10 · [Rado](../public/catalogue/models/rado.glb) · Straighter walls and a narrow edge.
+- [ ] 11 · [Rocket](../public/catalogue/models/rocket.glb) · Low rectangular profile and nearly vertical walls.
+- [ ] 12 · [Joy](../public/catalogue/models/joy.glb) · Continuous oval wall and a level rim.
+
+### Wall-mounted basins
+
+- [ ] 13 · [Inox](../public/catalogue/models/inox.glb) · Curved nose and a central tap opening.
+- [ ] 14 · [Liza](../public/catalogue/models/liza.glb) · Straight back and a shallow rectangular bowl.
+- [ ] 15 · [Mega](../public/catalogue/models/mega.glb) · Curved bowl and three recessed holes in the wall rail.
+- [ ] 16 · [Spicy](../public/catalogue/models/spicy.glb) · Shallow taper with a broad deck.
+- [ ] 17 · [Stefin](../public/catalogue/models/stefin.glb) · Oval bowl within the curved wall-mounted rim.
+- [ ] 18 · [Shipla](../public/catalogue/models/shipla.glb) · Straight slopes, corner tap opening and three soap ribs.
+- [ ] 19 · [Sogo](../public/catalogue/models/sogo.glb) · Diagonal corner deck and sloping sides.
+- [ ] 20 · [Motto](../public/catalogue/models/motto.glb) · Circular bowl with a straight-sided corner deck.
+
+### Pedestal and integrated basins
+
+- [ ] 21 · [Kia](../public/catalogue/models/kia.glb) · Rectangular pedestal and matching drain passage.
+- [ ] 22 · [Icon](../public/catalogue/models/icon.glb) · Curved front with a connected pedestal.
+- [ ] 23 · [Salsa](../public/catalogue/models/salsa.glb) · Continuous rim and a flared square shroud.
+- [ ] 24 · [Fine](../public/catalogue/models/fine.glb) · Rounded shoulder and a shorter, tapered lower profile.
+
+### One-piece closets
+
+- [ ] 25 · [Metro](../public/catalogue/models/metro.glb) · Full pedestal and a separate hinge behind the seat.
+- [ ] 26 · [Kolar](../public/catalogue/models/kolar.glb) · Round front, curved neck and a broader base.
+- [ ] 27 · [Dream](../public/catalogue/models/dream.glb) · Narrow foot and a distinct shoulder below the seat.
+- [ ] 28 · [Selenza](../public/catalogue/models/selenza.glb) · Tapered waist and revised side outline.
+- [ ] 29 · [Simon](../public/catalogue/models/simon.glb) · Thinner base lip, rear recess and slimmer tank.
+- [ ] 30 · [Asco](../public/catalogue/models/asco.glb) · Straight outer walls and a wide, squared foot.
+- [ ] 31 · [Spono](../public/catalogue/models/spono.glb) · Tapered base, rounded corners and high tank.
+- [ ] 32 · [Casio](../public/catalogue/models/casio.glb) · Recessed side panel below the bowl.
+- [ ] 33 · [Selon](../public/catalogue/models/selon.glb) · Rear groove and a reduced projecting foot.
+- [ ] 34 · [Skoda](../public/catalogue/models/skoda.glb) · Continuous base with no projecting rear step.
+- [ ] 35 · [Arbo](../public/catalogue/models/arbo.glb) · Round nose, narrower waist and a raised lid edge.
+- [ ] 36 · [Niyon](../public/catalogue/models/niyon.glb) · Square front with a wider apron and a rear return.
+- [ ] 37 · [Sonet](../public/catalogue/models/sonet.glb) · Rounded front, lower apron and rear recess.
+- [ ] 38 · [Baby One Piece](../public/catalogue/models/baby-one-piece.glb) · Short bowl, moulded plinth and low hinge.
+
+### Wall-hung closets
+
+- [ ] 39 · [Rossa](../public/catalogue/models/rossa.glb) · Curved underside, narrow base and full rear port.
+- [ ] 40 · [Torento](../public/catalogue/models/torento.glb) · Straight back and square front corners.
+- [ ] 41 · [Afon](../public/catalogue/models/afon.glb) · Horizontal side recess and rounded front.
+- [ ] 42 · [Sendy](../public/catalogue/models/sendy.glb) · Straight back and a flared bowl over a narrower base.
+
+### Colour models and set
+
+- [ ] 43 · [Onix](../public/catalogue/models/onix.glb) · Curved rear foot and ten selectable finishes.
+- [ ] 44 · [Opal](../public/catalogue/models/opal.glb) · Low arched tank and contrasting curved inlay.
+- [ ] 45 · [Opera](../public/catalogue/models/opera.glb) · Lower hood, centred button and two flowing bands.
+- [ ] 46 · [Orbit Set](../public/catalogue/models/orbit-set.glb) · Centred inlays, tap holes and open drains on both basins.
+
+### Urinals
+
+- [ ] 47 · [Flat Back Urinal](../public/catalogue/models/flat-back.glb) · Rounded scoop, top inlet and perforated waste.
+- [ ] 48 · [Nano Large Urinal](../public/catalogue/models/nano-large.glb) · High side wings and a curved lower lip.
+
+### Pans
+
+- [ ] 49 · [Orissa Pan – 23"](../public/catalogue/models/orissa-pan-23.glb) · Broad treads, elongated opening and underside pockets.
+- [ ] 50 · [City Pan – 20"](../public/catalogue/models/city-pan-20.glb) · Shallower bowl with a larger rear opening.
+- [ ] 51 · [Orissa Pan – 20"](../public/catalogue/models/orissa-pan-20.glb) · Angled foot ribs, tapered bowl and rear outlet.

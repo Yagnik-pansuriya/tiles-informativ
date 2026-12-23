@@ -77,18 +77,41 @@ function checkBasins(nodes: Node[], slug: string, expected: number) {
         })),
     );
     const world = new Matrix4().fromArray(basin.getWorldMatrix());
+    const probe = (x: number, z: number) => {
+      const ray = new Ray(new Vector3(x / 1000, 2, z / 1000), new Vector3(0, -1, 0)).applyMatrix4(world);
+      return solids.filter((s) => s.tree.raycastFirst(ray.clone().applyMatrix4(s.local), DoubleSide));
+    };
     for (const radius of [0, 20, 30]) {
       for (let i = 0; i < (radius ? 16 : 1); i++) {
         const t = (Math.PI * i) / 8;
-        const start: Vector3 = new Vector3((center[0] + radius * Math.cos(t)) / 1000, 2, (center[1] + radius * Math.sin(t)) / 1000);
-        const ray: Ray = new Ray(start, new Vector3(0, -1, 0)).applyMatrix4(world);
-        const hits = solids.filter((s) => s.tree.raycastFirst(ray.clone().applyMatrix4(s.local), DoubleSide));
+        const hits = probe(center[0] + radius * Math.cos(t), center[1] + radius * Math.sin(t));
         if (radius < 22.5) assert.equal(hits.length, 0, slug + " obstructed waste");
         else
           assert(
             hits.some((s) => s.node === basin),
             slug + " gap around waste",
           );
+      }
+    }
+    if (slug === "euro") {
+      // Image 64 shows a rectangular hole extending far beyond the drain.
+      // Check the full floor, even if an independent fitting hides the gap.
+      assert.deepEqual(center, [0, 207.5], "Euro waste must be centred on the 415 mm body");
+      for (let x = -160; x <= 160; x += 10) {
+        for (let z = 140; z <= 340; z += 10) {
+          if (Math.hypot(x, z - center[1]) <= 23) continue;
+          assert(probe(x, z).some((s) => s.node === basin), `Euro floor gap at ${x}, ${z} mm`);
+        }
+      }
+      const tap = basin.getExtras().tap_mm;
+      assert(Array.isArray(tap) && tap.length === 2 && tap.every(Number.isFinite));
+      for (const [origin, radius] of [[tap, 17.5], [center, 22.5]] as const) {
+        for (let i = 0; i < 32; i++) {
+          const angle = (i * Math.PI) / 16;
+          const at = (r: number) => probe(origin[0] + r * Math.cos(angle), origin[1] + r * Math.sin(angle));
+          assert.equal(at(radius - 0.3).length, 0, "Euro bore obstructed");
+          assert(at(radius + 0.3).some((s) => s.node === basin), "Euro bore too wide");
+        }
       }
     }
   }

@@ -7,6 +7,8 @@ import * as THREE from "three";
 // Both the browser and the service worker cache GLBs for a year. Keep the
 // stored catalogue path stable, including for existing product records.
 function modelUrl(url: string) {
+  if (url === "/catalogue/models/selvo-concealed-ewc-s.glb") return `${url}?v=5`;
+  if (/^\/catalogue\/models\/(?:perryware-ewc-[sp]|euro)\.glb$/.test(url)) return `${url}?v=4`;
   return /^\/catalogue\/models\/[a-z0-9-]+\.glb$/.test(url) ? `${url}?v=3` : url;
 }
 

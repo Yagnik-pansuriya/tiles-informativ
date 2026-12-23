@@ -66,8 +66,29 @@ export class Cage {
     this.points = next;
   }
 
-  geometry() {
+  // Fair selected transitions along the edges of the subdivided quads.
+  // Sample the same surface for every vertex in a pass to preserve symmetry.
+  geometry(fairing?: (p: Vector4) => number) {
     for (let i = 0; i < 2; i++) this.refine();
+    if (fairing) {
+      const weights = this.points.map(fairing);
+      const neighbors = new Map<number, number[]>();
+      for (const face of this.faces) {
+        face.forEach((v, j) => {
+          if (!weights[v]) return;
+          if (!neighbors.has(v)) neighbors.set(v, []);
+          neighbors.get(v)!.push(face[(j + 1) % face.length]);
+        });
+      }
+      for (let pass = 0; pass < 8; pass++) {
+        const next = this.points.slice();
+        for (const [id, ring] of neighbors) {
+          const average = mean(ring.map((v) => this.points[v]));
+          next[id] = this.points[id].clone().lerp(average, weights[id]);
+        }
+        this.points = next;
+      }
+    }
     const g = new BufferGeometry();
     g.setAttribute(
       "position",

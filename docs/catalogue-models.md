@@ -1,5 +1,7 @@
 # Selloza model review
 
+[Track individual checks and visual decisions](glb-review-checklist.md).
+
 [Open the 17-page comparison PDF](catalogue-review.pdf). Each row shows the previous file, the rebuilt model and a second view of the rebuilt model. The page numbers below correspond to the PDF.
 
 ## Coverage
@@ -13,7 +15,7 @@ The source report is `issuesin modle.docx`. Unlabelled screenshots were matched 
 | 1 | [Perryware E.W.C. – S](../public/catalogue/models/perryware-ewc-s.glb) | Single rim band, paired fixing holes and exposed S-trap. |
 | 1 | [Perryware E.W.C. – P](../public/catalogue/models/perryware-ewc-p.glb) | Horizontal outlet, revised support and aligned fixing holes. |
 | 1 | [Selvo Concealed E.W.C. – S](../public/catalogue/models/selvo-concealed-ewc-s.glb) | Concealed rear shroud and two small fixings per side. |
-| 2 | [Euro](../public/catalogue/models/euro.glb) | Continuous floor surrounding the waste opening. |
+| 2 | [Euro](../public/catalogue/models/euro.glb) | Continuous sloping floor, centred 45 mm drain and 35 mm tap hole. [Photo comparison](euro-comparison.webp). |
 | 2 | [Lenz](../public/catalogue/models/lenz.glb) | Straight rectangular sides and rounded internal corners. |
 | 2 | [Gen-X](../public/catalogue/models/gen-x.glb) | Rounded oblong profile and sloped interior. |
 | 3 | [Mini Taj](../public/catalogue/models/mini-taj.glb) | Oval lip and a deeper curved wall. |
@@ -71,7 +73,9 @@ The report contains 92 embedded images. Of these, 87 relate to the model review 
 | 54, 73, 47 | Perryware S |
 | 43, 30 | Perryware P |
 | 46, 15 | Selvo concealed S |
-| 64, 14, 8, 16 | Table top basin floors, straight sides and oval outlines |
+| 64 | Euro tabletop basin floor around the drain |
+| 14 | Lenz straight sides |
+| 8, 16 | Gen-X oval outline |
 | 78, 19, 10, 63, 59, 24 | Wall-mounted basins, particularly Mega |
 | 60, 70 | Clearance for all 25 seat and lid assemblies |
 | 11, 2, 36, 77, 34, 26, 92, 55, 67, 40, 80, 18, 39, 58, 38, 53, 57, 9, 87, 90, 13, 86, 61, 12, 44, 22, 1, 56 | One-piece closets, including the foot, waist, recesses, tank and seat |

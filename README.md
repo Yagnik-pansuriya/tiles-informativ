@@ -64,7 +64,8 @@ brochure plus the About / home / contact content. Built assets are committed und
 - `products/<slug>/cover|wide|photo|drawing.webp` — studio shots from the product photo folder, photos and
   technical drawings cropped from the brochure (`npm run catalogue:images -- --photos selloza/selloza --pages <dir>`,
   pages rendered with `scripts/catalogue/render-brochure.py`).
-- `models/<slug>.glb` — see the [model checklist](docs/catalogue-models.md) and
+- `models/<slug>.glb` — see the [GLB review checklist](docs/glb-review-checklist.md),
+  [DOCX image index](docs/catalogue-models.md#reference-checklist) and
   [before and after views](docs/catalogue-review.pdf). Use
   `npm run catalogue:models -- --only casio,mega` for a targeted rebuild.
   The builder skips the six archived accessory models. The public site hides their 3D controls.
@@ -78,16 +79,42 @@ brochure plus the About / home / contact content. Built assets are committed und
 
 Run `npm run catalogue:models -- --only perryware-ewc-s` to rebuild the
 [Perryware GLB](public/catalogue/models/perryware-ewc-s.glb) from `scripts/catalogue/perryware.mts`.
-The ceramic body measures 555 × 375 × 410 mm. The rear support, exposed S-trap and recessed
-fixing holes are estimated from the factory photos in the first report in `issuesin modle.docx`.
+The ceramic body measures 555 × 375 × 410 mm, with a 300 × 340 mm opening and 160 mm
+between the hinge centres. The closed lid brings the overall height to 456 mm. The rear
+support, exposed S-trap, foot contour and fixing hole spacing are estimates from the
+factory view in images 73 and 47 of `issuesin modle.docx`. Image 54 marks the original rim issue.
 See the [before and after views](docs/perryware-ewc-s-comparison.webp).
+
+### Perryware E.W.C. – P
+
+Run `npm run catalogue:models -- --only perryware-ewc-p` to rebuild the
+[Perryware P GLB](public/catalogue/models/perryware-ewc-p.glb) from `scripts/catalogue/perryware.mts`.
+The ceramic measures 540 × 375 × 410 mm. The horizontal outlet centre is 180 mm
+above the floor. The bowl opening measures 300 × 340 mm and the hinge centres are
+160 mm apart. Image 43 in `issuesin modle.docx` marks the rim and fixing holes.
+The rear support, bend and fixing positions follow the factory view in image 30
+and are estimates. See the [before and after views](docs/perryware-ewc-p-comparison.webp).
 
 ### Selvo Concealed E.W.C. – S
 
 Run `npm run catalogue:models -- --only selvo-concealed-ewc-s` to rebuild the
 [Selvo GLB](public/catalogue/models/selvo-concealed-ewc-s.glb) from `scripts/catalogue/selvo.mts`.
-The 590 × 370 × 410 mm dimensions describe the ceramic body. The rear contours and mounting
-holes are estimated from the factory photo. See the [before and after views](docs/selvo-comparison.webp).
+The 590 × 370 × 410 mm dimensions describe the ceramic body. The opening measures
+295 × 335 mm, with 18 mm hinge sockets on 160 mm centres. Image 46 in
+`issuesin modle.docx` marks the upper groove and the rear housing. Factory image 15
+shows a short ledge under the bowl, a curved recess rising into the rear deck
+and a domed cover over the trap. Two small mounting holes sit on the lower ledge.
+The rear curve and hole spacing are estimates. The opposite side mirrors the
+photographed side. See the [before and after views](docs/selvo-comparison.webp).
+
+### Euro tabletop basin
+
+Run `npm run catalogue:models -- --only euro` to rebuild the
+[Euro GLB](public/catalogue/models/euro.glb) from [its profile](scripts/catalogue/euro.mts).
+DOCX image 64 marks a missing patch of the bowl floor. The floor surrounds a
+45 mm drain centred on the 455 × 415 × 140 mm casting. The drawing shows a
+75 mm ring and a 35 mm tap opening. The corner radii, bowl depth and underside
+are estimates. See the [photo comparison](docs/euro-comparison.webp).
 
 For future replacements at the same path, update the cache key in `NormalizedModel.tsx`.
 Replacing a file at its existing catalogue path requires no database import.
