@@ -57,8 +57,38 @@ function checkDimensions(nodes: Node[], product: CatalogueProduct) {
   }
 }
 
+function checkLenz(basin: Node, cap: Node | undefined, tree: MeshBVH) {
+  assert(cap && cap.getMesh(), "Lenz needs a separate white drain cover");
+  const cover = bounds(cap).applyMatrix4(new Matrix4().fromArray(basin.getWorldMatrix()).invert());
+  const middle = cover.getCenter(new Vector3()).multiplyScalar(1000);
+  assert(Math.hypot(middle.x, middle.z - 182.5) < 0.1 && cover.min.y > 0.013, "Lenz cover displaced or inside the bore");
+  const distance = (origin: Vector3, direction: Vector3) => {
+    const hit = tree.raycastFirst(new Ray(origin.multiplyScalar(0.001), direction), DoubleSide);
+    assert(hit, "Missing Lenz surface");
+    return hit.distance * 1000;
+  };
+  // Probe all four outer faces at different heights. A tapered foot could
+  // still pass the overall dimension check using the width of the rim.
+  for (const y of [12, 60, 110]) {
+    for (const offset of [-110, 0, 110]) {
+      for (const sign of [-1, 1]) {
+        const end = distance(new Vector3(sign * 315, y, 182.5 + offset), new Vector3(-sign, 0, 0));
+        const side = distance(new Vector3(offset, y, 182.5 + sign * 192.5), new Vector3(0, 0, -sign));
+        assert(Math.abs(end - 10) < 0.05 && Math.abs(side - 10) < 0.05, "Lenz sides must be vertical");
+      }
+    }
+  }
+  for (let i = 0; i < 32; i++) {
+    const angle = (i * Math.PI) / 16;
+    const out = new Vector3(Math.cos(angle), 0, Math.sin(angle));
+    const radius = (y: number) => distance(new Vector3(0, y, 182.5), out);
+    assert(Math.abs(radius(6) - 22.5) < 0.05, "Lenz waste must be 45 mm");
+    assert(Math.abs(radius(14.5) - 37.5) < 0.05, "Lenz recess must be 75 mm");
+  }
+}
+
 // Probe the exported geometry including its supporting pieces. The inner
-// ring of rays must pass straight through. The outer ring must hit the bowl.
+// rays must clear the ceramic and any fittings below the removable cover.
 function checkBasins(nodes: Node[], slug: string, expected: number) {
   const basins = nodes.filter((n) => /^(Glazed_Basin|Orbit_Basin)$/.test(n.getName()));
   assert.equal(basins.length, expected, slug);
@@ -66,6 +96,7 @@ function checkBasins(nodes: Node[], slug: string, expected: number) {
     const center = basin.getExtras().waste_mm;
     assert(Array.isArray(center) && center.length === 2 && center.every(Number.isFinite), slug);
     const parts = nodes.filter((n) => n.getMesh() && n.getParentNode() === basin.getParentNode());
+    const cover = slug === "lenz" ? parts.find((n) => n.getName() === "Waste_Cap") : undefined;
     const solids = parts.flatMap((n) =>
       n
         .getMesh()!
@@ -76,6 +107,12 @@ function checkBasins(nodes: Node[], slug: string, expected: number) {
           local: new Matrix4().fromArray(n.getWorldMatrix()).invert(),
         })),
     );
+    if (slug === "lenz") {
+      assert.deepEqual(center, [0, 182.5], "Lenz waste must be centred");
+      const body = solids.find((s) => s.node === basin);
+      assert(body, "Lenz ceramic missing");
+      checkLenz(basin, cover, body.tree);
+    }
     const world = new Matrix4().fromArray(basin.getWorldMatrix());
     const probe = (x: number, z: number) => {
       const ray = new Ray(new Vector3(x / 1000, 2, z / 1000), new Vector3(0, -1, 0)).applyMatrix4(world);
@@ -85,12 +122,15 @@ function checkBasins(nodes: Node[], slug: string, expected: number) {
       for (let i = 0; i < (radius ? 16 : 1); i++) {
         const t = (Math.PI * i) / 8;
         const hits = probe(center[0] + radius * Math.cos(t), center[1] + radius * Math.sin(t));
-        if (radius < 22.5) assert.equal(hits.length, 0, slug + " obstructed waste");
-        else
+        if (radius < 22.5) {
+          assert.equal(hits.length, cover ? 1 : 0, slug + " obstructed waste");
+          if (cover) assert.equal(hits[0].node, cover, "Only the removable cover may span the Lenz opening");
+        } else {
           assert(
             hits.some((s) => s.node === basin),
             slug + " gap around waste",
           );
+        }
       }
     }
     if (slug === "euro") {

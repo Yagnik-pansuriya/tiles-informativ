@@ -16,7 +16,7 @@ The source report is `issuesin modle.docx`. Unlabelled screenshots were matched 
 | 1 | [Perryware E.W.C. – P](../public/catalogue/models/perryware-ewc-p.glb) | Horizontal outlet, revised support and aligned fixing holes. |
 | 1 | [Selvo Concealed E.W.C. – S](../public/catalogue/models/selvo-concealed-ewc-s.glb) | Concealed rear shroud and two small fixings per side. |
 | 2 | [Euro](../public/catalogue/models/euro.glb) | Continuous sloping floor, centred 45 mm drain and 35 mm tap hole. [Photo comparison](euro-comparison.webp). |
-| 2 | [Lenz](../public/catalogue/models/lenz.glb) | Straight rectangular sides and rounded internal corners. |
+| 2 | [Lenz](../public/catalogue/models/lenz.glb) | Vertical sides, rounded corners, thin rim and separate white drain cover. [Photo comparison](lenz-comparison.webp). |
 | 2 | [Gen-X](../public/catalogue/models/gen-x.glb) | Rounded oblong profile and sloped interior. |
 | 3 | [Mini Taj](../public/catalogue/models/mini-taj.glb) | Oval lip and a deeper curved wall. |
 | 3 | [Swiften](../public/catalogue/models/swiften.glb) | Rectangular bowl with a central tap opening. |
@@ -74,7 +74,7 @@ The report contains 92 embedded images. Of these, 87 relate to the model review 
 | 43, 30 | Perryware P |
 | 46, 15 | Selvo concealed S |
 | 64 | Euro tabletop basin floor around the drain |
-| 14 | Lenz straight sides |
+| 14 | Lenz vertical sides on all four faces, overriding the taper in the drawing |
 | 8, 16 | Gen-X oval outline |
 | 78, 19, 10, 63, 59, 24 | Wall-mounted basins, particularly Mega |
 | 60, 70 | Clearance for all 25 seat and lid assemblies |

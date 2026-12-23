@@ -38,6 +38,23 @@ export function mirror(half: Ring): Ring {
   ];
 }
 
+// Circular corners tangent to four straight runs. Keep the same vertex
+// layout at every inset so the lip and bowl can share a continuous surface.
+export function roundedRectangle(width: number, back: number, front: number, radius: number, y: number): Ring {
+  const half = width / 2 - radius;
+  const mid = (front + back) / 2;
+  const run = (front - back) / 2 - radius;
+  const quarter: Ring = [];
+  for (let i = 0; i < 12; i++) quarter.push([(half * i) / 12, y, front]);
+  for (let i = 0; i < 24; i++) {
+    const t = (Math.PI * i) / 48;
+    quarter.push([half + radius * Math.sin(t), y, front - radius + radius * Math.cos(t)]);
+  }
+  for (let i = 0; i <= 12; i++) quarter.push([width / 2, y, mid + run * (1 - i / 12)]);
+  const rear = quarter.slice(0, -1).reverse().map(([x, h, z]): Point => [x, h, 2 * mid - z]);
+  return mirror([...quarter, ...rear]);
+}
+
 export function surface(rows: Ring[], steps = STEPS): Ring[] {
   const cols = rows[0].map((_, i) =>
     spline(

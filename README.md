@@ -116,6 +116,16 @@ DOCX image 64 marks a missing patch of the bowl floor. The floor surrounds a
 75 mm ring and a 35 mm tap opening. The corner radii, bowl depth and underside
 are estimates. See the [photo comparison](docs/euro-comparison.webp).
 
+### Lenz tabletop basin
+
+Run `npm run catalogue:models -- --only lenz` to rebuild the
+[Lenz GLB](public/catalogue/models/lenz.glb) from [its profile](scripts/catalogue/lenz.mts).
+DOCX image 14 requests vertical sides on all four faces. This takes precedence
+over the taper in the side drawing. The drawing supplies the 610 × 365 × 120 mm
+dimensions, centred 45 mm drain and 75 mm recess. The white cover is a separate
+`Waste_Cap` mesh. Its profile, the rim thickness, corner radii and underside
+are estimates. See the [photo comparison](docs/lenz-comparison.webp).
+
 For future replacements at the same path, update the cache key in `NormalizedModel.tsx`.
 Replacing a file at its existing catalogue path requires no database import.
 

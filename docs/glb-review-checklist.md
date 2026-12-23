@@ -1,6 +1,6 @@
 # GLB review checklist
 
-**4 of 51 individual checks passed** · 47 remaining · Next up is **05 · Lenz**.
+**5 of 51 individual checks passed** · 46 remaining · Next up is **06 · Gen-X**.
 
 Follow the order of the [catalogue comparison](catalogue-review.pdf). The [DOCX image index](catalogue-models.md#reference-checklist) groups the original notes by product family. Some notes apply to several models. The six archived accessories are outside the public 3D catalogue.
 
@@ -16,6 +16,7 @@ The viewer links open the local files in `storage/exports`. Record **Approved** 
 | 02 · Perryware E.W.C. – P | [Compare](../storage/exports/perryware-ewc-p/perryware-ewc-p-viewer.html) | Pending | P-trap outlet and foot. |
 | 03 · Selvo Concealed E.W.C. – S | [Compare](../storage/exports/selvo-concealed-ewc-s/selvo-concealed-ewc-s-viewer.html) | Pending | Revision 2. Check the curve above the lower ledge with the 50% overlay. |
 | 04 · Euro | [Compare](../storage/exports/euro/euro-viewer.html) | Pending | Check the bowl floor, waste ring and corner profile. |
+| 05 · Lenz | [Compare](../storage/exports/lenz/lenz-viewer.html) | Pending | Use the 50% overlay to check the straight sides against image 14. Compare the rim and white cover with the product photo. |
 
 ## Individual checks
 
@@ -30,7 +31,7 @@ Use the first open box as the next model. For each product, compare the GLB with
 ### Tabletop basins
 
 - [x] 04 · [Euro](../public/catalogue/models/euro.glb) · DOCX 64, 32 · Continuous bowl floor, centred drain and tap opening. Image 32 is a shared drain example.
-- [ ] 05 · [Lenz](../public/catalogue/models/lenz.glb) · DOCX 14 · Straight side walls and rounded inside corners.
+- [x] 05 · [Lenz](../public/catalogue/models/lenz.glb) · DOCX 14, 32 · Vertical walls, thin rim, rounded corners and centred drain with a separate cover. Image 32 is a shared drain example. [Photo comparison](lenz-comparison.webp).
 - [ ] 06 · [Gen-X](../public/catalogue/models/gen-x.glb) · DOCX 8, 16 · Oval outline, wall slope and bowl depth.
 - [ ] 07 · [Mini Taj](../public/catalogue/models/mini-taj.glb) · Oval lip and a deeper curved wall.
 - [ ] 08 · [Swiften](../public/catalogue/models/swiften.glb) · Rectangular bowl with a central tap opening.

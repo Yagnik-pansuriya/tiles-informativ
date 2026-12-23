@@ -132,6 +132,7 @@ export async function stamp(
   const uv = plane.attributes.uv;
   for (let i = 0; i < uv.count; i++) uv.setY(i, 1 - uv.getY(i));
   addPart(doc, parent, "Selloza_Stamp", plane, ink);
+  return ink;
 }
 
 function addPart(doc: Document, parent: Node, name: string, geo: BufferGeometry, material: Material, second?: Material) {

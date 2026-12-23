@@ -1,22 +1,5 @@
 import { blend, sleeve, stamp, sweep, type Ware } from "./ceramic.mjs";
-import { circle, mirror, Shell, type Point, type Ring } from "./profile.mjs";
-
-// Euro's front and rear corners are circular in plan. Preserve the radius
-// through the straight runs, even where the tap deck shortens the bowl.
-function outline(width: number, back: number, front: number, radius: number, y: number): Ring {
-  const half = width / 2 - radius;
-  const mid = (front + back) / 2;
-  const run = (front - back) / 2 - radius;
-  const quarter: Ring = [];
-  for (let i = 0; i < 12; i++) quarter.push([(half * i) / 12, y, front]);
-  for (let i = 0; i < 24; i++) {
-    const t = (Math.PI * i) / 48;
-    quarter.push([half + radius * Math.sin(t), y, front - radius + radius * Math.cos(t)]);
-  }
-  for (let i = 0; i <= 12; i++) quarter.push([width / 2, y, mid + run * (1 - i / 12)]);
-  const rear = quarter.slice(0, -1).reverse().map(([x, h, z]): Point => [x, h, 2 * mid - z]);
-  return mirror([...quarter, ...rear]);
-}
+import { circle, roundedRectangle, Shell } from "./profile.mjs";
 
 export async function writeEuro(file: string, ware: Ware, w: number, d: number, h: number) {
   const shell = new Shell();
@@ -25,9 +8,9 @@ export async function writeEuro(file: string, ware: Ware, w: number, d: number, 
   const deck = 93;
   const tap = 44;
   const lip = 10;
-  const outside = (inset: number, y: number) => outline(w - 2 * inset, inset, d - inset, 92 - inset, y);
+  const outside = (inset: number, y: number) => roundedRectangle(w - 2 * inset, inset, d - inset, 92 - inset, y);
   const inside = (inset: number, y: number) =>
-    outline(w - 2 * (lip + inset), deck + inset, d - lip - inset, 82 - inset / 2, y);
+    roundedRectangle(w - 2 * (lip + inset), deck + inset, d - lip - inset, 82 - inset / 2, y);
   const wall = sweep(shell, [
     outside(14, 0), outside(7, 0), outside(2, 3), outside(1.6, 11),
     outside(0, h - 16), outside(0, h - 8), outside(0, h - 4), outside(1, h - 1), outside(3, h), outside(4, h),

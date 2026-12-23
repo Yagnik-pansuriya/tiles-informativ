@@ -2,13 +2,13 @@ import type { CatalogueProduct } from "../../prisma/catalogue";
 import { Shell, circle, mirror, spline, type Ring } from "./profile.mjs";
 import { Ware, plan, solid, blend, stamp, sweep, shift, hollowPedestal } from "./ceramic.mjs";
 import { writeEuro } from "./euro.mjs";
+import { writeLenz } from "./lenz.mjs";
 
 // Front/rear corner radii as a fraction of the half span, deck and
 // lip in mm, foot width ratio and fraction of depth occupied by the floor.
 // These profiles follow the individual plan and side views in the catalogue.
 type Profile = [number, number, number, number, number, number];
 const shapes: Record<string, Profile> = {
-  lenz: [0.27, 0.27, 0, 10, 0.99, 0.46],
   "gen-x": [0.83, 0.83, 0, 11, 0.69, 0.45],
   "mini-taj": [0.95, 0.95, 0, 10, 0.92, 0.51],
   swiften: [0.22, 0.18, 79, 10, 0.86, 0.56],
@@ -63,6 +63,7 @@ export async function writeBasin(file: string, p: CatalogueProduct) {
   const [w, d, H] = p.mm ?? (id === "rocket" ? [600, 380, 125] : [500, 380, 145]);
   const a = new Ware(id, w, d, H, mount);
   if (id === "euro") return writeEuro(file, a, w, d, H);
+  if (id === "lenz") return writeLenz(file, a);
   const [f, r, deck, lip, foot, floor] = shapes[id];
   const pedestal = mount === "pedestal",
     integrated = mount === "integrated";
