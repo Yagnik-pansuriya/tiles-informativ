@@ -1,6 +1,6 @@
 # GLB review checklist
 
-**18 of 51 individual checks passed** · 33 remaining · Next **19 · Sogo**.
+**20 of 51 individual checks passed** · 31 remaining · Next **21 · Kia**.
 
 Follow the order of the [catalogue comparison](catalogue-review.pdf). The [DOCX image index](catalogue-models.md#reference-checklist) groups the original notes by product family. Some notes apply to several models. The six archived accessories are outside the public 3D catalogue.
 
@@ -30,6 +30,8 @@ The viewer links open the local files in `storage/exports`. Record **Approved** 
 | 16 · Spicy | [Compare](../storage/exports/spicy/spicy-viewer.html) | Pending | Select **Bowl close-up** and toggle **Inner curve** to check the bend below the logo. Switch between **Revised** and **Live** to compare. The underside and slot sizes are estimates. [Bowl close-up](spicy-inner-bowl.webp) · [Outline](spicy-outline.webp). |
 | 17 · Stefin | [GLB](../public/catalogue/models/stefin.glb) | Approved | The revised inner bowl passed visual review. |
 | 18 · Shipla | [Compare](../storage/exports/shipla/shipla-viewer.html) | Pending | Use **Left wall** and **Right ribs** for close-ups of the revised inner slopes and three curved ridges. Switch between **Revised** and **Previous** at the same angle or use the **50%** photo overlay. Remove the temporary viewer after approval. |
+| 19 · Sogo | [GLB](../public/catalogue/models/sogo.glb) | Approved | The faceted bowl and corner deck passed visual review. |
+| 20 · Motto | [Compare](../storage/exports/motto/motto-viewer.html) | Pending | Use **Round bowl** and **Tap deck** to compare the front rim and corner shoulders. Use **Rear fixings** to inspect the notched mounts. Remove the temporary viewer after approval. |
 
 ## Individual checks
 
@@ -61,8 +63,8 @@ Use the first open box as the next model. For each product, compare the GLB with
 - [x] 16 · [Spicy](../public/catalogue/models/spicy.glb) · DOCX 32 and the wall basin group are shared references. Checked the bowed rim, inner curve, rear arch, 130 mm fixing centres, 35 mm tap opening, 45 mm drain, 75 mm recess and removable cover. [Photo comparison](spicy-comparison.webp).
 - [x] 17 · [Stefin](../public/catalogue/models/stefin.glb) · Checked the narrow raised rim, recessed ledge, oval bowl and broad mounting plate with a central support. Verified 130 mm fixing centres, the 45 mm drain, 75 mm recess and removable cover. [Product drawing](../public/catalogue/products/stefin/drawing.webp).
 - [x] 18 · [Shipla](../public/catalogue/models/shipla.glb) · Checked the tapered bowl, three molded soap ribs, 35 mm corner tap opening, 45 mm drain, 75 mm recess and 90 mm rear fixing centres. [Product drawing](../public/catalogue/products/shipla/drawing.webp).
-- [ ] 19 · [Sogo](../public/catalogue/models/sogo.glb) · Diagonal corner deck and sloping sides.
-- [ ] 20 · [Motto](../public/catalogue/models/motto.glb) · Circular bowl with a straight-sided corner deck.
+- [x] 19 · [Sogo](../public/catalogue/models/sogo.glb) · Checked the corner deck, planar bowl walls, 35 mm tap bore, 45 mm drain, 75 mm recess and 130 mm rear fixing centres. [Product drawing](../public/catalogue/products/sogo/drawing.webp).
+- [x] 20 · [Motto](../public/catalogue/models/motto.glb) · Checked the round bowl, underside collar, 35 mm tap bore, 45 mm drain, 75 mm recess and fixing slots. The drawing gives a width of 390 mm and a front-to-back depth of 430 mm. [Product drawing](../public/catalogue/products/motto/drawing.webp).
 
 ### Pedestal and integrated basins
 

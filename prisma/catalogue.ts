@@ -442,7 +442,7 @@ export const catalogueProducts: CatalogueProduct[] = [
   },
   {
     slug: "motto", name: "Motto", category: "wall-hung-basins", tagline: "A corner basin for the tightest spaces.",
-    mm: [430, 390, 140], inch: '17" × 15" × 6"',
+    mm: [390, 430, 140], inch: '15" × 17" × 6"',
     features: ["wallMount", "compact", ...BASIN_BASE],
     images: three(21, 2), model: { kind: "basin", mount: "wall", shape: "corner", tap: true },
   },

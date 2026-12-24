@@ -72,6 +72,8 @@ const coveredBasins = {
   spicy: { z: 148, seatHeight: 57.5, outletHeight: 30 },
   stefin: { z: 148, seatHeight: 119.5, outletHeight: 54 },
   shipla: { z: 133, seatHeight: 46.5, outletHeight: 9 },
+  sogo: { z: 132, seatHeight: 17.5, outletHeight: 5 },
+  motto: { z: 320, seatHeight: 28.5 },
 };
 
 function hasCover(slug: string): slug is keyof typeof coveredBasins {
@@ -111,6 +113,35 @@ function checkCoveredBasin(slug: keyof typeof coveredBasins, basin: Node, cap: N
     assert(top(150, 125) > top(150, 114) + 4, "Shipla soap ribs must curve toward the rear inside the bowl");
     assert(top(-182, 130) < 108 && top(-125, 130) > 54, "Shipla broad left ramp");
     assert(top(0, 235) > 110 && top(0, 190) < 69, "Shipla front wall must rise close to the rim");
+    return;
+  }
+
+  if (slug === "sogo") {
+    assert.deepEqual(basin.getExtras().tap_mm, [133, 47], "Sogo corner tap");
+    assert.deepEqual(basin.getExtras().fixings_mm, [[-65, 20], [65, 20]], "Sogo fixing centres");
+    const top = (x: number, depth: number) => 140 - distance(new Vector3(x, 140, depth), new Vector3(0, -1, 0));
+    assert(Math.abs(top(140, 73) - 130) < 0.1, "Sogo flat corner deck");
+    assert(Math.abs(top(105, 110) - 66.8) < 1 && Math.abs(top(-150, 132) - 105.7) < 1, "Sogo straight bowl slopes");
+    for (let i = 0; i < 32; i++) {
+      const angle = i * Math.PI / 16;
+      const dx = Math.cos(angle), dz = Math.sin(angle);
+      const bore = distance(new Vector3(133, 122, 47), new Vector3(dx, 0, dz));
+      assert(Math.abs(bore - 17.5) < 0.1, "Sogo 35 mm corner tap bore");
+      assert(top(133 + 17.2 * dx, 47 + 17.2 * dz) < 108, "Sogo tap must open into the underside cavity");
+    }
+    const rear = (x: number, y: number) => distance(new Vector3(x, y, -5), new Vector3(0, 0, 1)) - 5;
+    for (const x of [-65, 65]) {
+      assert(rear(x, 20) > 18, "Sogo mounting bore blocked");
+      assert(rear(x, 30) < 0.1, "Sogo wall missing around mounting bore");
+    }
+    return;
+  }
+
+  if (slug === "motto") {
+    assert.deepEqual(basin.getExtras().tap_mm, [0, 79], "Motto centered corner tap");
+    const top = (x: number, depth: number) => 155 - distance(new Vector3(x, 155, depth), new Vector3(0, -1, 0));
+    assert(Math.abs(top(0, 124) - 140) < 0.1, "Motto flat corner deck");
+    assert(top(0, 193) < 90 && top(0, 419) > 137, "Motto bowl and rolled front rim");
     return;
   }
 
@@ -410,6 +441,18 @@ function checkBasins(nodes: Node[], slug: string, expected: number) {
         assert(rear(x, 72), "Shipla missing wall around mounting slot");
       }
     }
+    if (slug === "motto") {
+      for (const name of ["Left_Mounting_Plate", "Right_Mounting_Plate"]) {
+        const plate = solids.find(({ node }) => node.getName() === name);
+        assert(plate, "Motto missing " + name);
+        const { slot_mm, slot_axis } = plate.node.getExtras();
+        assert(Array.isArray(slot_mm) && Array.isArray(slot_axis), "Motto missing fixing coordinates");
+        const axis = new Vector3().fromArray(slot_axis);
+        const origin = new Vector3().fromArray(slot_mm).multiplyScalar(0.001).addScaledVector(axis, -0.005);
+        assert(!plate.tree.raycastFirst(new Ray(origin, axis), DoubleSide), "Motto mounting slot blocked");
+        assert(plate.tree.raycastFirst(new Ray(origin.clone().add(new Vector3(0, 0.012, 0)), axis), DoubleSide), "Motto missing wall above mounting slot");
+      }
+    }
     const world = new Matrix4().fromArray(basin.getWorldMatrix());
     const probe = (x: number, z: number) => {
       const ray = new Ray(new Vector3(x / 1000, 2, z / 1000), new Vector3(0, -1, 0)).applyMatrix4(world);
@@ -441,7 +484,7 @@ function checkBasins(nodes: Node[], slug: string, expected: number) {
         }
       }
     }
-    if (["euro", "swiften", "sweets", "inox", "liza", "mega", "spicy", "shipla"].includes(slug)) {
+    if (["euro", "swiften", "sweets", "inox", "liza", "mega", "spicy", "shipla", "motto"].includes(slug)) {
       const tap = basin.getExtras().tap_mm;
       assert(Array.isArray(tap) && tap.length === 2 && tap.every(Number.isFinite));
       for (const [origin, radius] of [[tap, slug === "inox" ? 13.5 : 17.5], [center, 22.5]] as const) {

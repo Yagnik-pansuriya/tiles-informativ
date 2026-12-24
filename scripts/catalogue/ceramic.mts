@@ -51,8 +51,8 @@ export function sweep(s: Shell, rows: Ring[], shade: (p: Point) => number = () =
   return { start: loops[0], end: loops.at(-1)! };
 }
 // Countersunk edges through a tap deck or full-height block.
-export function tapSocket(shell: Shell, tap: number, height: number, radius = 17.5, bottom = 0) {
-  const hole = (radius: number, y: number) => circle(0, y, tap, radius);
+export function tapSocket(shell: Shell, tap: number, height: number, radius = 17.5, bottom = 0, x = 0) {
+  const hole = (radius: number, y: number) => circle(x, y, tap, radius);
   return sweep(
     shell,
     [

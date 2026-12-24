@@ -30,8 +30,8 @@ The source report is `issuesin modle.docx`. Unlabelled screenshots were matched 
 | 6 | [Spicy](../public/catalogue/models/spicy.glb) | Bowed front rim, tapered sides, curved bowl below the tap shelf and removable drain cover. Two mounting slots sit above the rear arch. [Product photos](spicy-comparison.webp) · [Inner bowl](spicy-inner-bowl.webp) · [Outline](spicy-outline.webp). |
 | 6 | [Stefin](../public/catalogue/models/stefin.glb) | Narrow bowed rim, recessed ledge and oval bowl with a removable white drain cover. The broad rear plate has two slots and a central support. [Product photo](../public/catalogue/products/stefin/wide.webp) · [Product drawing](../public/catalogue/products/stefin/drawing.webp). |
 | 6 | [Shipla](../public/catalogue/models/shipla.glb) | Tapered rectangular bowl, three molded soap ribs, corner tap opening and removable drain cover. [Product photo](../public/catalogue/products/shipla/wide.webp) · [Product drawing](../public/catalogue/products/shipla/drawing.webp). |
-| 7 | [Sogo](../public/catalogue/models/sogo.glb) | Diagonal corner deck and sloping sides. |
-| 7 | [Motto](../public/catalogue/models/motto.glb) | Circular bowl with a straight-sided corner deck. |
+| 7 | [Sogo](../public/catalogue/models/sogo.glb) | Corner tap deck with two triangular faces, a rectangular bowl floor and a removable drain cover. [Product photo](../public/catalogue/products/sogo/wide.webp) · [Product drawing](../public/catalogue/products/sogo/drawing.webp). |
+| 7 | [Motto](../public/catalogue/models/motto.glb) | Round bowl, straight-sided corner deck, underside collar and notched mounting plates. [Product photo](../public/catalogue/products/motto/wide.webp) · [Product drawing](../public/catalogue/products/motto/drawing.webp). |
 | 7 | [Kia](../public/catalogue/models/kia.glb) | Rectangular pedestal and matching drain passage. |
 | 8 | [Icon](../public/catalogue/models/icon.glb) | Curved front with a connected pedestal. |
 | 8 | [Salsa](../public/catalogue/models/salsa.glb) | Continuous rim and a flared square shroud. |
