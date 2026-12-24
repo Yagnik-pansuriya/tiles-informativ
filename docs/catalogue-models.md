@@ -27,9 +27,9 @@ The source report is `issuesin modle.docx`. Unlabelled screenshots were matched 
 | 5 | [Inox](../public/catalogue/models/inox.glb) | Tapered sides, rounded front corners, 27 mm tap opening, removable drain cover and rear fixings 170 mm apart. [Photo comparison](inox-comparison.webp) · [Outline](inox-outline.webp). |
 | 5 | [Liza](../public/catalogue/models/liza.glb) | Curved inner sides, narrow floor, removable drain cover and rear fixings 130 mm apart. The GLB keeps the listed width of 365 mm. The drawing says 360 mm. [Inner bowl](liza-inner-bowl.webp) · [Photo comparison](liza-comparison.webp) · [Outline](liza-outline.webp). |
 | 5 | [Mega](../public/catalogue/models/mega.glb) | Raised sides, recessed tap shelf, curved lip and removable cover. The arched rear plate has two slots 130 mm apart and a small third opening. [Product photos](mega-comparison.webp) · [Factory photos](mega-factory.webp) · [Outline](mega-outline.webp). |
-| 6 | [Spicy](../public/catalogue/models/spicy.glb) | Shallow taper with a broad deck. |
-| 6 | [Stefin](../public/catalogue/models/stefin.glb) | Oval bowl within the curved wall-mounted rim. |
-| 6 | [Shipla](../public/catalogue/models/shipla.glb) | Straight slopes, corner tap opening and three soap ribs. |
+| 6 | [Spicy](../public/catalogue/models/spicy.glb) | Bowed front rim, tapered sides, curved bowl below the tap shelf and removable drain cover. Two mounting slots sit above the rear arch. [Product photos](spicy-comparison.webp) · [Inner bowl](spicy-inner-bowl.webp) · [Outline](spicy-outline.webp). |
+| 6 | [Stefin](../public/catalogue/models/stefin.glb) | Narrow bowed rim, recessed ledge and oval bowl with a removable white drain cover. The broad rear plate has two slots and a central support. [Product photo](../public/catalogue/products/stefin/wide.webp) · [Product drawing](../public/catalogue/products/stefin/drawing.webp). |
+| 6 | [Shipla](../public/catalogue/models/shipla.glb) | Tapered rectangular bowl, three molded soap ribs, corner tap opening and removable drain cover. [Product photo](../public/catalogue/products/shipla/wide.webp) · [Product drawing](../public/catalogue/products/shipla/drawing.webp). |
 | 7 | [Sogo](../public/catalogue/models/sogo.glb) | Diagonal corner deck and sloping sides. |
 | 7 | [Motto](../public/catalogue/models/motto.glb) | Circular bowl with a straight-sided corner deck. |
 | 7 | [Kia](../public/catalogue/models/kia.glb) | Rectangular pedestal and matching drain passage. |

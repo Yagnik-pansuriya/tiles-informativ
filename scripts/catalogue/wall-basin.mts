@@ -51,6 +51,25 @@ type WallBasin = {
   slotHalfRun: number;
 };
 
+export function mountingSlots(shell: Shell, fixings: number[][], slotRadius: number, halfRun: number) {
+  return fixings.map(([x, y]) => {
+    const slot = (z: number, flare = 0): Ring => {
+      const loop: Ring = [];
+      const radius = slotRadius + flare;
+      for (const sign of [1, -1]) {
+        for (let i = 0; i <= 24; i++) {
+          const a = (i * Math.PI) / 24;
+          loop.push([x + sign * (halfRun + radius * Math.sin(a)), y + sign * radius * Math.cos(a), z]);
+        }
+      }
+      return loop;
+    };
+    return sweep(shell, [
+      slot(0, 2), slot(0, 1), slot(1), slot(3), slot(15), slot(17), slot(18, 1), slot(18, 2),
+    ], ([,, z]) => Math.max(0.14, 1 - z / 6));
+  });
+}
+
 export function addWallBasin(ware: Ware, profile: WallBasin) {
   const { height } = ware;
   const { outer, tap, tapRadius, waste, lift, capRadius, accessHalfWidth, accessFront, fixingSpacing, fixingHeight } = profile;
@@ -69,22 +88,7 @@ export function addWallBasin(ware: Ware, profile: WallBasin) {
     recess(roof - 2), recess(roof - 0.5, -1), recess(roof, -2.5),
   ], 3, true);
   const fixings = [-1, 1].map((sign) => [sign * fixingSpacing / 2, fixingHeight]);
-  const slots = fixings.map(([x, y]) => {
-    const slot = (z: number, flare = 0): Ring => {
-      const loop: Ring = [];
-      const radius = profile.slotRadius + flare;
-      for (const sign of [1, -1]) {
-        for (let i = 0; i <= 24; i++) {
-          const a = (i * Math.PI) / 24;
-          loop.push([x + sign * (profile.slotHalfRun + radius * Math.sin(a)), y + sign * radius * Math.cos(a), z]);
-        }
-      }
-      return loop;
-    };
-    return sweep(shell, [
-      slot(0, 2), slot(0, 1), slot(1), slot(3), slot(15), slot(17), slot(18, 1), slot(18, 2),
-    ], ([,, z]) => Math.max(0.14, 1 - z / 6));
-  });
+  const slots = mountingSlots(shell, fixings, profile.slotRadius, profile.slotHalfRun);
   shell.fill(body.panel, slots.map((s) => s.start), true, "xy");
   shell.fill(cavity.panel, slots.map((s) => s.end), false, "xy");
   const socket = tapSocket(shell, tap, height, tapRadius, roof);

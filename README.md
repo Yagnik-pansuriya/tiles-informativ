@@ -255,6 +255,30 @@ spacing. The slot sizes, small rear port, underside, bowl depth and cover
 are estimates. See the [product photos](docs/mega-comparison.webp) and
 [profile comparison](docs/mega-outline.webp).
 
+### Spicy wall-mounted basin
+
+Run `npm run catalogue:models -- --only spicy` to rebuild the
+[Spicy GLB](public/catalogue/models/spicy.glb) from [its profile](scripts/catalogue/spicy.mts).
+The [drawing](public/catalogue/products/spicy/drawing.webp) specifies a
+400 × 320 × 145 mm body, a 35 mm tap opening, a 45 mm drain, a 75 mm
+recess and 130 mm between the fixing centres. Hide `Waste_Cap` to inspect
+the drain. The product photos show the same angle. The bowl depth,
+drain position, cover, slot dimensions and underside are estimates.
+Compare the [product photos](docs/spicy-comparison.webp),
+[inner curve](docs/spicy-inner-bowl.webp) and [outer profile](docs/spicy-outline.webp).
+
+### Stefin wall-mounted basin
+
+Run `npm run catalogue:models -- --only stefin` to rebuild the
+[Stefin GLB](public/catalogue/models/stefin.glb) from [its profile](scripts/catalogue/stefin.mts).
+The [drawing](public/catalogue/products/stefin/drawing.webp) gives a
+460 × 310 × 200 mm body, a 45 mm drain, a 75 mm recess and 130 mm between
+the mounting slots. The wall mixer leaves the rear ledge unbroken. Hide
+`Waste_Cap` to see the drain. The [product photos](docs/stefin-comparison.webp)
+show one angle, so the bowl depth, underside, slot size and height, drain
+position and cover size are estimates. Compare the [oval opening](docs/stefin-inner-bowl.webp)
+and [bowed rim](docs/stefin-outline.webp) with the photo outlines.
+
 For future replacements at the same path, update the cache key in `NormalizedModel.tsx`.
 Replacing a file at its existing catalogue path requires no database import.
 

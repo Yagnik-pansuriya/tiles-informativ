@@ -69,6 +69,9 @@ const coveredBasins = {
   inox: { z: 210, seatHeight: 27 },
   liza: { z: 160, seatHeight: 26 },
   mega: { z: 174, seatHeight: 64.5 },
+  spicy: { z: 148, seatHeight: 57.5, outletHeight: 30 },
+  stefin: { z: 148, seatHeight: 119.5, outletHeight: 54 },
+  shipla: { z: 133, seatHeight: 46.5, outletHeight: 9 },
 };
 
 function hasCover(slug: string): slug is keyof typeof coveredBasins {
@@ -76,7 +79,9 @@ function hasCover(slug: string): slug is keyof typeof coveredBasins {
 }
 
 function checkCoveredBasin(slug: keyof typeof coveredBasins, basin: Node, cap: Node | undefined, tree: MeshBVH) {
-  const { z, seatHeight } = coveredBasins[slug];
+  const profile = coveredBasins[slug];
+  const { z, seatHeight } = profile;
+  const outletHeight = "outletHeight" in profile ? profile.outletHeight : 0;
   assert.deepEqual(basin.getExtras().waste_mm, [0, z], slug + " waste position");
   assert(cap && cap.getMesh(), slug + " needs a separate drain cover");
   const cover = bounds(cap).applyMatrix4(new Matrix4().fromArray(basin.getWorldMatrix()).invert());
@@ -91,9 +96,73 @@ function checkCoveredBasin(slug: keyof typeof coveredBasins, basin: Node, cap: N
     const angle = (i * Math.PI) / 16;
     const out = new Vector3(Math.cos(angle), 0, Math.sin(angle));
     const radius = (y: number) => distance(new Vector3(0, y, z), out);
-    assert(Math.abs(radius(6) - 22.5) < 0.05, slug + " waste must be 45 mm");
+    assert(Math.abs(radius(outletHeight + 6) - 22.5) < 0.05, slug + " waste must be 45 mm");
     const recess = slug === "sweets" ? 55 : 75;
     assert(Math.abs(radius(seatHeight) - recess / 2) < 0.05, slug + " recess must be " + recess + " mm");
+  }
+
+  if (slug === "shipla") {
+    assert.deepEqual(basin.getExtras().tap_mm, [172, 50], "Shipla corner tap");
+    assert.deepEqual(basin.getExtras().fixings_mm, [[-45, 62], [45, 62]], "Shipla fixing centres");
+    const top = (x: number, depth: number) => 140 - distance(new Vector3(x, 140, depth), new Vector3(0, -1, 0));
+    for (const depth of [112, 143, 172]) {
+      assert(top(185, depth) > (top(185, depth - 10) + top(185, depth + 10)) / 2 + 3, "Shipla molded soap ribs");
+    }
+    assert(top(150, 125) > top(150, 114) + 4, "Shipla soap ribs must curve toward the rear inside the bowl");
+    assert(top(-182, 130) < 108 && top(-125, 130) > 54, "Shipla broad left ramp");
+    assert(top(0, 235) > 110 && top(0, 190) < 69, "Shipla front wall must rise close to the rim");
+    return;
+  }
+
+  if (slug === "stefin") {
+    assert.deepEqual(basin.getExtras().fixings_mm, [[-65, 143], [65, 143]], "Stefin fixing centres");
+    const top = (x: number, depth: number) => 210 - distance(new Vector3(x, 210, depth), new Vector3(0, -1, 0));
+    const rear = (x: number, y: number) => {
+      const ray = new Ray(new Vector3(x / 1000, y / 1000, -0.005), new Vector3(0, 0, 1));
+      const hit = tree.raycastFirst(ray, DoubleSide);
+      return hit ? hit.distance * 1000 - 5 : Infinity;
+    };
+    const front = (x: number) => 320 - distance(new Vector3(x, 196, 320), new Vector3(0, 0, -1));
+    assert(Math.abs(front(0) - 310) < 0.2 && rear(0, 10) < 0.1, "Stefin nose and centre support");
+    assert(Math.abs(cover.getSize(new Vector3()).x * 1000 - 53) < 0.2, "Stefin cover diameter");
+    // The mixer is mounted on the wall. The ledge behind the oval is continuous.
+    for (let x = -180; x <= 180; x += 10) assert(Math.abs(top(x, 32) - 192) < 0.5, "Stefin rear ledge");
+    for (const sign of [-1, 1]) {
+      assert(Math.abs(front(sign * 180) - 277) < 2, "Stefin curved rim");
+      assert(rear(sign * 40, 10) === Infinity, "Stefin clearance beside centre support");
+      assert(rear(sign * 170, 110) < 0.1 && rear(sign * 170, 100) > 1, "Stefin mounting plate wing");
+      const slot = (dx: number, dy: number) => rear(sign * (65 + dx), 143 + dy);
+      for (const dx of [-9, 0, 9]) assert(Math.abs(slot(dx, 0) - 38) < 0.1, "Stefin open mounting slots");
+      assert(slot(0, -10) < 0.1 && slot(0, 10) < 0.1, "Stefin wall around mounting slots");
+      for (const [x, depth, y] of [
+        [60, 62, 183], [90, 100, 133], [60, 162, 121], [150, 162, 149],
+        [90, 250, 177], [180, 174, 192], [219, 100, 198], [0, 291, 192],
+      ]) {
+        assert(Math.abs(top(sign * x, depth) - y) < 1.5, `Stefin bowl and ledge at ${sign * x}, ${depth} mm`);
+      }
+    }
+    return;
+  }
+
+  if (slug === "spicy") {
+    assert.deepEqual(basin.getExtras().tap_mm, [0, 49], "Spicy tap position");
+    assert.deepEqual(basin.getExtras().fixings_mm, [[-65, 96], [65, 96]], "Spicy fixing centres");
+    const top = (x: number, depth: number) => 160 - distance(new Vector3(x, 160, depth), new Vector3(0, -1, 0));
+    const rear = (x: number, y: number) => distance(new Vector3(x, y, -5), new Vector3(0, 0, 1)) - 5;
+    const nose = (x: number) => 330 - distance(new Vector3(x, 142, 330), new Vector3(0, 0, -1));
+    assert(Math.abs(nose(0) - 320) < 0.1 && rear(0, 49) > 70 && rear(0, 73) < 0.1, "Spicy bow and rear arch");
+    assert(Math.abs(cover.getSize(new Vector3()).x * 1000 - 48) < 0.2, "Spicy cover diameter");
+    for (const sign of [-1, 1]) {
+      assert(Math.abs(nose(sign * 150) - 302) < 0.5, "Spicy curved front");
+      assert(rear(sign * 120, 8) < 0.1, "Spicy support feet");
+      const slot = (x: number, y: number) => rear(sign * (65 + x), 96 + y);
+      assert(slot(-9, 0) > 70 && slot(9, 0) > 70 && slot(0, -9) < 0.1 && slot(0, 9) < 0.1, "Spicy rear slots");
+      // Check both the bend under the shelf and the slope into the waste.
+      for (const [x, depth, y] of [[50, 87, 71], [100, 87, 92], [155, 87, 123], [100, 185, 77], [100, 254, 99]]) {
+        assert(Math.abs(top(sign * x, depth) - y) < 1.5, `Spicy bowl at ${sign * x}, ${depth} mm`);
+      }
+    }
+    return;
   }
 
   if (slug === "mega") {
@@ -331,6 +400,16 @@ function checkBasins(nodes: Node[], slug: string, expected: number) {
       assert(body, slug + " ceramic missing");
       checkCoveredBasin(slug, basin, cover, body.tree);
     }
+    if (slug === "shipla") {
+      const plate = solids.find((s) => s.node.getName() === "Mounting_Plate");
+      assert(plate, "Shipla mounting plate missing");
+      const rear = (x: number, y: number) =>
+        plate.tree.raycastFirst(new Ray(new Vector3(x, y, -5).multiplyScalar(0.001), new Vector3(0, 0, 1)), DoubleSide);
+      for (const x of [-45, 45]) {
+        assert(!rear(x, 62), "Shipla mounting slots must go through the plate");
+        assert(rear(x, 72), "Shipla missing wall around mounting slot");
+      }
+    }
     const world = new Matrix4().fromArray(basin.getWorldMatrix());
     const probe = (x: number, z: number) => {
       const ray = new Ray(new Vector3(x / 1000, 2, z / 1000), new Vector3(0, -1, 0)).applyMatrix4(world);
@@ -362,7 +441,7 @@ function checkBasins(nodes: Node[], slug: string, expected: number) {
         }
       }
     }
-    if (slug === "euro" || slug === "swiften" || slug === "sweets" || slug === "inox" || slug === "liza" || slug === "mega") {
+    if (["euro", "swiften", "sweets", "inox", "liza", "mega", "spicy", "shipla"].includes(slug)) {
       const tap = basin.getExtras().tap_mm;
       assert(Array.isArray(tap) && tap.length === 2 && tap.every(Number.isFinite));
       for (const [origin, radius] of [[tap, slug === "inox" ? 13.5 : 17.5], [center, 22.5]] as const) {

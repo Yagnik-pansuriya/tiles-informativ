@@ -1,6 +1,6 @@
 import type { CatalogueProduct } from "../../prisma/catalogue";
 import { Shell, circle, mirror, spline, type Ring } from "./profile.mjs";
-import { Ware, plan, solid, blend, stamp, sweep, shift, hollowPedestal } from "./ceramic.mjs";
+import { Ware, plan, blend, stamp, sweep, shift, hollowPedestal } from "./ceramic.mjs";
 import { writeEuro } from "./euro.mjs";
 import { writeGenX } from "./gen-x.mjs";
 import { writeInox } from "./inox.mjs";
@@ -11,6 +11,9 @@ import { writeMega } from "./mega.mjs";
 import { writeMiniTaj } from "./mini-taj.mjs";
 import { writeRado } from "./rado.mjs";
 import { writeRocket } from "./rocket.mjs";
+import { writeShipla } from "./shipla.mjs";
+import { writeSpicy } from "./spicy.mjs";
+import { writeStefin } from "./stefin.mjs";
 import { writeSwiften } from "./swiften.mjs";
 import { writeSweets } from "./sweets.mjs";
 
@@ -19,9 +22,6 @@ import { writeSweets } from "./sweets.mjs";
 // These profiles follow the individual plan and side views in the catalogue.
 type Profile = [number, number, number, number, number, number];
 const shapes: Record<string, Profile> = {
-  spicy: [0.37, 0.08, 91, 13, 0.94, 0.43],
-  stefin: [0.89, 0.1, 0, 22, 0.37, 0.29],
-  shipla: [0.12, 0.12, 0, 10, 0.35, 0.23],
   sogo: [0.23, 0.11, 0, 11, 0.32, 0.26],
   motto: [1, 1, 0, 15, 0.42, 0.28],
   kia: [0.22, 0.14, 92, 11, 0.91, 0.55],
@@ -76,18 +76,19 @@ export async function writeBasin(file: string, p: CatalogueProduct) {
   if (id === "inox") return writeInox(file, a);
   if (id === "liza") return writeLiza(file, a);
   if (id === "mega") return writeMega(file, a);
+  if (id === "spicy") return writeSpicy(file, a);
+  if (id === "stefin") return writeStefin(file, a);
+  if (id === "shipla") return writeShipla(file, a);
   const [f, r, deck, lip, foot, floor] = shapes[id];
   const pedestal = mount === "pedestal",
     integrated = mount === "integrated";
   const h = pedestal ? (id === "kia" ? 130 : 170) : H,
     y0 = H - h;
   const motto = id === "motto",
-    shipla = id === "shipla",
-    sogo = id === "sogo",
-    stefin = id === "stefin";
-  const tap = shipla ? [w / 2 - 43, 46] : sogo ? [w / 2 - 42, 41] : motto ? [0, 66] : deck ? [0, deck * 0.49] : null;
+    sogo = id === "sogo";
+  const tap = sogo ? [w / 2 - 42, 41] : motto ? [0, 66] : deck ? [0, deck * 0.49] : null;
   const tapR = ["kia", "icon"].includes(id) ? 13.5 : 17.5;
-  const drainZ = integrated ? d * 0.51 : motto ? d * 0.604 : shipla ? d * 0.54 : (d + deck) * 0.5;
+  const drainZ = integrated ? d * 0.51 : motto ? d * 0.604 : (d + deck) * 0.5;
   const drainX = sogo ? 10 : 0;
   const z0 = deck || lip;
   const top = (inset: number, y: number) => {
@@ -100,13 +101,10 @@ export async function writeBasin(file: string, p: CatalogueProduct) {
       width = w - 2 * (lip + i);
     if (motto) return circle(0, y, drainZ, d - drainZ - lip - i, d - drainZ - lip - i, 120);
     if (id === "fine") return circle(0, y, d * 0.585, w * 0.443 - i, d * 0.382 - i, 120);
-    if (stefin) return circle(0, y, d * 0.51, w * 0.412 - i, d * 0.414 - i, 120);
-    if (shipla || sogo) {
-      // Leave room at the right-hand corner for the tap, and the
-      // integral ribbed soap shelf on Shipla.
-      const offset = shipla ? 76 : 0;
-      const ring = shift(plan(width - offset, b, fw, y, f, r), -offset / 2);
-      if (sogo) for (const q of ring) q[0] -= Math.max(0, q[0] + 125 - q[2] * 0.68 - w / 2) * 0.92;
+    if (sogo) {
+      // Leave room at the right-hand corner for the tap.
+      const ring = plan(width, b, fw, y, f, r);
+      for (const q of ring) q[0] -= Math.max(0, q[0] + 125 - q[2] * 0.68 - w / 2) * 0.92;
       return ring;
     }
     return plan(width, b, fw, y, deck ? Math.min(0.98, f * 1.27) : f, deck ? 0.33 : r);
@@ -126,11 +124,11 @@ export async function writeBasin(file: string, p: CatalogueProduct) {
       leg(H * 0.64, 0.92),
       leg(H * 0.82, id === "fine" ? 0.954 : 0.985),
     );
-  } else if (stefin || shipla || sogo || motto || id === "icon") {
+  } else if (sogo || motto || id === "icon") {
     const stem = (y: number, scale: number) => shift(circle(0, y, drainZ, w * foot * 0.5 * scale, d * foot * 0.45 * scale, 120), drainX);
     outer.push(stem(y0, 0.9), stem(y0, 1), stem(y0 + 6, 1), stem(y0 + h * 0.21, 1.02), stem(y0 + h * 0.25, 1.14));
     if (motto) outer.push(stem(y0 + h * 0.4, 1.66), stem(y0 + h * 0.72, 1.97), top(6, H - 24));
-    else if (shipla || sogo) outer.push(section(0.62, y0 + h * 0.46), section(0.91, H - 37), top(0, H - 22));
+    else if (sogo) outer.push(section(0.62, y0 + h * 0.46), section(0.91, H - 37), top(0, H - 22));
     else outer.push(section(0.74, y0 + h * 0.29), section(0.94, y0 + h * 0.52), top(1, H - h * 0.24));
   } else {
     outer.push(base(y0, 0.035), base(y0), base(y0 + 8));
@@ -140,16 +138,16 @@ export async function writeBasin(file: string, p: CatalogueProduct) {
   const outside = sweep(shell, outer);
   // One continuous graded bowl and bore. The bottom runs all the way
   // around the drain instead of leaving an open rectangular patch.
-  const depth = integrated ? (id === "fine" ? 118 : 136) : h * (stefin ? 0.63 : shipla ? 0.55 : sogo ? 0.56 : 0.76);
+  const depth = integrated ? (id === "fine" ? 118 : 136) : h * (sogo ? 0.56 : 0.76);
   const bottom = H - depth;
   const throat = (radius: number, y: number) => circle(drainX, y, drainZ, radius, radius, 120);
   const floorRing = blend(inner(6, bottom + 9), throat(32, bottom + 9), 1 - floor);
   const bowl: Ring[] = [inner(-1.8, H), inner(0, H), inner(2, H - 6)];
   if (integrated) {
     bowl.push(inner(12, H - depth * 0.27), inner(40, H - depth * 0.69), blend(inner(47, bottom + 11), floorRing, 0.65));
-  } else if (shipla || sogo) {
+  } else if (sogo) {
     bowl.push(inner(4, H - 14), blend(inner(4, H - 14), throat(37, bottom), 0.56));
-  } else if (stefin || motto || id === "icon") {
+  } else if (motto || id === "icon") {
     bowl.push(inner(4, H - depth * 0.29), inner(16, H - depth * 0.57), blend(inner(18, bottom + 11), floorRing, 0.54));
   } else {
     bowl.push(inner(5, H - depth * 0.51), inner(13, bottom + 24), inner(25, bottom + 13));
@@ -197,15 +195,8 @@ export async function writeBasin(file: string, p: CatalogueProduct) {
       ),
     );
   }
-  if (shipla) {
-    for (let j = 0; j < 3; j++) {
-      const z = 102 + j * 34;
-      const rib = (width: number, depth: number, y: number) => shift(plan(width, z - depth / 2, z + depth / 2, y, 0.9), w / 2 - 49);
-      a.part("Soap_Rib_" + j, solid([rib(67, 27, H - 1), rib(64, 24, H + 1), rib(50, 12, H + 7), rib(39, 6, H + 7)]));
-    }
-  }
   if (deck) await stamp(a.doc, a.root, g, [-w * 0.235, H, deck * 0.47], "top", 39);
   else if (motto) await stamp(a.doc, a.root, g, [0, H - 19, d], "front", 36);
-  else await stamp(a.doc, a.root, g, [0, H - (shipla || sogo ? 12 : 22), d], "front", shipla ? 32 : 42);
+  else await stamp(a.doc, a.root, g, [0, H - (sogo ? 12 : 22), d], "front", 42);
   return a.save(file);
 }

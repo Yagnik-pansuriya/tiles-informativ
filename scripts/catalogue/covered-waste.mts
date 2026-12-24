@@ -1,11 +1,15 @@
 import { blend, solid, sweep, type Ware } from "./ceramic.mjs";
 import { circle, Shell, type Ring } from "./profile.mjs";
 
-// A concentric 75 mm recess and 45 mm bore. An inset foot raises the
-// seat and cover together, while the bore still opens at the mounting plane.
-export function wasteProfile(floor: Ring, centre: number, profile: "stepped" | "sloped" | "shallow" | "flush" = "stepped", lift = 0): Ring[] {
-  const bore = (radius: number, y: number) => circle(0, y, centre, radius, radius, floor.length);
-  const drain = (radius: number, y: number) => bore(radius, y + lift);
+// The 45 mm bore exits at the underside of the bowl. On an arched
+// base that can be higher than the feet. Both heights are in mm.
+export function wasteProfile(
+  floor: Ring, centre: number, profile: "stepped" | "sloped" | "shallow" | "flush" = "stepped",
+  lift = 0, bottom = 0,
+  ring = (radius: number, y: number) => circle(0, y, centre, radius, radius, floor.length),
+): Ring[] {
+  const bore = (radius: number, y: number) => ring(radius, y + bottom);
+  const drain = (radius: number, y: number) => ring(radius, y + lift);
   const seat = drain(43, profile === "shallow" || profile === "flush" ? 15 : 17);
   // Keep the 75 mm diameter at y = 14.5 and clearance under the fitted cap.
   const recess = {
@@ -18,7 +22,7 @@ export function wasteProfile(floor: Ring, centre: number, profile: "stepped" | "
   return [
     blend(floor, seat, 0.43), blend(floor, seat, 0.82), seat,
     ...recess.map(([radius, y]) => drain(radius, y)),
-    drain(22.5, 10), drain(22.5, 8), ...(lift ? [bore(22.5, 8)] : []),
+    drain(22.5, 10), drain(22.5, 8), ...(lift > bottom ? [bore(22.5, 8)] : []),
     bore(22.5, 2), bore(23, 0), bore(27, 0), bore(32, 0),
   ];
 }

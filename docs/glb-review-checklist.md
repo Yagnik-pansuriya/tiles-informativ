@@ -1,6 +1,6 @@
 # GLB review checklist
 
-**15 of 51 individual checks passed** · 36 remaining · Next **16 · Spicy**.
+**18 of 51 individual checks passed** · 33 remaining · Next **19 · Sogo**.
 
 Follow the order of the [catalogue comparison](catalogue-review.pdf). The [DOCX image index](catalogue-models.md#reference-checklist) groups the original notes by product family. Some notes apply to several models. The six archived accessories are outside the public 3D catalogue.
 
@@ -27,6 +27,9 @@ The viewer links open the local files in `storage/exports`. Record **Approved** 
 | 13 · Inox | [Compare](../storage/exports/inox/inox-viewer.html) | Pending | Select **Outline** to check the tapered sides and front corners. Compare **Rear fixings** with the Inox drawing. The slot size and underside are estimates. [Outline comparison](inox-outline.webp). |
 | 14 · Liza | [Compare](../storage/exports/liza/liza-viewer.html) | Pending | Revision 2. Select **Inner curve** and switch between **Revised** and **Previous** to check the bend below the logo. The listing and GLB use 365 mm width. The drawing shows 360 mm. [Bowl close-up](liza-inner-bowl.webp) · [Outline](liza-outline.webp). |
 | 15 · Mega | [Compare](../storage/exports/mega/mega-viewer.html) | Pending | Select **Outline** to check the inner lip in gold. Use **Factory rear** to compare the arch and feet. The slots appear farther apart in DOCX 63 than the drawing's 130 mm spacing used in the GLB. [Factory photos](mega-factory.webp) · [Outline](mega-outline.webp). |
+| 16 · Spicy | [Compare](../storage/exports/spicy/spicy-viewer.html) | Pending | Select **Bowl close-up** and toggle **Inner curve** to check the bend below the logo. Switch between **Revised** and **Live** to compare. The underside and slot sizes are estimates. [Bowl close-up](spicy-inner-bowl.webp) · [Outline](spicy-outline.webp). |
+| 17 · Stefin | [GLB](../public/catalogue/models/stefin.glb) | Approved | The revised inner bowl passed visual review. |
+| 18 · Shipla | [Compare](../storage/exports/shipla/shipla-viewer.html) | Pending | Use **Left wall** and **Right ribs** for close-ups of the revised inner slopes and three curved ridges. Switch between **Revised** and **Previous** at the same angle or use the **50%** photo overlay. Remove the temporary viewer after approval. |
 
 ## Individual checks
 
@@ -55,9 +58,9 @@ Use the first open box as the next model. For each product, compare the GLB with
 - [x] 13 · [Inox](../public/catalogue/models/inox.glb) · DOCX 32 and the wall basin group are shared references. The Inox drawing specifies a 27 mm tap opening, 45 mm drain, 75 mm recess and 170 mm fixing centres. [Photo comparison](inox-comparison.webp).
 - [x] 14 · [Liza](../public/catalogue/models/liza.glb) · DOCX 32 and the wall basin group are shared references. Revision 2 checks the inner side slopes and rear wall, 35 mm tap hole, 45 mm drain, 75 mm recess, removable cover and 130 mm fixing centres. [Photo comparison](liza-comparison.webp).
 - [x] 15 · [Mega](../public/catalogue/models/mega.glb) · DOCX 78, 19, 10, 63, 59, 24 and shared drain example 32. Checked the bowl curve, lowered front lip, recessed shelf, 35 mm tap hole, 45 mm drain, 75 mm recess, removable cover and three rear openings. [Photo comparison](mega-comparison.webp).
-- [ ] 16 · [Spicy](../public/catalogue/models/spicy.glb) · Shallow taper with a broad deck.
-- [ ] 17 · [Stefin](../public/catalogue/models/stefin.glb) · Oval bowl within the curved wall-mounted rim.
-- [ ] 18 · [Shipla](../public/catalogue/models/shipla.glb) · Straight slopes, corner tap opening and three soap ribs.
+- [x] 16 · [Spicy](../public/catalogue/models/spicy.glb) · DOCX 32 and the wall basin group are shared references. Checked the bowed rim, inner curve, rear arch, 130 mm fixing centres, 35 mm tap opening, 45 mm drain, 75 mm recess and removable cover. [Photo comparison](spicy-comparison.webp).
+- [x] 17 · [Stefin](../public/catalogue/models/stefin.glb) · Checked the narrow raised rim, recessed ledge, oval bowl and broad mounting plate with a central support. Verified 130 mm fixing centres, the 45 mm drain, 75 mm recess and removable cover. [Product drawing](../public/catalogue/products/stefin/drawing.webp).
+- [x] 18 · [Shipla](../public/catalogue/models/shipla.glb) · Checked the tapered bowl, three molded soap ribs, 35 mm corner tap opening, 45 mm drain, 75 mm recess and 90 mm rear fixing centres. [Product drawing](../public/catalogue/products/shipla/drawing.webp).
 - [ ] 19 · [Sogo](../public/catalogue/models/sogo.glb) · Diagonal corner deck and sloping sides.
 - [ ] 20 · [Motto](../public/catalogue/models/motto.glb) · Circular bowl with a straight-sided corner deck.
 
