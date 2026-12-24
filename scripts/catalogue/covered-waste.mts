@@ -3,12 +3,14 @@ import { circle, Shell, type Ring } from "./profile.mjs";
 
 // A concentric 75 mm recess and 45 mm bore. An inset foot raises the
 // seat and cover together, while the bore still opens at the mounting plane.
-export function wasteProfile(floor: Ring, centre: number, profile: "stepped" | "sloped" | "shallow" = "stepped", lift = 0): Ring[] {
+export function wasteProfile(floor: Ring, centre: number, profile: "stepped" | "sloped" | "shallow" | "flush" = "stepped", lift = 0): Ring[] {
   const bore = (radius: number, y: number) => circle(0, y, centre, radius, radius, floor.length);
   const drain = (radius: number, y: number) => bore(radius, y + lift);
-  const seat = drain(43, profile === "shallow" ? 15 : 17);
+  const seat = drain(43, profile === "shallow" || profile === "flush" ? 15 : 17);
   // Keep the 75 mm diameter at y = 14.5 and clearance under the fitted cap.
   const recess = {
+    // A small cover needs a flat land close to the bore.
+    flush: [[40, 14.8], [37.5, 14.5], [35, 14.2], [29, 14.1], [24, 14], [22.8, 13.9], [22.5, 13.5], [22.5, 13]],
     shallow: [[40, 14.8], [37.5, 14.5], [35, 14.2], [32, 13.6], [30, 12.4], [25, 11]],
     sloped: [[40, 16.2], [37.5, 14.5], [35, 12.8], [30, 11.6], [25, 11]],
     stepped: [[39, 16], [37.5, 15.5], [37.5, 14.5], [37.5, 13], [35, 11], [25, 11]],
@@ -42,7 +44,11 @@ export function addBasinWithLowCover(
   shell.fill(body.start, [body.end], false);
   const ceramic = shell.geometry();
   ware.part("Glazed_Basin", ceramic).setExtras({ waste_mm: [0, centre] });
+  addLowWasteCap(ware, centre, lift, radius);
+  return ceramic;
+}
 
+export function addLowWasteCap(ware: Ware, centre: number, lift: number, radius: number) {
   const cap = (r: number, y: number) => circle(0, lift + y, centre, r * (radius / 31));
   ware.part(
     "Waste_Cap",
@@ -54,7 +60,6 @@ export function addBasinWithLowCover(
       ([, y]) => Math.min(1, 0.24 + (y - lift - 14.5) / 0.85),
     ),
   );
-  return ceramic;
 }
 
 export function addWasteCap(ware: Ware, lift = 0, radius = 33) {

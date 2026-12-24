@@ -212,6 +212,49 @@ alongside the shared drain issue in DOCX image 32.
 See the [photo comparison](docs/joy-comparison.webp)
 and [outline comparison](docs/joy-outline.webp).
 
+### Inox wall-mounted basin
+
+Run `npm run catalogue:models -- --only inox` to rebuild the
+[Inox GLB](public/catalogue/models/inox.glb) from [its profile](scripts/catalogue/inox.mts).
+The [drawing](public/catalogue/products/inox/drawing.webp) gives a
+435 × 320 × 140 mm body, a 27 mm tap hole, a 45 mm drain with a 75 mm
+recess and rear fixing centres 170 mm apart. Hide `Waste_Cap` to see
+the drain opening. Both product photos show the same angle. The bowl
+depth, access recess, slot size and height, cover and logo placement
+are estimates. The DOCX wall basin group shows a different front profile.
+See the [photo comparison](docs/inox-comparison.webp)
+and [outline comparison](docs/inox-outline.webp).
+
+### Liza wall-mounted basin
+
+Run `npm run catalogue:models -- --only liza` to rebuild the
+[Liza GLB](public/catalogue/models/liza.glb) from [its profile](scripts/catalogue/liza.mts).
+The GLB keeps the live catalogue size of 365 × 260 × 110 mm. The
+[drawing](public/catalogue/products/liza/drawing.webp) labels the width
+360 mm. Confirm the width before installation. The 35 mm tap opening,
+45 mm drain, 75 mm recess and 130 mm rear fixing centres follow the drawing.
+Hide `Waste_Cap` to inspect the drain. Both uploads show the same angle,
+so the underside, slot size and height, bowl depth, cover and logo
+placement are estimates. The DOCX wall basin group shows another profile.
+Revision 2 narrows the bowl floor and brings the curved sides up to
+the nearly vertical wall below the tap shelf. See the
+[inner bowl close-up](docs/liza-inner-bowl.webp),
+[photo comparison](docs/liza-comparison.webp) and
+[outline comparison](docs/liza-outline.webp).
+
+### Mega wall-mounted basin
+
+Run `npm run catalogue:models -- --only mega` to rebuild the
+[Mega GLB](public/catalogue/models/mega.glb) from [its profile](scripts/catalogue/mega.mts).
+The [drawing](public/catalogue/products/mega/drawing.webp) specifies a
+460 × 370 × 170 mm body, a 35 mm tap opening, a 45 mm drain, a 75 mm
+recess and 130 mm between the rear fixing centres. Hide `Waste_Cap` to
+compare the open drain with the [factory photos](docs/mega-factory.webp).
+The rear slots look farther apart in DOCX 63. The model uses the drawing's
+spacing. The slot sizes, small rear port, underside, bowl depth and cover
+are estimates. See the [product photos](docs/mega-comparison.webp) and
+[profile comparison](docs/mega-outline.webp).
+
 For future replacements at the same path, update the cache key in `NormalizedModel.tsx`.
 Replacing a file at its existing catalogue path requires no database import.
 

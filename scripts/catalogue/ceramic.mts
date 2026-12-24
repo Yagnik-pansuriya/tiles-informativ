@@ -50,16 +50,16 @@ export function sweep(s: Shell, rows: Ring[], shade: (p: Point) => number = () =
   for (let i = 1; i < loops.length; i++) s.join(loops[i - 1], loops[i]);
   return { start: loops[0], end: loops.at(-1)! };
 }
-// Countersunk edges around a 35 mm tap hole through a full-height block.
-export function tapSocket(shell: Shell, tap: number, height: number) {
+// Countersunk edges through a tap deck or full-height block.
+export function tapSocket(shell: Shell, tap: number, height: number, radius = 17.5, bottom = 0) {
   const hole = (radius: number, y: number) => circle(0, y, tap, radius);
   return sweep(
     shell,
     [
-      hole(20, height), hole(18, height), hole(17.5, height - 1), hole(17.5, height - 4),
-      hole(17.5, 5), hole(17.5, 1), hole(18, 0), hole(20, 0),
+      hole(radius + 2.5, height), hole(radius + 0.5, height), hole(radius, height - 1), hole(radius, height - 4),
+      hole(radius, bottom + 5), hole(radius, bottom + 1), hole(radius + 0.5, bottom), hole(radius + 2.5, bottom),
     ],
-    ([, y]) => Math.max(0.04, 1 - Math.min(y, height - y) / 18),
+    ([, y]) => Math.max(0.04, 1 - Math.min(y - bottom, height - y) / 18),
   );
 }
 

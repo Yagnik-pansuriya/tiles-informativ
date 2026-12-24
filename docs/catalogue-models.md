@@ -24,9 +24,9 @@ The source report is `issuesin modle.docx`. Unlabelled screenshots were matched 
 | 4 | [Rado](../public/catalogue/models/rado.glb) | Thin rim, rounded corners, inset foot and separate white cover over a 45 mm drain. Check the front wall height against the photo. [Photo comparison](rado-comparison.webp) · [Outline](rado-outline.webp). |
 | 4 | [Rocket](../public/catalogue/models/rocket.glb) | Low rectangular bowl, tight corners, nearly vertical walls and a removable white drain cover. [Photo comparison](rocket-comparison.webp) · [Outline](rocket-outline.webp). |
 | 4 | [Joy](../public/catalogue/models/joy.glb) | Fuller oval sides, narrow level rim, broad rounded base and covered centre drain. [Photo comparison](joy-comparison.webp) · [Outline](joy-outline.webp). |
-| 5 | [Inox](../public/catalogue/models/inox.glb) | Curved nose and a central tap opening. |
-| 5 | [Liza](../public/catalogue/models/liza.glb) | Straight back and a shallow rectangular bowl. |
-| 5 | [Mega](../public/catalogue/models/mega.glb) | Curved bowl and three recessed holes in the wall rail. |
+| 5 | [Inox](../public/catalogue/models/inox.glb) | Tapered sides, rounded front corners, 27 mm tap opening, removable drain cover and rear fixings 170 mm apart. [Photo comparison](inox-comparison.webp) · [Outline](inox-outline.webp). |
+| 5 | [Liza](../public/catalogue/models/liza.glb) | Curved inner sides, narrow floor, removable drain cover and rear fixings 130 mm apart. The GLB keeps the listed width of 365 mm. The drawing says 360 mm. [Inner bowl](liza-inner-bowl.webp) · [Photo comparison](liza-comparison.webp) · [Outline](liza-outline.webp). |
+| 5 | [Mega](../public/catalogue/models/mega.glb) | Raised sides, recessed tap shelf, curved lip and removable cover. The arched rear plate has two slots 130 mm apart and a small third opening. [Product photos](mega-comparison.webp) · [Factory photos](mega-factory.webp) · [Outline](mega-outline.webp). |
 | 6 | [Spicy](../public/catalogue/models/spicy.glb) | Shallow taper with a broad deck. |
 | 6 | [Stefin](../public/catalogue/models/stefin.glb) | Oval bowl within the curved wall-mounted rim. |
 | 6 | [Shipla](../public/catalogue/models/shipla.glb) | Straight slopes, corner tap opening and three soap ribs. |

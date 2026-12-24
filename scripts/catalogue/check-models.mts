@@ -66,6 +66,9 @@ const coveredBasins = {
   rado: { z: 200, seatHeight: 29.5 },
   rocket: { z: 187.5, seatHeight: 24 },
   joy: { z: 190, seatHeight: 39.5 },
+  inox: { z: 210, seatHeight: 27 },
+  liza: { z: 160, seatHeight: 26 },
+  mega: { z: 174, seatHeight: 64.5 },
 };
 
 function hasCover(slug: string): slug is keyof typeof coveredBasins {
@@ -91,6 +94,71 @@ function checkCoveredBasin(slug: keyof typeof coveredBasins, basin: Node, cap: N
     assert(Math.abs(radius(6) - 22.5) < 0.05, slug + " waste must be 45 mm");
     const recess = slug === "sweets" ? 55 : 75;
     assert(Math.abs(radius(seatHeight) - recess / 2) < 0.05, slug + " recess must be " + recess + " mm");
+  }
+
+  if (slug === "mega") {
+    const extras = basin.getExtras();
+    assert.deepEqual(extras.tap_mm, [0, 62], "Mega tap position");
+    assert.deepEqual(extras.fixings_mm, [[-65, 132], [65, 132]], "Mega fixing centres");
+    assert.deepEqual(extras.port_mm, [-194, 142], "Mega third rear opening");
+    const height = (x: number, depth: number) => 180 - distance(new Vector3(x, 180, depth), new Vector3(0, -1, 0));
+    const rear = (x: number, y: number) => {
+      const ray = new Ray(new Vector3(x / 1000, y / 1000, -0.005), new Vector3(0, 0, 1));
+      const hit = tree.raycastFirst(ray, DoubleSide);
+      return hit ? hit.distance * 1000 - 5 : Infinity;
+    };
+    assert(rear(-194, 142) > 18 && rear(-194, 152) < 0.1, "Mega side port");
+    assert(rear(0, 97) > 80 && rear(0, 124) < 0.1, "Mega rear arch");
+    assert(Math.abs(height(0, 360) - 155) < 1, "Mega lowered front lip");
+    for (const sign of [-1, 1]) {
+      const fixing = (dx: number, dy: number) => rear(sign * (65 + dx), 132 + dy);
+      assert(fixing(-9, 0) > 85 && fixing(9, 0) > 85 && fixing(0, -9) < 0.1 && fixing(0, 9) < 0.1, "Mega open slots");
+      assert(rear(sign * 142, 70) < 0.1, "Mega mounting foot");
+      assert(height(sign * 200, 55) > 169 && Math.abs(height(sign * 100, 55) - 155) < 0.5, "Mega recessed shelf");
+      // The rear crease rises into each wing, then falls away towards the waste.
+      for (const [x, depth, y] of [[100, 127, 88], [166, 127, 137], [100, 208, 72], [166, 208, 106], [100, 302, 105]]) {
+        assert(Math.abs(height(sign * x, depth) - y) < 1.5, `Mega bowl at ${sign * x}, ${depth} mm`);
+      }
+    }
+    return;
+  }
+
+  if (slug === "inox" || slug === "liza") {
+    const [tapZ, offset, height] = slug === "liza" ? [47, 65, 67] : [53, 85, 76];
+    assert.deepEqual(basin.getExtras().tap_mm, [0, tapZ], slug + " tap position");
+    assert.deepEqual(basin.getExtras().fixings_mm, [[-offset, height], [offset, height]], slug + " fixing centres");
+    for (const sign of [-1, 1]) {
+      // Each fixing must pass through the back plate into the access recess.
+      const rear = (dy: number) => distance(new Vector3(offset * sign, height + dy, -5), new Vector3(0, 0, 1)) - 5;
+      assert(rear(0) > (slug === "liza" ? 72 : 75) && rear(-10) < 0.1 && rear(10) < 0.1, slug + " rear fixing or surround");
+      const side = (y: number) => 230 - distance(new Vector3(230 * sign, y, 120), new Vector3(-sign, 0, 0));
+      if (slug === "liza") {
+        assert(Math.abs(side(11) - 170.7) < 1 && Math.abs(side(104) - 182.5) < 0.2, "Liza side taper");
+        assert(side(1) < 165, "Liza rounded base");
+        // The outer silhouette cannot distinguish the old boxy bowl from
+        // the narrower floor and rising sides in the product close-up.
+        for (const [x, y] of [[50, 28], [90, 33], [120, 48], [145, 64], [165, 85]]) {
+          const inner = 120 - distance(new Vector3(sign * x, 120, 110), new Vector3(0, -1, 0));
+          assert(Math.abs(inner - y) < 1.5, `Liza inner curve at ${sign * x} mm`);
+        }
+        for (const [x, y] of [[40, 38], [90, 46], [120, 62], [145, 78]]) {
+          const back = 130 - distance(new Vector3(sign * x, y, 130), new Vector3(0, 0, -1));
+          assert(Math.abs(back - 86) < 1, "Liza inner rear wall must stay nearly vertical");
+        }
+      } else {
+        assert(Math.abs(side(10) - 193.3) < 1 && Math.abs(side(134) - 217.5) < 0.2, "Inox side taper");
+      }
+    }
+    const front = (y: number) => 330 - distance(new Vector3(0, y, 330), new Vector3(0, 0, -1));
+    const floor = (depth: number) => 150 - distance(new Vector3(0, 150, depth), new Vector3(0, -1, 0));
+    if (slug === "liza") {
+      assert(Math.abs(front(11) - 251.8) < 1 && Math.abs(front(104) - 260) < 0.2, "Liza front taper");
+      assert(Math.abs(cover.getSize(new Vector3()).x * 1000 - 47) < 0.2, "Liza low drain cover");
+    } else {
+      assert(Math.abs(front(10) - 300.4) < 1 && Math.abs(front(134) - 320) < 0.2, "Inox front taper");
+    }
+    assert(floor(z + 59) > floor(z + 50) && floor(z + 50) > floor(z + 43), slug + " floor must slope towards the drain");
+    return;
   }
 
   if (slug === "joy") {
@@ -294,10 +362,10 @@ function checkBasins(nodes: Node[], slug: string, expected: number) {
         }
       }
     }
-    if (slug === "euro" || slug === "swiften" || slug === "sweets") {
+    if (slug === "euro" || slug === "swiften" || slug === "sweets" || slug === "inox" || slug === "liza" || slug === "mega") {
       const tap = basin.getExtras().tap_mm;
       assert(Array.isArray(tap) && tap.length === 2 && tap.every(Number.isFinite));
-      for (const [origin, radius] of [[tap, 17.5], [center, 22.5]] as const) {
+      for (const [origin, radius] of [[tap, slug === "inox" ? 13.5 : 17.5], [center, 22.5]] as const) {
         for (let i = 0; i < 32; i++) {
           const angle = (i * Math.PI) / 16;
           const at = (r: number) => probe(origin[0] + r * Math.cos(angle), origin[1] + r * Math.sin(angle));
