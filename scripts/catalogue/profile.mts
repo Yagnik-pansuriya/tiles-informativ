@@ -8,6 +8,24 @@ export const circle = (x: number, y: number, z: number, w: number, d = w, n = 96
     return [x + w * Math.sin(t), y, z + d * Math.cos(t)];
   });
 
+export function sampleBowl(outline: Ring, waste: number): Ring {
+  // Follow the same radial columns into the round drain so the bore is
+  // sampled evenly even where the bowl has long straight runs.
+  return circle(0, outline[0][1], 0, 1, 1, 192).map(([dx, h, dz]): Point => {
+    let radius = 0;
+    for (const [i, [x, , depth]] of outline.entries()) {
+      const z = depth - waste;
+      const [nextX, , nextZ] = outline[(i + 1) % outline.length];
+      const ex = nextX - x, ez = nextZ - depth;
+      const cross = dx * ez - dz * ex;
+      if (Math.abs(cross) < 1e-8) continue;
+      const t = (x * dz - z * dx) / cross;
+      if (t >= 0 && t <= 1) radius = Math.max(radius, (x * ez - z * ex) / cross);
+    }
+    return [dx * radius, h, waste + dz * radius];
+  });
+}
+
 // Uniform cubic B-spline. Periodic in plan, clamped at the ends of a profile.
 export function spline(points: Ring, closed: boolean, steps: number): Ring {
   const p = closed ? [points.at(-1)!, ...points, points[0], points[1]] : [points[0], ...points, points.at(-1)!];

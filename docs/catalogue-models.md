@@ -32,10 +32,10 @@ The source report is `issuesin modle.docx`. Unlabelled screenshots were matched 
 | 6 | [Shipla](../public/catalogue/models/shipla.glb) | Tapered rectangular bowl, three molded soap ribs, corner tap opening and removable drain cover. [Product photo](../public/catalogue/products/shipla/wide.webp) · [Product drawing](../public/catalogue/products/shipla/drawing.webp). |
 | 7 | [Sogo](../public/catalogue/models/sogo.glb) | Corner tap deck with two triangular faces, a rectangular bowl floor and a removable drain cover. [Product photo](../public/catalogue/products/sogo/wide.webp) · [Product drawing](../public/catalogue/products/sogo/drawing.webp). |
 | 7 | [Motto](../public/catalogue/models/motto.glb) | Round bowl, straight-sided corner deck, underside collar and notched mounting plates. [Product photo](../public/catalogue/products/motto/wide.webp) · [Product drawing](../public/catalogue/products/motto/drawing.webp). |
-| 7 | [Kia](../public/catalogue/models/kia.glb) | Rectangular pedestal and matching drain passage. |
-| 8 | [Icon](../public/catalogue/models/icon.glb) | Curved front with a connected pedestal. |
-| 8 | [Salsa](../public/catalogue/models/salsa.glb) | Continuous rim and a flared square shroud. |
-| 8 | [Fine](../public/catalogue/models/fine.glb) | Rounded shoulder and a shorter, tapered lower profile. |
+| 7 | [Kia](../public/catalogue/models/kia.glb) | Thin front rim, rear tap shelf, removable drain cover, and a tapered rectangular pedestal. [Installed photo](../public/catalogue/products/kia/photo.webp) · [Product drawing](../public/catalogue/products/kia/drawing.webp). |
+| 8 | [Icon](../public/catalogue/models/icon.glb) | Broad front corners, sloping bowl and a hollow pedestal with a bowed face. The GLB follows the catalogue width of 500 mm and depth of 410 mm. The [drawing](../public/catalogue/products/icon/drawing.webp) reverses those labels. The front curve and drain position follow the [installed photo](../public/catalogue/products/icon/photo.webp). |
+| 8 | [Salsa](../public/catalogue/models/salsa.glb) | Continuous rim, sloping bowl, removable drain cover and flared square shroud with a rear arch. The [drawing](../public/catalogue/products/salsa/drawing.webp) specifies 125 mm between fixing centres. [Photo comparison](salsa-comparison.webp). |
+| 8 | [Fine](../public/catalogue/models/fine.glb) | Revision 2 follows the shorter body in DOCX 48 and the shoulder marked in DOCX 42. The GLB uses the 360 × 390 mm plan and an estimated height of 255 mm. The [drawing](../public/catalogue/products/fine/drawing.webp) lists a height of 360 mm. [Photo comparison](fine-comparison.webp) · [Outline](fine-outline.webp). |
 | 9 | [Metro](../public/catalogue/models/metro.glb) | Full pedestal and a separate hinge behind the seat. |
 | 9 | [Kolar](../public/catalogue/models/kolar.glb) | Round front, curved neck and a broader base. |
 | 9 | [Dream](../public/catalogue/models/dream.glb) | Narrow foot and a distinct shoulder below the seat. |
@@ -82,7 +82,9 @@ The report contains 92 embedded images. Of these, 87 relate to the model review 
 | 32 | Waste openings across the basin range |
 | 68, 50, 45, 52, 33 | Wall-hung closets and rear ports |
 | 49, 75, 79, 76, 69, 25, 74 | Shipla, Motto and other small basins |
-| 7, 81, 3, 48, 42 | Pedestal and integrated basins |
+| 7, 81 | Pedestal basins |
+| 3 | Salsa inner rim |
+| 48, 42 | Fine integrated basin |
 | 41, 20, 51, 37, 84, 82, 27, 35, 28 | Both urinals |
 | 89, 29, 31, 66, 71, 65 | Onix, Opal, Opera and Orbit |
 | 23, 91, 83, 4, 72, 88, 62 | Three pans, including their undersides |

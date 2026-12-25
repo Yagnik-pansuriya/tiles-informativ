@@ -1,6 +1,6 @@
 # GLB review checklist
 
-**20 of 51 individual checks passed** · 31 remaining · Next **21 · Kia**.
+**24 of 51 individual checks passed** · 27 remaining · Next **25 · Metro**.
 
 Follow the order of the [catalogue comparison](catalogue-review.pdf). The [DOCX image index](catalogue-models.md#reference-checklist) groups the original notes by product family. Some notes apply to several models. The six archived accessories are outside the public 3D catalogue.
 
@@ -32,6 +32,10 @@ The viewer links open the local files in `storage/exports`. Record **Approved** 
 | 18 · Shipla | [Compare](../storage/exports/shipla/shipla-viewer.html) | Pending | Use **Left wall** and **Right ribs** for close-ups of the revised inner slopes and three curved ridges. Switch between **Revised** and **Previous** at the same angle or use the **50%** photo overlay. Remove the temporary viewer after approval. |
 | 19 · Sogo | [GLB](../public/catalogue/models/sogo.glb) | Approved | The faceted bowl and corner deck passed visual review. |
 | 20 · Motto | [Compare](../storage/exports/motto/motto-viewer.html) | Pending | Use **Round bowl** and **Tap deck** to compare the front rim and corner shoulders. Use **Rear fixings** to inspect the notched mounts. Remove the temporary viewer after approval. |
+| 21 · Kia | [GLB](../public/catalogue/models/kia.glb) | Pending | Check the 510 mm width and 400 mm depth against the [plan](../public/catalogue/products/kia/drawing.webp). Compare the shallower apron and revised pedestal with the [installed photo](../public/catalogue/products/kia/photo.webp). |
+| 22 · Icon | [GLB](../public/catalogue/models/icon.glb) | Pending | Compare the curved apron, pedestal, inner slopes and drain position with the [installed photo](../public/catalogue/products/icon/photo.webp). The drawing reverses the catalogue width and depth labels. |
+| 23 · Salsa | [GLB](../public/catalogue/models/salsa.glb) | Pending | Check the lip against DOCX 3, compare the flare with the [photo comparison](salsa-comparison.webp) and inspect the rear fixing slots. Bowl depth, shroud curves and slot sizes are estimates. |
+| 24 · Fine | [GLB](../public/catalogue/models/fine.glb) | Approved | Revision 2 approved with the rounded shoulder and shorter base requested in DOCX 42. The model height is estimated at 255 mm from the photo in DOCX 48. The drawing lists 360 mm. [Photo comparison](fine-comparison.webp) · [Outline](fine-outline.webp). |
 
 ## Individual checks
 
@@ -68,10 +72,10 @@ Use the first open box as the next model. For each product, compare the GLB with
 
 ### Pedestal and integrated basins
 
-- [ ] 21 · [Kia](../public/catalogue/models/kia.glb) · Rectangular pedestal and matching drain passage.
-- [ ] 22 · [Icon](../public/catalogue/models/icon.glb) · Curved front with a connected pedestal.
-- [ ] 23 · [Salsa](../public/catalogue/models/salsa.glb) · Continuous rim and a flared square shroud.
-- [ ] 24 · [Fine](../public/catalogue/models/fine.glb) · Rounded shoulder and a shorter, tapered lower profile.
+- [x] 21 · [Kia](../public/catalogue/models/kia.glb) · Checked the 130 mm apron, tapered pedestal, 27 mm tap bore, 45 mm drain, and 75 mm recess beneath the removable cover. [Product drawing](../public/catalogue/products/kia/drawing.webp).
+- [x] 22 · [Icon](../public/catalogue/models/icon.glb) · Checked the 500 × 410 × 845 mm body, 170 mm basin, pedestal joint, 27 mm tap bore, 45 mm waste and removable cover. [Product drawing](../public/catalogue/products/icon/drawing.webp).
+- [x] 23 · [Salsa](../public/catalogue/models/salsa.glb) · DOCX 3 and shared drain example 32. Checked the continuous rim, flared square shroud, 440 × 440 × 350 mm body, 35 mm tap hole, 45 mm waste, 75 mm recess, removable cover and 125 mm fixing centres. [Product drawing](../public/catalogue/products/salsa/drawing.webp).
+- [x] 24 · [Fine](../public/catalogue/models/fine.glb) · DOCX 48, 42 and shared drain example 32. Revision 2 checks the 360 × 390 mm plan, 255 mm estimated height, smooth shoulder, short lower wall, 35 mm tap hole, 45 mm waste, 75 mm recess, removable cover and 125 mm fixing centres. [Product drawing](../public/catalogue/products/fine/drawing.webp).
 
 ### One-piece closets
 

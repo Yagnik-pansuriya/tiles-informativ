@@ -52,8 +52,14 @@ function checkDimensions(nodes: Node[], product: CatalogueProduct) {
   }
   const [x, y, z] = box.getSize(new Vector3()).multiplyScalar(1000).toArray();
   const measured = ["basin", "urinal"].includes(model.kind) ? [x, z, y] : [z, x, y];
+  // DOCX 42 requests the shorter Fine body in photo 48. Verify its
+  // visual height independently and retain the printed dimension in the GLB.
+  const expected = slug === "fine" ? [mm[0], mm[1], 255] : mm;
+  if (slug === "fine") {
+    assert.equal(nodes.find((n) => n.getName() === slug)?.getExtras().catalogue_height_mm, mm[2]);
+  }
   for (const [i, value] of measured.entries()) {
-    assert(Math.abs(value - mm[i]) < 1, slug + " measures " + measured.map((v) => v.toFixed(1)).join(" × ") + " mm, expected " + mm.join(" × "));
+    assert(Math.abs(value - expected[i]) < 1, slug + " measures " + measured.map((v) => v.toFixed(1)).join(" × ") + " mm, expected " + expected.join(" × "));
   }
 }
 
@@ -74,6 +80,10 @@ const coveredBasins = {
   shipla: { z: 133, seatHeight: 46.5, outletHeight: 9 },
   sogo: { z: 132, seatHeight: 17.5, outletHeight: 5 },
   motto: { z: 320, seatHeight: 28.5 },
+  kia: { z: 200, seatHeight: 735.5, outletHeight: 710 },
+  icon: { z: 228, seatHeight: 724.5, outletHeight: 675 },
+  salsa: { z: 193, seatHeight: 209.5, outletHeight: 183 },
+  fine: { z: 178, seatHeight: 136.5, outletHeight: 103 },
 };
 
 function hasCover(slug: string): slug is keyof typeof coveredBasins {
@@ -142,6 +152,75 @@ function checkCoveredBasin(slug: keyof typeof coveredBasins, basin: Node, cap: N
     const top = (x: number, depth: number) => 155 - distance(new Vector3(x, 155, depth), new Vector3(0, -1, 0));
     assert(Math.abs(top(0, 124) - 140) < 0.1, "Motto flat corner deck");
     assert(top(0, 193) < 90 && top(0, 419) > 137, "Motto bowl and rolled front rim");
+    return;
+  }
+
+  if (slug === "fine") {
+    assert.deepEqual(basin.getExtras().tap_mm, [0, 70], "Fine centred tap");
+    assert.deepEqual(basin.getExtras().fixings_mm, [[-62.5, 202], [62.5, 202]], "Fine fixing centres");
+    const top = (x: number, depth: number) => 270 - distance(new Vector3(x, 270, depth), new Vector3(0, -1, 0));
+    const rear = (x: number, y: number) => distance(new Vector3(x, y, -5), new Vector3(0, 0, 1)) - 5;
+    const front = (y: number) => 410 - distance(new Vector3(0, y, 410), new Vector3(0, 0, -1));
+    assert(rear(0, 150) > 80 && rear(0, 170) < 0.1, "Fine rear access opening");
+    assert(Math.abs(front(15) - 297) < 1 && Math.abs(front(100) - 297) < 1, "Fine short lower wall");
+    assert(top(0, 225) < 145 && top(0, 365) > 230, "Fine sloping bowl");
+    for (const sign of [-1, 1]) {
+      const side = (y: number) => 200 - distance(new Vector3(sign * 200, y, 100), new Vector3(-sign, 0, 0));
+      for (const [y, half, depth] of [[15, 113, 297], [114, 115, 299], [150, 128, 318], [190, 147, 344], [230, 168, 373]]) {
+        assert(Math.abs(side(y) - half) < 2 && Math.abs(front(y) - depth) < 2, "Fine shoulder profile at " + y + " mm");
+      }
+      for (const [x, depth] of [[0, 385], [100, 367], [150, 320], [170, 256], [170, 138], [90, 80]]) {
+        assert(top(sign * x, depth) > 254, "Fine continuous rounded rim and tap shelf");
+      }
+      for (const [x, y] of [[62.5, 202], [139, 225]]) {
+        assert(rear(sign * x, y) > 80 && rear(sign * x, y + 13) < 0.1, "Fine rear openings through mounting plate");
+      }
+    }
+    return;
+  }
+
+  if (slug === "salsa") {
+    assert.deepEqual(basin.getExtras().tap_mm, [0, 68], "Salsa centered tap");
+    assert.deepEqual(basin.getExtras().fixings_mm, [[-62.5, 300], [62.5, 300]], "Salsa fixing centres");
+    const top = (x: number, depth: number) => 365 - distance(new Vector3(x, 365, depth), new Vector3(0, -1, 0));
+    const rear = (x: number, y: number) => distance(new Vector3(x, y, -5), new Vector3(0, 0, 1)) - 5;
+    assert(rear(0, 245) > 100 && rear(0, 265) < 0.1, "Salsa rear arch");
+    assert(top(0, 315) < 220 && top(0, 408) > 320, "Salsa floor and front slope");
+    for (let x = -200; x <= 200; x += 10) {
+      assert(Math.abs(top(x, 433 - 9 * (x / 220) ** 2) - 350) < 0.1, "Salsa continuous front rim");
+      assert(Math.abs(top(x, 110) - 350) < 0.1, "Salsa flat tap shelf");
+    }
+    for (const sign of [-1, 1]) {
+      for (let depth = 120; depth <= 410; depth += 10) {
+        assert(Math.abs(top(sign * 213, depth) - 350) < 0.1, "Salsa continuous side rim");
+      }
+      const side = (y: number) => 250 - distance(new Vector3(sign * 250, y, 185), new Vector3(-sign, 0, 0));
+      assert(Math.abs(side(12) - 141) < 1 && Math.abs(side(175) - 157) < 2 && side(325) > 208, "Salsa flared shroud");
+      const x = sign * 62.5;
+      assert(rear(x, 300) > 100 && rear(x, 315) < 0.1, "Salsa mounting slot through rear plate");
+    }
+    return;
+  }
+
+  if (slug === "icon") {
+    assert.deepEqual(basin.getExtras().tap_mm, [0, 66], "Icon centered tap");
+    const top = (x: number, depth: number) => 860 - distance(new Vector3(x, 860, depth), new Vector3(0, -1, 0));
+    const front = (x: number) => 430 - distance(new Vector3(x, 837, 430), new Vector3(0, 0, -1));
+    assert(Math.abs(top(0, 100) - 845) < 0.1, "Icon rear shelf");
+    assert(top(0, 300) < 740 && top(0, 386) > 830, "Icon floor and front lip");
+    for (const sign of [-1, 1]) {
+      assert(Math.abs(front(sign * 80) - 410) < 0.2, "Icon straight front section");
+      assert(Math.abs(front(sign * 200) - 369) < 2, "Icon rounded front shoulders");
+      assert(Math.abs(top(sign * 195, 210) - 795) < 2, "Icon sloping bowl sides");
+    }
+    return;
+  }
+
+  if (slug === "kia") {
+    assert.deepEqual(basin.getExtras().tap_mm, [0, 46], "Kia centered tap");
+    const top = (x: number, depth: number) => 855 - distance(new Vector3(x, 855, depth), new Vector3(0, -1, 0));
+    assert(Math.abs(top(0, 80) - 840) < 0.1, "Kia rear shelf");
+    assert(top(0, 383) > 825 && top(0, 293) < 760, "Kia thin rim and bowl");
     return;
   }
 
@@ -431,6 +510,13 @@ function checkBasins(nodes: Node[], slug: string, expected: number) {
       assert(body, slug + " ceramic missing");
       checkCoveredBasin(slug, basin, cover, body.tree);
     }
+    if (slug === "icon") {
+      const stand = parts.find((node) => node.getName() === "Pedestal");
+      assert(stand, "Icon missing pedestal");
+      const base = bounds(stand);
+      assert(Math.abs(base.max.y - 0.675) < 0.0001 && Math.abs(bounds(basin).min.y - base.max.y) < 0.0001, "Icon pedestal joint");
+      assert(Math.abs(base.getSize(new Vector3()).x - 0.184) < 0.001, "Icon pedestal width");
+    }
     if (slug === "shipla") {
       const plate = solids.find((s) => s.node.getName() === "Mounting_Plate");
       assert(plate, "Shipla mounting plate missing");
@@ -484,10 +570,10 @@ function checkBasins(nodes: Node[], slug: string, expected: number) {
         }
       }
     }
-    if (["euro", "swiften", "sweets", "inox", "liza", "mega", "spicy", "shipla", "motto"].includes(slug)) {
+    if (["euro", "swiften", "sweets", "inox", "liza", "mega", "spicy", "shipla", "motto", "kia", "icon", "salsa", "fine"].includes(slug)) {
       const tap = basin.getExtras().tap_mm;
       assert(Array.isArray(tap) && tap.length === 2 && tap.every(Number.isFinite));
-      for (const [origin, radius] of [[tap, slug === "inox" ? 13.5 : 17.5], [center, 22.5]] as const) {
+      for (const [origin, radius] of [[tap, ["inox", "kia", "icon"].includes(slug) ? 13.5 : 17.5], [center, 22.5]] as const) {
         for (let i = 0; i < 32; i++) {
           const angle = (i * Math.PI) / 16;
           const at = (r: number) => probe(origin[0] + r * Math.cos(angle), origin[1] + r * Math.sin(angle));
@@ -583,5 +669,5 @@ for (const product of catalogueProducts) {
   models++;
 }
 console.log(
-  `Validated ${models} public models, ${measured} sets of catalogue dimensions and ${basins} basin wastes. Sampled ${lids} lids at one-degree intervals.`,
+  `Validated ${models} public models, ${measured} sets of model dimensions and ${basins} basin wastes. Sampled ${lids} lids at one-degree intervals.`,
 );
