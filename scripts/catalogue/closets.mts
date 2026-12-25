@@ -3,13 +3,12 @@ import { BufferGeometry, Mesh, MeshBasicMaterial, Raycaster, CatmullRomCurve3, C
 import type { Node } from "@gltf-transform/core";
 import { Shell, circle, type Point, type Ring } from "./profile.mjs";
 import { Ware, plan, solid, sweep, stamp, disk, roundRect, sleeve, hollowPedestal } from "./ceramic.mjs";
+import { writeSyphonic } from "./syphonic.mjs";
 
 // Seat elevation, cistern depth, front radius, foot width, rear and nose
 // setbacks, waist elevation, band thickness. Plan radii are half-span ratios.
 type Profile = [number, number, number, number, number, number, number, number];
 const profiles: Record<string, Profile> = {
-  metro: [369, 148, 0.49, 0.86, 78, 27, 172, 9],
-  kolar: [375, 141, 0.89, 0.77, 80, 70, 199, 22],
   dream: [372, 145, 0.58, 0.65, 78, 100, 180, 41],
   selenza: [365, 155, 0.61, 0.57, 85, 94, 177, 20],
   simon: [370, 145, 0.95, 0.52, 68, 101, 175, 47],
@@ -171,7 +170,7 @@ function exterior(c: Assembly) {
   } else {
     rows.push(side(0, foot - 0.025, rear + 4, inset + 6), side(0, foot, rear, inset), side(12, foot, rear, inset));
     const curved = ["selenza", "arbo", "spono", "casio", "skoda"].includes(id);
-    const full = hood || id === "onix" || id === "metro" || id === "asco";
+    const full = hood || id === "onix" || id === "asco";
     rows.push(
       side(waist * 0.66, foot + (full ? 0.065 : curved ? -0.035 : 0), rear, inset + (curved ? 13 : full ? -15 : 1)),
       side(waist, foot + (full ? 0.095 : 0), rear, inset + (curved ? 15 : full ? -21 : 0)),
@@ -421,6 +420,36 @@ function face(g: BufferGeometry, at: Point, axis: "x" | "z") {
 }
 const trimMaterial = new MeshBasicMaterial();
 
+function flushButtons(a: Ware, b: Node, height: number, z: number, r: number) {
+  a.part(
+    "Flush_Bezel",
+    sleeve(
+      [
+        [r - 4, height - 0.7],
+        [r - 1, height - 0.7],
+        [r, height + 1],
+        [r - 1, height + 4],
+        [r - 3, height + 4],
+        [r - 4, height + 3],
+      ],
+      0,
+      z,
+    ),
+    a.chrome,
+    b,
+  );
+  a.part("Button_Recess", disk(r - 3, 1, 0, height + 0.5, z), a.dark, b);
+  for (const sign of [1, -1]) {
+    const half = (radius: number, y: number): Ring =>
+      Array.from({ length: 41 }, (_, i) => {
+        const t = (i * Math.PI) / 40;
+        return [sign * radius * Math.sin(t), y, sign * radius * Math.cos(t)];
+      });
+    const g = solid([half(r - 5.5, -1.15), half(r - 5, -1.15), half(r - 5, 1.15), half(r - 5.5, 1.15)]);
+    a.part(sign === 1 ? "Full_Flush" : "Half_Flush", g.translate(sign * 0.55, height + 2, z), a.chrome, b);
+  }
+}
+
 async function cistern(c: Assembly, height: number) {
   const { a, root, id, tank, w, rim, china, baby, hood, accent } = c;
   const b = a.group("Cistern", 0, 0, 0, root);
@@ -468,34 +497,7 @@ async function cistern(c: Assembly, height: number) {
     a.part("Hood_Edge", pipe(path, id === "opal" ? 3.1 : 1.6), id === "opal" ? accent : china, b);
   }
   const z = hood ? (tank - 57) / 2 : lip / 2;
-  const r = baby ? 19 : 25;
-  a.part(
-    "Flush_Bezel",
-    sleeve(
-      [
-        [r - 4, height - 0.7],
-        [r - 1, height - 0.7],
-        [r, height + 1],
-        [r - 1, height + 4],
-        [r - 3, height + 4],
-        [r - 4, height + 3],
-      ],
-      0,
-      z,
-    ),
-    a.chrome,
-    b,
-  );
-  a.part("Button_Recess", disk(r - 3, 1, 0, height + 0.5, z), a.dark, b);
-  for (const sign of [1, -1]) {
-    const half = (radius: number, y: number): Ring =>
-      Array.from({ length: 41 }, (_, i) => {
-        const t = (i * Math.PI) / 40;
-        return [sign * radius * Math.sin(t), y, sign * radius * Math.cos(t)];
-      });
-    const g = solid([half(r - 5.5, -1.15), half(r - 5, -1.15), half(r - 5, 1.15), half(r - 5.5, 1.15)]);
-    a.part(sign === 1 ? "Full_Flush" : "Half_Flush", g.translate(sign * 0.55, height + 2, z), a.chrome, b);
-  }
+  flushButtons(a, b, height, z, baby ? 19 : 25);
   await stamp(a.doc, b, body, [0, height - (hood ? 52 : 60), lip], "front", baby ? 35 : 48, !!c.a.root.getExtras().colors);
   return body;
 }
@@ -631,6 +633,10 @@ export async function writeClosetModel(file: string, p: CatalogueProduct) {
     wall = p.model.kind === "wallhung";
   const [d, w, h] = p.mm ?? (set ? [675, 370, 740] : [520, 360, p.slug === "afon" ? 350 : 360]);
   const a = new Ware(p.slug, w, d, h, wall ? "wall" : "floor");
+  if (p.slug === "metro" || p.slug === "kolar") {
+    flushButtons(a, a.root, h, p.slug === "metro" ? 75 : 81, 34);
+    return writeSyphonic(file, a, p.slug);
+  }
   // The recessed mounting plate occupies the first 6 mm of projection.
   const root = set ? a.group("Orbit_Closet") : wall ? a.group("Wall_Hung", 0, 0, 6) : a.root;
   if (p.colours)

@@ -1,6 +1,6 @@
 # GLB review checklist
 
-**24 of 51 individual checks passed** · 27 remaining · Next **25 · Metro**.
+**26 of 51 individual checks passed** · 25 remaining · Next **27 · Dream**.
 
 Follow the order of the [catalogue comparison](catalogue-review.pdf). The [DOCX image index](catalogue-models.md#reference-checklist) groups the original notes by product family. Some notes apply to several models. The six archived accessories are outside the public 3D catalogue.
 
@@ -36,6 +36,8 @@ The viewer links open the local files in `storage/exports`. Record **Approved** 
 | 22 · Icon | [GLB](../public/catalogue/models/icon.glb) | Pending | Compare the curved apron, pedestal, inner slopes and drain position with the [installed photo](../public/catalogue/products/icon/photo.webp). The drawing reverses the catalogue width and depth labels. |
 | 23 · Salsa | [GLB](../public/catalogue/models/salsa.glb) | Pending | Check the lip against DOCX 3, compare the flare with the [photo comparison](salsa-comparison.webp) and inspect the rear fixing slots. Bowl depth, shroud curves and slot sizes are estimates. |
 | 24 · Fine | [GLB](../public/catalogue/models/fine.glb) | Approved | Revision 2 approved with the rounded shoulder and shorter base requested in DOCX 42. The model height is estimated at 255 mm from the photo in DOCX 48. The drawing lists 360 mm. [Photo comparison](fine-comparison.webp) · [Outline](fine-outline.webp). |
+| 25 · Metro | [Compare](../storage/exports/metro/metro-viewer.html) | Pending | Select **Outline** to compare the tapered pedestal and raised rear edge of the lid. Select **Hinge** and move the lid slider to check the seat gap and tank clearance marked in DOCX 60 and 70. [Photo comparison](metro-comparison.webp) · [Outline](metro-outline.webp) · [Open lid](metro-lid.webp). |
+| 26 · Kolar | [Compare](../storage/exports/kolar/kolar-viewer.html) | Pending | Use **Outline** to compare the curved neck and rounded foot with the wide photo. Select **Neck · DOCX 11** and **Foot · DOCX 2** to review the marked areas from the side and front. [Photo comparison](kolar-comparison.webp) · [Outline](kolar-outline.webp) · [Open lid](kolar-lid.webp). |
 
 ## Individual checks
 
@@ -79,8 +81,8 @@ Use the first open box as the next model. For each product, compare the GLB with
 
 ### One-piece closets
 
-- [ ] 25 · [Metro](../public/catalogue/models/metro.glb) · Full pedestal and a separate hinge behind the seat.
-- [ ] 26 · [Kolar](../public/catalogue/models/kolar.glb) · Round front, curved neck and a broader base.
+- [x] 25 · [Metro](../public/catalogue/models/metro.glb) · DOCX 60 and 70. Checked the 675 × 360 × 750 mm body, 400 mm rim, 260 × 350 mm bowl opening, 220 mm floor outlet offset, 160 mm fixing centres, 4 mm seat gap and 98° lid travel. [Product drawing](../public/catalogue/products/metro/drawing.webp).
+- [x] 26 · [Kolar](../public/catalogue/models/kolar.glb) · DOCX 11 and 2, plus shared seat notes 60 and 70. Checked the 670 × 360 × 750 mm body, 395 mm rim, 260 × 345 mm bowl opening, 220 mm floor outlet offset, 160 mm fixing centres, 4 mm seat gap and 98° lid travel. [Product drawing](../public/catalogue/products/kolar/drawing.webp).
 - [ ] 27 · [Dream](../public/catalogue/models/dream.glb) · Narrow foot and a distinct shoulder below the seat.
 - [ ] 28 · [Selenza](../public/catalogue/models/selenza.glb) · Tapered waist and revised side outline.
 - [ ] 29 · [Simon](../public/catalogue/models/simon.glb) · Thinner base lip, rear recess and slimmer tank.

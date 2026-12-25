@@ -596,12 +596,20 @@ function checkClearance(nodes: Node[], slug: string) {
   const pivot = named("Lid_Pivot");
   const lid = named("Lid");
   assert.equal(lid.getParentNode(), pivot);
-  const moving = [lid, ...nodes.filter((n) => n.getName() === "Lid_Strap")].map((n) => ({
+  const parts = [lid, ...nodes.filter((n) => n.getName() === "Lid_Strap")];
+  const integratedTank = slug === "metro" || slug === "kolar";
+  if (integratedTank) {
+    const barrel = named("Hinge_Barrel");
+    assert.equal(barrel.getParentNode(), pivot);
+    parts.push(barrel);
+    assert.equal(pivot.getExtras().openAngle, 98);
+  }
+  const moving = parts.map((n) => ({
     node: n,
     tree: geometry(n.getMesh()!.listPrimitives()[0]).boundsTree!,
   }));
   const solids = nodes.filter((node) =>
-    /^(Seat_Ring|Seat_Post|Hinge_Bearing|Cistern_Body|Cistern_Lid|Ceramic_Body|.*Trap_Body|Hood_Edge|Side_Inlay)$/.test(node.getName()),
+    /^(Seat_Ring|Seat_Post|Seat_Link|Hinge_Bearing|Cistern_Body|Cistern_Lid|Ceramic_Body|.*Trap_Body|Hood_Edge|Side_Inlay)$/.test(node.getName()),
   );
   const obstacles = solids.flatMap((node) =>
     node
@@ -616,7 +624,46 @@ function checkClearance(nodes: Node[], slug: string) {
   assert(obstacles.length >= 2 && solids.includes(named("Seat_Ring")), slug);
   const body = solids.find((n) => /^(Ceramic_Body|.*Trap_Body)$/.test(n.getName()));
   assert(body, slug);
-  const gap = bounds(named("Seat_Ring")).min.y - bounds(body).max.y;
+  // The integrated cistern rises out of the same ceramic mesh as the rim.
+  // Probe the deck below the seat instead of using the top of the tank.
+  let rimHeight = bounds(body).max.y;
+  if (integratedTank) {
+    const kolar = slug === "kolar";
+    const rim = kolar ? 395 : 400;
+    const opening = kolar ? 345 : 350;
+    const tree = obstacles.find((o) => o.name === "Ceramic_Body")!.mesh.boundsTree!;
+    const distance = (x: number, y: number, z: number, dx: number, dy: number, dz: number) => {
+      const hit = tree.raycastFirst(new Ray(new Vector3(x, y, z).multiplyScalar(0.001), new Vector3(dx, dy, dz)), DoubleSide);
+      assert(hit, slug + " surface missing");
+      return hit.distance * 1000;
+    };
+    rimHeight = (440 - distance(151, 440, 425, 0, -1, 0)) / 1000;
+    assert(Math.abs(rimHeight - rim / 1000) < 0.0001, slug + " rim height");
+    for (const side of [-1, 1]) {
+      assert(Math.abs(distance(0, rim - 9, 435, side, 0, 0) - 130) < 0.5, slug + " 260 mm bowl width");
+      assert(Math.abs(distance(0, rim - 9, 270 + opening / 2, 0, 0, side) - opening / 2) < 0.5, slug + " bowl length");
+      const halfWidth = (y: number) => 200 - distance(side * 200, y, 360, -side, 0, 0);
+      if (kolar) {
+        assert(Math.abs(halfWidth(12) - 147) < 2 && Math.abs(halfWidth(240) - 158) < 2, "Kolar broad foot");
+        const front = (x: number, y: number) => 700 - distance(x, y, 700, 0, 0, -1);
+        assert(Math.abs(front(0, 12) - 554) < 2 && front(side * 120, 12) < 510, "Kolar rounded front");
+        assert(front(0, 190) < 565 && front(0, 245) > 585 && front(0, 300) > 658, "Kolar curved neck");
+      } else {
+        assert(Math.abs(halfWidth(12) - 145) < 2 && Math.abs(halfWidth(240) - 167) < 2, slug + " full tapered pedestal");
+      }
+    }
+    if (kolar) assert(bounds(named("Jet_Nozzle")).max.y < rimHeight, "Kolar built-in jet below rim");
+    assert(distance(0, 25, -1, 0, 0, 1) > 70 && distance(0, 375, -1, 0, 0, 1) < 3, slug + " curved rear return");
+    assert(Math.abs(distance(0, 10, 220, 1, 0, 0) - 49) < 0.1, slug + " floor outlet at 220 mm");
+    const posts = solids.filter((o) => o.getName() === "Seat_Post").map((o) => bounds(o).getCenter(new Vector3()).x);
+    assert.equal(posts.length, 2);
+    assert(Math.abs(Math.abs(posts[0] - posts[1]) - 0.16) < 0.0001, slug + " 160 mm fixing centres");
+    assert(bounds(named("Seat_Ring")).min.z > bounds(named("Hinge_Barrel")).max.z, slug + " hinge behind seat");
+    const tankFront = 250 - distance(0, 455, 250, 0, 0, -1);
+    const seatBack = bounds(named("Seat_Ring")).min.z * 1000 - body.getWorldTranslation()[2] * 1000;
+    assert(seatBack - tankFront > 40, slug + " tank clearance");
+  }
+  const gap = bounds(named("Seat_Ring")).min.y - rimHeight;
   assert(gap > 0.003 && gap < 0.005, slug + " seat gap");
   const limit = Number(pivot.getExtras().openAngle ?? 100);
   assert(limit >= 90 && limit <= 110, slug + " lid angle");
