@@ -597,6 +597,10 @@ const integratedTanks = new Map([
   ["asco",    { rim: 405, opening: 340, halfOpening: 125, bowlRear: 280 }],
   ["spono",   { rim: 420, opening: 340, halfOpening: 132.5, bowlRear: 272 }],
   ["casio",   { rim: 405, opening: 350, halfOpening: 130, bowlRear: 255 }],
+  ["selon",   { rim: 400, opening: 330, halfOpening: 125, bowlRear: 296 }],
+  ["skoda",   { rim: 400, opening: 340, halfOpening: 132.5, bowlRear: 266 }],
+  ["arbo",    { rim: 400, opening: 340, halfOpening: 137.5, bowlRear: 297 }],
+  ["niyon",   { rim: 410, opening: 330, halfOpening: 130, bowlRear: 307 }],
 ]);
 
 function checkClearance(nodes: Node[], slug: string) {
@@ -647,6 +651,10 @@ function checkClearance(nodes: Node[], slug: string) {
     const asco = slug === "asco";
     const spono = slug === "spono";
     const casio = slug === "casio";
+    const selon = slug === "selon";
+    const skoda = slug === "skoda";
+    const arbo = slug === "arbo";
+    const niyon = slug === "niyon";
     const { rim, opening, halfOpening, bowlRear } = integratedTank;
     const tree = obstacles.find((o) => o.name === "Ceramic_Body")!.mesh.boundsTree!;
     const distance = (x: number, y: number, z: number, dx: number, dy: number, dz: number) => {
@@ -673,6 +681,31 @@ function checkClearance(nodes: Node[], slug: string) {
       } else if (selenza) {
         assert(Math.abs(halfWidth(12) - 134) < 2 && Math.abs(halfWidth(210) - 124) < 2, "Selenza flared foot");
         assert(halfWidth(300) > 150 && halfWidth(380) > 173, "Selenza bowl widens above the waist");
+      } else if (niyon) {
+        const wall = (y: number, z: number) => 200 - distance(side * 200, y, z, -side, 0, 0);
+        assert(Math.abs(halfWidth(150) - 108) < 2 && wall(150, 145) - halfWidth(150) > 35, "Niyon stepped rear support");
+        assert(Math.abs(halfWidth(280) - 146) < 2 && halfWidth(350) > 184 && halfWidth(401) > 184, "Niyon taper and wide apron");
+        assert(Math.abs(distance(side * 165, 370, 700, 0, 0, -1) - 5) < 1, "Niyon square nose");
+        assert(distance(side * 80, 440, 242, 0, -1, 0) > 45, "Niyon seat socket");
+      } else if (arbo) {
+        const wall = (y: number, z: number) => 200 - distance(side * 200, y, z, -side, 0, 0);
+        assert(Math.abs(halfWidth(12) - 144) < 2 && Math.abs(halfWidth(150) - 137) < 2, "Arbo waist and foot");
+        assert(wall(600, 125) - wall(600, 70) > 4 && halfWidth(390) - halfWidth(380) > 5, "Arbo narrow raised edge");
+        assert(distance(side * 80, 440, 214, 0, -1, 0) > 55, "Arbo seat socket");
+        assert(distance(side * 135, 390, 700, 0, 0, -1) > 60, "Arbo round nose");
+      } else if (skoda) {
+        const wall = (y: number, z: number) => 200 - distance(side * 200, y, z, -side, 0, 0);
+        assert(Math.abs(halfWidth(12) - 122) < 2 && Math.abs(halfWidth(150) - 122) < 2, "Skoda upright foot");
+        assert(wall(600, 130) - wall(600, 70) > 6 && halfWidth(375) - halfWidth(345) > 6, "Skoda raised tank and rim band");
+        assert(distance(side * 80, 440, 221, 0, -1, 0) > 55, "Skoda seat socket");
+      } else if (selon) {
+        // The groove in DOCX 58 separates the rear support from the bowl.
+        const wall = (y: number, z: number) => 200 - distance(side * 200, y, z, -side, 0, 0);
+        assert(wall(12, 130) - wall(12, 195) > 18, "Selon rear rib at the floor");
+        assert(wall(300, 130) > 170 && wall(300, 265) < 123 && wall(300, 410) > 155, "Selon recessed sides");
+        assert(wall(250, 320) < 124 && wall(320, 320) > 160, "Selon diagonal shoulder");
+        assert(wall(340, 265) > 178 && halfWidth(390) > 179, "Selon full-width rim band");
+        assert(distance(side * 80, 440, 248, 0, -1, 0) > 55, "Selon seat socket");
       } else if (casio) {
         // DOCX 39 and 40 show the narrow waist. DOCX 18 and 80 show
         // a deep side recess that shortens toward the top.
@@ -739,8 +772,56 @@ function checkClearance(nodes: Node[], slug: string) {
       assert(Math.abs(front(10) - 586) < 2 && Math.abs(front(150) - 570) < 2, "Casio shallow front flare");
       assert(Math.abs(front(300) - 613) < 2 && front(395) > 659, "Casio nose");
     }
-    if (kolar || dream || selenza || asco || spono || casio) assert(bounds(named("Jet_Nozzle")).max.y < rimHeight, slug + " built-in jet below rim");
-    assert(distance(0, 25, -1, 0, 0, 1) > (dream ? 42 : casio ? 63 : 70) && distance(0, dream ? 390 : 375, -1, 0, 0, 1) < 3, slug + " curved rear return");
+    if (selon) {
+      const back = (y: number) => distance(0, y, -1, 0, 0, 1) - 1;
+      assert(Math.abs(back(8) - back(100)) < 4 && back(8) > 76, "Selon rear support without projecting foot");
+      for (const [height, depth] of [[8, 584], [190, 567], [250, 622], [300, 671], [350, 700]]) {
+        assert(Math.abs(750 - distance(0, height, 750, 0, 0, -1) - depth) < 2, "Selon front profile at " + height + " mm");
+      }
+      const cap = bounds(named("Cistern_Lid"));
+      assert(Math.abs(cap.max.y - cap.min.y - 0.04) < 0.001, "Selon deep tank lid");
+    }
+    if (skoda) {
+      const front = (y: number) => 700 - distance(0, y, 700, 0, 0, -1);
+      const back = (y: number) => distance(0, y, -1, 0, 0, 1) - 1;
+      assert(Math.abs(back(8) - back(100)) < 3 && back(8) > 50, "Skoda rear without projecting step");
+      assert(Math.abs(front(12) - 592) < 2 && Math.abs(front(150) - 590) < 2, "Skoda shallow waist");
+      assert(Math.abs(front(250) - 616) < 2 && Math.abs(front(300) - 639) < 2, "Skoda front flare");
+    }
+    if (arbo) {
+      const front = (y: number) => 700 - distance(0, y, 700, 0, 0, -1);
+      assert(Math.abs(front(12) - 612) < 2 && Math.abs(front(150) - 605) < 2, "Arbo shallow front curve");
+      assert(Math.abs(front(300) - 638) < 2 && front(390) > 689, "Arbo shoulder and rim");
+      assert(front(600) - (250 - distance(155, 600, 250, 0, 0, -1)) > 6, "Arbo bowed tank face");
+    }
+    if (skoda || arbo) {
+      const top = arbo ? 770 : 750;
+      const centre = arbo ? 75 : 72.5;
+      const front = (y: number) => 700 - distance(0, y, 700, 0, 0, -1);
+      const capFront = (bounds(named("Cistern_Lid")).max.z - body.getWorldTranslation()[2]) * 1000;
+      assert(Math.abs(front(top - 10) - front(455)) < 0.5 && front(top - 10) - capFront > 15, slug + " inset cap");
+      assert(distance(0, top + 10, centre, 0, -1, 0) > 240, slug + " hollow cistern");
+      const capMesh = obstacles.find(o => o.name === "Cistern_Lid")!.mesh;
+      assert(!tree.intersectsGeometry(capMesh, new Matrix4()), slug + " tank cap clears the front wall");
+      const cap = capMesh.boundsTree!;
+      const hitsCap = (x: number) => cap.raycastFirst(new Ray(new Vector3(x, top + 10, centre).multiplyScalar(0.001), new Vector3(0, -1, 0)), DoubleSide);
+      assert(!hitsCap(0) && !hitsCap(29) && hitsCap(33), slug + " flush button opening");
+    }
+    if (niyon) {
+      const front = (y: number) => 700 - distance(0, y, 700, 0, 0, -1);
+      assert(Math.abs(front(12) - 584) < 2 && Math.abs(front(205) - 565) < 2, "Niyon inclined foot");
+      assert(Math.abs(front(280) - 633) < 2 && front(350) > 694, "Niyon shoulder below the apron");
+      assert(front(440) - front(700) > 10, "Niyon tapered tank face");
+      const cap = bounds(named("Cistern_Lid"));
+      assert(Math.abs(cap.max.y - cap.min.y - 0.043) < 0.001, "Niyon deep cap");
+      // DOCX 12 marks a gap under the former separate tank.
+      for (const y of [405, 409, 411, 415]) {
+        assert(distance(0, y, -1, 0, 0, 1) < 1.2, "Niyon continuous rear wall");
+      }
+    }
+    if (!simon && slug !== "metro") assert(bounds(named("Jet_Nozzle")).max.y < rimHeight, slug + " built-in jet below rim");
+    const setback = dream ? 42 : skoda ? 50 : arbo ? 60 : casio ? 63 : 70;
+    assert(distance(0, 25, -1, 0, 0, 1) > setback && distance(0, niyon ? 400 : dream ? 390 : 375, -1, 0, 0, 1) < 3, slug + " curved rear return");
     assert(Math.abs(distance(0, 10, 220, 1, 0, 0) - 49) < 0.1, slug + " floor outlet at 220 mm");
     const posts = solids.filter((o) => o.getName() === "Seat_Post").map((o) => bounds(o).getCenter(new Vector3()).x);
     assert.equal(posts.length, 2);

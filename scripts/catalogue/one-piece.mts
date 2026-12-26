@@ -6,6 +6,10 @@ import { wallOutline } from "./wall-basin.mjs";
 // These one-piece castings have a continuous ceramic shell and the same
 // seat hardware. The foot, bowl, cistern and lid profiles differ.
 export const onePieceProfiles = {
+  niyon: { base: niyonBase, rim: 410, tankDepth: 171, opening: 330, nose: 695, lidRadius: 11, lidDepth: 11, bow: 1, lift: 35 },
+  arbo: { base: arboBase, rim: 400, tankDepth: 150, opening: 340, nose: 690, lidRadius: 169, lidDepth: 166, bow: 4, lift: 39 },
+  skoda: { base: skodaBase, rim: 400, tankDepth: 145, opening: 340, nose: 660, lidRadius: 91, lidDepth: 72, bow: 12, lift: 34 },
+  selon: { base: selonBase, rim: 400, tankDepth: 165, opening: 330, nose: 700, lidRadius: 105, lidDepth: 95, bow: 19, lift: 36 },
   casio: { base: casioBase, rim: 405, tankDepth: 159, opening: 350, nose: 660, lidRadius: 105, lidDepth: 86, bow: 20, lift: 36 },
   spono: { base: sponoBase, rim: 420, tankDepth: 155, opening: 340, nose: 680, lidRadius: 98, lidDepth: 80, bow: 15, lift: 39 },
   asco: { base: ascoBase, rim: 405, tankDepth: 153, opening: 340, nose: 665, lidRadius: 86, lidDepth: 78, bow: 16, lift: 33 },
@@ -18,13 +22,17 @@ export const onePieceProfiles = {
 type Profile = (typeof onePieceProfiles)[keyof typeof onePieceProfiles];
 const axle = 242;
 const pivotHeight = 419;
+const capShelfDrop = 19.7;
 const outlet = 220;
 const fixings = [-80, 80];
 
 function seatOffset(profile: Profile) {
   if (profile === onePieceProfiles.selenza) return 36;
   if (profile === onePieceProfiles.spono) return -30;
+  if (profile === onePieceProfiles.skoda) return -21;
+  if (profile === onePieceProfiles.arbo) return -28;
   if (profile === onePieceProfiles.casio) return -10;
+  if (profile === onePieceProfiles.selon) return 6;
   return 0;
 }
 
@@ -52,6 +60,151 @@ function sideReturns(row: Ring, half: number, back: number, y: number, inset: nu
   for (const p of side) p[0] *= (half - inset) / half;
   side.push([half - inset, y, side[corner][2] - 10], [half - inset, y, 220 + back], [half, y, (tankSide + 212) / 2 + back], [half, y, tankSide + back]);
   return [...side, ...row.slice(corner + 1, -corner), ...side.slice(1).reverse().map(([x, h, z]): Point => [-x, h, z])];
+}
+
+// The raised strip turns from the front edge of the
+// cistern onto the rim. Keep the same section through the tank/deck join.
+function raisedBand(row: Ring, relief: number, seam = corner, length = 34) {
+  const side = row.slice(0, seam + 1);
+  const [half, y, z] = side[seam];
+  const rear = row.slice(seam + 1, -seam);
+  const span = Math.min(length, (z - rear[0][2]) * 0.9);
+  for (const [t, drop] of [[0.34, 0], [0.48, 0.08], [0.61, 0.4], [0.72, 0.77], [0.85, 0.96], [1, 1]]) {
+    side.push([half - relief * drop, y, z - span * t]);
+  }
+  for (const p of rear) p[0] -= Math.sign(p[0]) * relief;
+  return [...side, ...rear, ...side.slice(1).reverse().map(([x, h, z]): Point => [-x, h, z])];
+}
+
+// DOCX 22, 44 and 61. Keep the square apron full width above the
+// inclined sides. The narrow pedestal steps out again under the tank.
+function niyonBase() {
+  function row(y: number, half: number, front: number, support: number, back: number, inset = 0) {
+    const width = half - inset;
+    const side = wallOutline(width, back, front - inset, y, 14 - inset, 14 - inset, 11).slice(0, corner + 1);
+    const step = support - width;
+    // Roll the return into the underside of the apron, leaving the
+    // upright rear surface uninterrupted across the tank joint.
+    const t = Math.max(0, Math.min(1, (y - 215) / 129));
+    const rib = 174 - 5 * t;
+    side.push(
+      [width, y, front - 38], [width, y, 260],
+      [width, y, rib + 30], [width + step * 0.05, y, rib + 21],
+      [width + step * 0.23, y, rib + 16], [support - step * 0.23, y, rib + 12],
+      [support - step * 0.05, y, rib + 7], [support, y, rib],
+      [support, y, 165], [support, y, 157],
+    );
+    const rear = wallOutline(support, back, front, y, 14, 14, 11).slice(corner + 1, -corner);
+    return [...side, ...rear, ...side.slice(1).reverse().map(([x, h, z]): Point => [-x, h, z])];
+  }
+  return [
+    row(0, 103, 579, 139, 86), row(0, 108, 584, 144, 81), row(5, 109, 585, 145, 80),
+    row(96, 108, 575, 145, 80), row(193, 107, 565, 145, 80),
+    row(211, 107, 564, 145, 79), row(218, 109, 567, 145, 78),
+    row(234, 118, 586, 147, 75), row(280, 146, 633, 163, 58),
+    row(322, 172, 674, 178, 33), row(337, 181, 690, 183, 24),
+    row(343, 184, 694, 184, 20), row(348, 185, 695, 185, 17),
+    row(364, 185, 695, 185, 9), row(391, 185, 695, 185, 1),
+    row(405, 185, 695, 185, 0), row(409, 185, 695, 185, 0, 2),
+    row(410, 185, 695, 185, 0, 6), row(410, 185, 695, 185, 0, 10),
+  ];
+}
+
+// Arbo (DOCX 13 and 86). The narrow bead wraps around the round nose
+// and turns up the tank. The foot flares gently below the waist.
+function arboBase() {
+  function row(y: number, half: number, back: number, front: number, turn = 0, inset = 0) {
+    const ring = outline(y, half, back, front - inset, half - 13, half - 16, 11, 4);
+    const sides = sideReturns(ring, half, 0, y, inset, 130 + turn);
+    return arboRear(raisedBand(sides, Math.max(0, half - 178), corner + 4, 22));
+  }
+  return [
+    row(0, 140, 66, 608), row(0, 145, 61, 613), row(6, 145, 61, 613),
+    row(88, 138, 67, 605), row(155, 136, 68, 604), row(209, 137, 64, 607),
+    row(262, 143, 51, 620), row(300, 152, 34, 638), row(333, 163, 10, 656),
+    row(361, 172, 3, 672), row(377, 176, 1, 681, 18), row(381, 177, 0, 683, 21),
+    row(383, 178, 0, 684, 19), row(385, 181.5, 0, 689, 13),
+    row(388, 182.5, 0, 690, 7), row(393, 182.5, 0, 690, 2),
+    row(397, 182.5, 0, 690, 0, 1), row(400, 182.5, 0, 690, 0, 5), row(400, 182.5, 0, 690, 0, 9),
+  ];
+}
+
+// Keep matching spans on the rear of each ring. At the cap shelf this
+// edge becomes the inside of the bowed front wall.
+const arboRearSpans = 17;
+function arboRear(row: Ring) {
+  const mid = (row.length - 1) / 2;
+  const [half, y, z] = row[mid];
+  const rear: Ring = [];
+  for (let i = 1; i < arboRearSpans; i++) rear.push([half * (1 - 2 * i / arboRearSpans), y, z]);
+  return [...row.slice(0, mid + 1), ...rear, ...row.slice(mid + 1)];
+}
+
+// The plan shows a shallow bow across both the front wall and the cap.
+function arboTankCurve(row: Ring) {
+  for (const p of row) p[2] *= 1 - 0.07 * (p[0] / 182.5) ** 2;
+  return row;
+}
+
+// Skoda (DOCX 57, 87 and 90).
+function skodaBase() {
+  function row(y: number, half: number, back: number, front: number, turn = 0, inset = 0) {
+    const t = Math.min(1, Math.max(0, (y - 150) / 205));
+    const ring = outline(y, half, back, front - inset, 43 + 48 * t, 40 + 32 * t, 11, 6 + 6 * t);
+    return raisedBand(sideReturns(ring, half, 0, y, inset, 133 + turn), Math.max(0, half - 171), corner + 4);
+  }
+  return [
+    row(0, 116, 58, 586), row(0, 121, 53, 591), row(5, 122, 52, 592),
+    row(74, 121, 54, 590), row(143, 122, 53, 589), row(182, 123, 51, 592),
+    row(217, 127, 47, 602), row(254, 137, 35, 618), row(297, 155, 20, 638),
+    row(327, 166, 8, 649, 12), row(343, 170, 4, 654, 37),
+    row(347, 171, 3, 655, 39), row(351, 173, 2, 656, 30),
+    row(355, 176, 1, 657, 21), row(362, 177.5, 0, 658, 12),
+    row(376, 177.5, 0, 660, 4), row(391, 177.5, 0, 660, 0),
+    row(397, 177.5, 0, 660, 0, 1), row(400, 177.5, 0, 660, 0, 6), row(400, 177.5, 0, 660, 0, 10),
+  ];
+}
+
+// DOCX 58 and 38. The rear upright ends flush at the floor. The groove
+// runs up its front edge, then widens into the recess under the rim.
+function selonBase() {
+  function row(y: number, width: number, front: number, waist: number, support: number, back: number, inset = 0) {
+    const t = Math.max(0, Math.min(1, (y - 195) / 137));
+    const half = width - inset;
+    const ring = outline(y, half, back, front - inset, 41 + 64 * t, 38 + 57 * t, 12, 10 + 9 * t);
+    const side = ring.slice(0, corner + 1);
+    // The underside slopes back towards the tank as the bowl widens.
+    // Soften both ends of the recess without rounding off the vertical rib.
+    const shoulder = 358 - 56 * t;
+    const slope = half - waist;
+    const step = support - waist;
+    // Leave room for the fillet where the cistern rises from the deck.
+    const offset = 28 * Math.max(0, Math.min(1, (y - 344) / 47));
+    side.push(
+      [half, y, shoulder + 60], [half, y, shoulder + 18],
+      [half - slope * 0.04, y, shoulder + 8], [half - slope * 0.18, y, shoulder + 2],
+      [waist + slope * 0.19, y, shoulder - 3], [waist + slope * 0.04, y, shoulder - 9],
+      [waist, y, shoulder - 21], [waist, y, 188 + offset],
+      [waist + step * 0.05, y, 179 + offset], [waist + step * 0.19, y, 174 + offset],
+      [support - step * 0.17, y, 171 + offset], [support - step * 0.04, y, 166 + offset],
+      [support, y, 159], [support, y, 146],
+    );
+    const rear = wallOutline(support, back, front, y, 30, 30, 12).slice(corner + 1, -corner);
+    return [...side, ...rear, ...side.slice(1).reverse().map(([x, h, z]): Point => [-x, h, z])];
+  }
+  return [
+    row(0, 122, 578, 122, 143, 84), row(0, 128, 584, 128, 149, 79),
+    row(7, 128, 584, 128, 149, 79), row(72, 125, 578, 125, 149, 78),
+    row(147, 122, 571, 122, 149, 74), row(186, 120, 567, 120, 150, 68),
+    row(196, 120, 567, 120, 151, 65), row(205, 121, 573, 120, 152, 62),
+    row(229, 129, 599, 120, 157, 53), row(272, 147, 646, 120, 167, 30),
+    row(309, 163, 680, 120, 177, 10), row(326, 168, 690, 120, 180, 3),
+    row(332, 170, 693, 123, 180, 1), row(334, 172, 694, 131, 180, 0),
+    row(335, 176, 697, 170, 180, 0), row(338, 180, 700, 180, 180, 0),
+    row(344, 180, 700, 180, 180, 0), row(391, 180, 700, 180, 180, 0),
+    row(398, 180, 700, 180, 180, 0, 1), row(400, 180, 700, 175, 180, 0, 5),
+    row(400, 180, 700, 170, 180, 0, 10),
+  ];
 }
 
 // DOCX 40 and 80. The foot draws in gently before the bowl flares out.
@@ -170,21 +323,33 @@ function sponoBase() {
 
 // The front wall rises past the removable cap. Turn the rear of the
 // casting forward at the cap seat, leaving the front face uninterrupted.
-function sponoTank(height: number, depth: number) {
-  const row = (y: number, half: number, back: number, front = depth, radius = 10, rear = 11) =>
-    wallOutline(half, back, front, y, radius, radius, rear);
+function insetCapTank(height: number, profile: Profile) {
+  const { rim, tankDepth: depth } = profile;
+  const skoda = profile === onePieceProfiles.skoda;
+  const arbo = profile === onePieceProfiles.arbo;
+  const width = arbo ? 182.5 : skoda ? 177.5 : 176;
+  const root = arbo || skoda ? width : 177;
+  const row = (y: number, half: number, back: number, front = depth, radius = 10, rear = 11) => {
+    if (arbo) {
+      const setback = 13 * Math.min(1, (y - rim) / (height - rim - 28));
+      const ring = wallOutline(half, back < 10 ? back + setback : back, front, y, radius, radius, rear);
+      return arboTankCurve(arboRear(raisedBand(ring, back < 10 ? 4.5 : 0, corner, 22)));
+    }
+    const ring = wallOutline(half, back, front, y, radius, radius, rear);
+    return skoda ? raisedBand(ring, back < 10 ? 6.5 : 0) : ring;
+  };
   return [
-    row(420, 177, 0, depth + 14, 24), row(421, 177, 0, depth + 8, 18),
-    row(424, 177, 0, depth + 3, 13), row(430, 176, 0, depth + 0.5, 10.5),
-    row(438, 176, 0), row(height - 28, 176, 0), row(height - 23, 176, 0),
-    row(height - 21, 176, 1), row(height - 20, 176, 4),
-    row(height - 19.7, 176, depth - 19, depth, 10, 5),
-    row(height - 19, 176, depth - 16, depth, 10, 4),
-    row(height - 16, 176, depth - 15, depth, 10, 3),
-    row(height - 5, 176, depth - 15, depth, 10, 3),
-    row(height - 2, 176, depth - 14, depth, 10, 2),
-    row(height, 174, depth - 12, depth - 2, 7, 1),
-    row(height, 173, depth - 11, depth - 3, 6, 1),
+    row(rim, root, 0, depth + 14, skoda ? 26 : 24), row(rim + 1, root, 0, depth + 8, 18),
+    row(rim + 4, root, 0, depth + 3, 13), row(rim + 10, width, 0, depth + 0.5, 10.5),
+    row(rim + 18, width, 0), row(height - 28, width, 0), row(height - 23, width, 0),
+    row(height - 21, width, 1), row(height - 20, width, 4),
+    row(height - capShelfDrop, width, depth - 19, depth, 10, 5),
+    row(height - 19, width, depth - 16, depth, 10, 4),
+    row(height - 16, width, depth - 15, depth, 10, 3),
+    row(height - 5, width, depth - 15, depth, 10, 3),
+    row(height - 2, width, depth - 14, depth, 10, 2),
+    row(height, width - 2, depth - 12, depth - 2, 7, 1),
+    row(height, width - 3, depth - 11, depth - 3, 6, 1),
   ];
 }
 
@@ -318,24 +483,42 @@ function casting(shell: Shell, profile: Profile, half: number, height: number) {
   const { rim, tankDepth } = profile;
   const mounting: number[][] = [];
   const casio = profile === onePieceProfiles.casio;
-  const base = casio ? casioCasting(shell, profile.base(), mounting) : sweep(shell, profile.base(), () => 1, 4);
+  const arbo = profile === onePieceProfiles.arbo;
+  // Occlusion just under the thin overhang, fading out at the tank.
+  const shade = ([, y, z]: Point) => arbo
+    ? 1 - 0.36 * Math.max(0, 1 - Math.abs(y - 382) / 5) * Math.min(1, Math.max(0, (z - 120) / 40))
+    : 1;
+  const base = casio ? casioCasting(shell, profile.base(), mounting) : sweep(shell, profile.base(), shade, 4);
 
   // The rear arc begins at the last straight point on the right side.
   // Complete the section with the front wall, then lift it to the cap.
   const simon = profile === onePieceProfiles.simon;
-  const seam = corner + (simon ? 8 : 4);
+  const selon = profile === onePieceProfiles.selon;
+  const niyon = profile === onePieceProfiles.niyon;
+  const seam = corner + (selon ? 14 : niyon ? 10 : simon ? 8 : 4);
   const rear = base.end.slice(seam, -seam + 1);
   const square = profile === onePieceProfiles.dream || profile === onePieceProfiles.selenza;
-  const joint = height - (profile === onePieceProfiles.selenza ? 41 : 19);
-  const tank = (y: number, front: number, inset = 0) => casio
-    ? wallOutline(half - 5 * Math.min(1, (y - rim) / 14) - inset, inset, front - inset, y, 14 - inset, front - 144 - inset, 11 - inset)
-    : simon
-    ? wallOutline(half - inset, inset, front - inset, y, 19 - inset, front - 137 - inset, 12 - inset)
-    : wallOutline(half - inset, inset, front - inset, y,
-      (square ? 14 : 34) - inset, front - (square ? 161 : 110) - inset, (square ? 10 : 21) - inset);
-  const rows = profile === onePieceProfiles.spono ? sponoTank(height, tankDepth) : [
+  const upright = niyon ? 428 : 423;
+  const joint = height - (niyon ? 44 : profile === onePieceProfiles.selenza || selon ? 41 : 19);
+  const tank = (y: number, front: number, inset = 0) => {
+    if (niyon) {
+      // Both sides and the face lean in slightly towards the cap.
+      const taper = Math.max(0, (y - upright) / (joint - upright));
+      return wallOutline(half - 10 * taper - inset, inset, front - 12 * taper - inset, y,
+        14 - inset, front - 157 - inset, 11 - inset);
+    }
+    const width = half - inset - (casio ? 5 * Math.min(1, (y - rim) / 14) : 0);
+    const section = (radius: number, side: number, rear: number) =>
+      wallOutline(width, inset, front - inset, y, radius - inset, front - side - inset, rear - inset);
+    if (selon) return section(18, 146, 12);
+    if (casio) return section(14, 144, 11);
+    if (simon) return section(19, 137, 12);
+    return square ? section(14, 161, 10) : section(34, 110, 21);
+  };
+  const hollow = profile === onePieceProfiles.skoda || arbo;
+  const rows = profile === onePieceProfiles.spono || hollow ? insetCapTank(height, profile) : [
     tank(rim, tankDepth + 17), tank(rim + 0.6, tankDepth + 11), tank(rim + 3, tankDepth + 6),
-    tank(rim + 7, tankDepth + 2), tank(rim + 14, tankDepth), tank(423, tankDepth),
+    tank(rim + 7, tankDepth + 2), tank(rim + 14, tankDepth), tank(upright, tankDepth),
     tank(joint - 13, tankDepth), tank(joint - 4, tankDepth), tank(joint - 1, tankDepth, 1),
     tank(joint, tankDepth, 3), tank(joint, tankDepth, 6),
   ];
@@ -344,7 +527,22 @@ function casting(shell: Shell, profile: Profile, half: number, height: number) {
   let loop = [...face, ...rear.slice(1, -1)];
   for (const row of rows.slice(1)) {
     const next = shell.ring([...row.slice(-corner), ...row.slice(0, -corner)]);
-    shell.join(loop, next);
+    if (hollow && row[0][1] === height - capShelfDrop) {
+      // The cap rests on a hollow cistern. Open the long rear span as it
+      // turns over the top, then return the walls inside the casting.
+      const spans = arbo ? arboRearSpans : 1;
+      const first = corner + (loop.length - spans) / 2;
+      const end = first + spans;
+      shell.join(loop, next, i => i >= first && i < end);
+      const cavity = (drop: number, inset: number) =>
+        wallOutline(153 - inset, (arbo ? 24 : 15) + inset, tankDepth - 31 - inset, height - drop, 10, 10, 10);
+      const tank = sweep(shell, [cavity(20, 0), cavity(23, 1), cavity(240, 1), cavity(260, 5)],
+        ([, y]) => Math.max(0.04, (y - height + 60) / 50));
+      shell.fill([...loop.slice(first, end + 1), ...next.slice(first, end + 1).reverse()], [tank.start]);
+      shell.fill(tank.end);
+    } else {
+      shell.join(loop, next);
+    }
     loop = next;
   }
   shell.fill(loop);
@@ -386,12 +584,30 @@ function ceramic(a: Ware, profile: Profile) {
   const asco = profile === onePieceProfiles.asco;
   const spono = profile === onePieceProfiles.spono;
   const casio = profile === onePieceProfiles.casio;
-  const washdown = asco || spono || casio;
+  const selon = profile === onePieceProfiles.selon;
+  const skoda = profile === onePieceProfiles.skoda;
+  const arbo = profile === onePieceProfiles.arbo;
+  const niyon = profile === onePieceProfiles.niyon;
+  const washdown = asco || spono || casio || selon || skoda || arbo || niyon;
   const radius = washdown ? 38 : 32;
   const pocket = selenza ? 460 : 400;
   const rear = selenza ? 350 : 270;
   const simon = profile === onePieceProfiles.simon;
   const bowl = (y: number, inset: number) => {
+    if (niyon) {
+      // A square nose with small corner radii and a much rounder back.
+      return sampleBowl(outline(y, 130 - inset, 307 + inset, 637 - inset, 17, 17, 63 - inset / 2, 1), pocket);
+    }
+    if (arbo) {
+      const half = 137.5 - inset;
+      return sampleBowl(outline(y, half, 297 + inset, 637 - inset, half - 6, half - 5, 65 - inset / 2, 4), pocket);
+    }
+    if (skoda) {
+      return sampleBowl(outline(y, 132.5 - inset, 266 + inset, 606 - inset, 60 - inset / 2, 48 - inset / 2, 77 - inset, 9), pocket);
+    }
+    if (selon) {
+      return sampleBowl(outline(y, 125 - inset, 296 + inset, 626 - inset, 56 - inset / 2, 47 - inset / 2, 82 - inset, 9), pocket);
+    }
     if (casio) {
       return sampleBowl(outline(y, 130 - inset, 255 + inset, 605 - inset, 68 - inset / 2, 50 - inset / 2, 44 - inset / 2, 12), pocket);
     }
@@ -411,15 +627,23 @@ function ceramic(a: Ware, profile: Profile) {
       : outline(y, 130 - inset, rear + inset, rear + opening - inset, 65 - inset / 2, 53 - inset / 2, 105 - inset, 13), pocket);
   };
   const throat = (y: number, rx: number, rz: number) => circle(0, y, pocket, rx, rz, 192);
-  const steep = dream || simon || casio;
+  const steep = dream || simon || casio || selon || arbo || niyon;
+  // Skoda has a short vertical lip, a recessed wash channel and a
+  // broad shelf running down to the pocket in the factory top view.
+  const basin = skoda ? [
+    bowl(366, 3), bowl(359, 4), bowl(356, 8), bowl(352, 0), bowl(343, -2),
+    bowl(318, 8), bowl(303, 21), bowl(295, 42), throat(288, 61, 78),
+  ] : [
+    bowl(357, steep ? 13 : 4), bowl(333, steep ? 34 : 18), bowl(310, steep ? 58 : 42),
+    throat(289, 67, 93),
+  ];
   const inner = sweep(s, [
     bowl(rim, -6), bowl(rim, -2), bowl(rim - 1, 0), bowl(rim - 4, 0), bowl(rim - 15, 0),
-    bowl(357, steep ? 13 : 4), bowl(333, steep ? 34 : 18), bowl(310, steep ? 58 : 42),
-    throat(289, 67, 93), throat(272, 48, 65), throat(249, washdown ? 41 : 37, 48),
+    ...basin, throat(272, 48, 65), throat(249, washdown ? 41 : 37, 48),
     throat(231, radius, radius), throat(218, radius, radius),
   ], ([, y]) => 0.045 + 0.955 * Math.min(1, (y - 218) / 165));
   const holes = [inner.start];
-  if (spono || casio) {
+  if (spono || casio || selon || skoda || arbo || niyon) {
     // Mounting sockets in the bare ceramic deck.
     for (const x of fixings) {
       const socket = (drop: number, r: number) => circle(x, rim - drop, axle + seatOffset(profile), r, r, 48);
@@ -432,7 +656,7 @@ function ceramic(a: Ware, profile: Profile) {
   s.fill(deck, holes);
   s.fill(foot, [trap(s, inner.end, pocket, radius), ...mounting], false);
   const body = s.geometry();
-  a.part("Ceramic_Body", body).setExtras({ rim_mm: rim, outlet_mm: outlet, opening_mm: [spono ? 265 : dream || asco ? 250 : 260, opening] });
+  a.part("Ceramic_Body", body).setExtras({ rim_mm: rim, outlet_mm: outlet, opening_mm: [arbo ? 275 : spono || skoda ? 265 : dream || asco || selon ? 250 : 260, opening] });
   const water = a.glaze("Water", "#add8de", 0.14).setAlphaMode("BLEND").setBaseColorFactor([0.46, 0.72, 0.78, 0.48]);
   a.part("Water", solid([throat(265, 44, 59), throat(266, 46, 62)]), water);
   return body;
@@ -458,6 +682,10 @@ function seat(a: Ware, profile: Profile) {
   const dream = profile === onePieceProfiles.dream;
   const edge = (y: number, i: number) => sides(outline(y, half - 2 - i, 255 + i, nose - 4 - i, lidRadius - 2 - i, lidDepth - 2 - i, 14 - i, bow - 1));
   const hole = (y: number, i: number) => {
+    if (profile === onePieceProfiles.niyon) return sides(outline(y, 122 - i, 320 + i, 625 - i, 22, 22, 57, 1));
+    if (profile === onePieceProfiles.arbo) return sides(outline(y, 129 - i, 339 + i, 653 - i, 120 - i, 118 - i, 56, 4));
+    if (profile === onePieceProfiles.skoda) return sides(outline(y, 124 - i, 309 + i, 614 - i, 57, 45, 68, 8));
+    if (profile === onePieceProfiles.selon) return sides(outline(y, 117 - i, 307 + i, 610 - i, 55, 46, 72, 9));
     if (profile === onePieceProfiles.casio) return sides(outline(y, 122 - i, 292 + i, 603 - i, 64, 48, 40, 10));
     if (profile === onePieceProfiles.spono) return sides(outline(y, 124 - i, 314 + i, 624 - i, 60, 45, 42, 10));
     if (profile === onePieceProfiles.asco) return sides(outline(y, 117 - i, 302 + i, 606 - i, 56, 49, 96, 10));
@@ -524,12 +752,30 @@ export async function writeOnePiece(file: string, a: Ware, slug: keyof typeof on
   const body = ceramic(a, profile);
   if (slug !== "metro" && slug !== "simon") {
     // Inbuilt jet below the rear lip of the bowl.
-    const rear = { casio: 261, spono: 272, asco: 280, dream: 282, kolar: 270, selenza: 350 }[slug];
+    const rear = { niyon: 314, arbo: 302, skoda: 268, selon: 301, casio: 261, spono: 272, asco: 280, dream: 282, kolar: 270, selenza: 350 }[slug];
     const nozzle = sleeve([[3, 0], [8, 0], [8, 6], [7, 8], [3, 8]]);
     a.part("Jet_Nozzle", nozzle.rotateX(Math.PI / 2).translate(0, 368, rear), a.chrome);
     a.part("Jet_Recess", disk(3, 1, 0, 0, 0).rotateX(Math.PI / 2).translate(0, 368, rear + 4), a.dark);
   }
-  if (slug === "casio") {
+  if (slug === "niyon") {
+    const cap = (drop: number, i: number) => {
+      const taper = 2 * (1 - drop / 43);
+      return wallOutline(175 - i - taper, i, 159 - i - taper, a.height - drop, 14 - i, 14 - i, 11 - i);
+    };
+    a.part("Cistern_Lid", solid([cap(43, 6), cap(43, 2), cap(41, 0), cap(5, 0), cap(0, 3), cap(0, 8)]));
+  } else if (slug === "skoda" || slug === "arbo") {
+    const s = new Shell();
+    const cap = (drop: number, i: number) => slug === "arbo"
+      ? arboTankCurve(wallOutline(178 - i, 13 + i, tankDepth - 17 - i, a.height - drop, 9 - i, 9 - i, 11 - i))
+      : wallOutline(173 - i, 1 + i, tankDepth - 17 - i, a.height - drop, 8 - i, 8 - i, 10 - i);
+    const outer = sweep(s, [cap(19, 5), cap(19, 1), cap(17, 0), cap(4, 0), cap(0, 3), cap(0, 6)]);
+    const hole = (drop: number, r: number) => circle(0, a.height - drop, tankDepth / 2, r, r, 64);
+    const socket = sweep(s, [hole(0, 32), hole(0, 31), hole(2, 30), hole(17, 30), hole(19, 32)],
+      ([, y]) => Math.max(0.05, 1 - (a.height - y) / 13));
+    s.fill(outer.end, [socket.start]);
+    s.fill(outer.start, [socket.end], false);
+    a.part("Cistern_Lid", s.geometry());
+  } else if (slug === "casio") {
     const lid = (drop: number, i: number) => wallOutline(171 - i, i, tankDepth - i, a.height - drop, 14 - i, 15 - i, 11 - i);
     a.part("Cistern_Lid", solid([lid(18, 5), lid(18, 1), lid(16, 0), lid(4, 0), lid(0, 3), lid(0, 8)]));
   } else if (slug === "spono") {
@@ -538,8 +784,10 @@ export async function writeOnePiece(file: string, a: Ware, slug: keyof typeof on
   } else if (slug === "simon") {
     const lid = (drop: number, i: number) => wallOutline(170 - i, i, tankDepth - i, a.height - drop, 19 - i, 23 - i, 12 - i);
     a.part("Cistern_Lid", solid([lid(18, 5), lid(18, 1), lid(16, 0), lid(4, 0), lid(0, 3), lid(0, 8)]));
-  } else if (slug === "selenza") {
-    const lid = (drop: number, i: number) => wallOutline(175 - i, i, tankDepth - i, a.height - drop, 14 - i, 16 - i, 10 - i);
+  } else if (slug === "selenza" || slug === "selon") {
+    const lid = (drop: number, i: number) => slug === "selon"
+      ? wallOutline(180 - i, i, tankDepth - i, a.height - drop, 18 - i, 19 - i, 12 - i)
+      : wallOutline(175 - i, i, tankDepth - i, a.height - drop, 14 - i, 16 - i, 10 - i);
     a.part("Cistern_Lid", solid([lid(40, 6), lid(40, 2), lid(38, 0), lid(4, 0), lid(0, 3), lid(0, 8)]));
   } else {
     const cap = (drop: number, i: number) => slug === "dream"
@@ -548,7 +796,7 @@ export async function writeOnePiece(file: string, a: Ware, slug: keyof typeof on
     a.part("Cistern_Lid", solid([cap(18, 5), cap(18, 1), cap(16, 0), cap(4, 0), cap(0, 3), cap(0, 8)]));
   }
   seat(a, profile);
-  const stampDrop = slug === "selenza" ? 64 : slug === "asco" ? 41 : 46;
+  const stampDrop = slug === "niyon" ? 71 : slug === "selenza" || slug === "selon" ? 64 : slug === "asco" ? 41 : 46;
   const ink = await stamp(a.doc, a.root, body, [0, a.height - stampDrop, tankDepth], "front", 75);
   ink.setBaseColorFactor([0, 0, 0, 1]);
   return a.save(file);

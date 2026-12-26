@@ -9,10 +9,6 @@ import { onePieceProfiles, writeOnePiece } from "./one-piece.mjs";
 // setbacks, waist elevation, band thickness. Plan radii are half-span ratios.
 type Profile = [number, number, number, number, number, number, number, number];
 const profiles: Record<string, Profile> = {
-  selon: [370, 144, 0.44, 0.62, 81, 94, 191, 45],
-  skoda: [370, 142, 0.66, 0.68, 75, 68, 165, 22],
-  arbo: [369, 149, 0.94, 0.76, 84, 60, 161, 19],
-  niyon: [379, 143, 0.105, 0.58, 81, 110, 189, 67],
   sonet: [380, 137, 0.73, 0.59, 70, 84, 177, 53],
   "baby-one-piece": [260, 112, 0.97, 0.49, 60, 73, 112, 31],
   onix: [369, 142, 0.95, 0.88, 46, 53, 172, 10],
@@ -76,29 +72,15 @@ type Assembly = ReturnType<typeof assembly>;
 function exterior(c: Assembly) {
   const { w, d, id, rim, radius, wall, hood, baby } = c;
   const [, , , foot, rear, inset, waist, band] = profiles[id];
-  const ledge = id === "selon";
-  const skirt = id === "niyon" || id === "sonet";
+  const skirt = id === "sonet";
   const rearR = wall ? 0.08 : 0.14;
   const side = (y: number, width: number, back: number, tip: number, f = radius, r = rearR) => {
-    const loop = plan(width * w, back, d - tip, y, f, r, ledge ? 22 : skirt || id === "afon" ? 14 : 6);
+    const loop = plan(width * w, back, d - tip, y, f, r, skirt || id === "afon" ? 14 : 6);
+    if (!skirt) return loop;
     for (const q of loop) {
       const [, , z] = q;
-      const taper = smooth((z - 72) / 61) * smooth((d - z) / 105);
-      if (ledge && y <= last - 6) {
-        // The forward bowl projects beyond a flat pedestal. Narrow the
-        // side below the apron and leave a straight return at the back.
-        const rib = 1 - smooth((z - rear - 65) / 23);
-        const shelf = smooth((z - 292 - (last - y) * 0.38) / 64);
-        const roll = smooth((y - waist) / (last - waist));
-        const base = foot + 0.145 * rib - 0.08 * (1 - rib);
-        const under = base + (width - base) * shelf + 0.08 * rib;
-        q[0] *= (y < 18 ? base + width - foot : base + (under - base) * roll) / width;
-      }
-      if (skirt) {
-        const gutter = smooth((z - rear - 46) / 18) * smooth((375 - z) / 72) * smooth((last - 12 - y) / 58) * smooth((y - 14) / 22);
-        q[0] *= 1 + 0.25 * (1 - smooth((z - rear - 43) / 28)) * (1 - smooth((y - waist) / 92)) - 0.14 * gutter;
-      }
-      if (["skoda", "arbo"].includes(id)) q[0] *= 1 - 0.038 * taper * Math.sin((Math.PI * y) / rim);
+      const gutter = smooth((z - rear - 46) / 18) * smooth((375 - z) / 72) * smooth((last - 12 - y) / 58) * smooth((y - 14) / 22);
+      q[0] *= 1 + 0.25 * (1 - smooth((z - rear - 43) / 28)) * (1 - smooth((y - waist) / 92)) - 0.14 * gutter;
     }
     return loop;
   };
@@ -132,20 +114,6 @@ function exterior(c: Assembly) {
       side(109, 0.93, 0, inset * 0.38),
       side(254, 0.993, 0, 4),
     );
-  } else if (ledge) {
-    rows.push(
-      side(0, foot - 0.025, rear + 4, inset + 6),
-      side(0, foot, rear, inset),
-      side(9, foot, rear, inset),
-      side(16, foot, rear, inset + 3),
-      side(waist - 14, foot, rear, inset + 4),
-      side(waist, foot, rear, inset + 4),
-      side(waist + 6, foot + 0.035, rear, inset - 1),
-      side(last - 54, 0.86, 24, 46),
-      side(last - 12, 0.935, 7, 16),
-      side(last - 7, 0.94, 6, 15),
-      side(last - 5, 0.96, 4, 11),
-    );
   } else if (baby) {
     rows.push(
       side(0, 0.53, 65, 68),
@@ -160,11 +128,10 @@ function exterior(c: Assembly) {
     );
   } else {
     rows.push(side(0, foot - 0.025, rear + 4, inset + 6), side(0, foot, rear, inset), side(12, foot, rear, inset));
-    const curved = ["arbo", "skoda"].includes(id);
     const full = hood || id === "onix";
     rows.push(
-      side(waist * 0.66, foot + (full ? 0.065 : curved ? -0.035 : 0), rear, inset + (curved ? 13 : full ? -15 : 1)),
-      side(waist, foot + (full ? 0.095 : 0), rear, inset + (curved ? 15 : full ? -21 : 0)),
+      side(waist * 0.66, foot + (full ? 0.065 : 0), rear, inset + (full ? -15 : 1)),
+      side(waist, foot + (full ? 0.095 : 0), rear, inset + (full ? -21 : 0)),
       side(waist + (last - waist) * 0.46, full ? 0.982 : foot + (1 - foot) * 0.32, rear * 0.68, inset * (full ? 0.31 : 0.66)),
       side(last - 28, 0.958, 6, 17),
       side(last - 7, 0.988, 0, 3),
@@ -426,11 +393,11 @@ function flushButtons(a: Ware, b: Node, height: number, z: number, r: number) {
 async function cistern(c: Assembly, height: number) {
   const { a, root, id, tank, w, rim, china, baby, hood, accent } = c;
   const b = a.group("Cistern", 0, 0, 0, root);
-  const bevel = id === "niyon" ? 0.14 : hood ? 0.88 : baby ? 0.8 : 0.28;
+  const bevel = hood ? 0.88 : baby ? 0.8 : 0.28;
   const tw = w * (hood ? 0.91 : 0.972);
   const cap = height - (id === "sonet" ? 32 : 24);
   const row = (y: number, front: number, width: number, i = 0) => plan(tw * width - 2 * i, i, front - i, y, bevel, bevel);
-  const lip = tank - (id === "selon" || id === "niyon" ? 13 : 5);
+  const lip = tank - 5;
   const rows = hood
     ? [
         row(rim - 7, tank + 30, 1),
