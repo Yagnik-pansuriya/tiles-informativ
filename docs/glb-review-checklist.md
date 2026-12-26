@@ -1,6 +1,6 @@
 # GLB review checklist
 
-**26 of 51 individual checks passed** · 25 remaining · Next **27 · Dream**.
+**29 of 51 individual checks passed** · 22 remaining · Next **30 · Asco**.
 
 Follow the order of the [catalogue comparison](catalogue-review.pdf). The [DOCX image index](catalogue-models.md#reference-checklist) groups the original notes by product family. Some notes apply to several models. The six archived accessories are outside the public 3D catalogue.
 
@@ -38,6 +38,9 @@ The viewer links open the local files in `storage/exports`. Record **Approved** 
 | 24 · Fine | [GLB](../public/catalogue/models/fine.glb) | Approved | Revision 2 approved with the rounded shoulder and shorter base requested in DOCX 42. The model height is estimated at 255 mm from the photo in DOCX 48. The drawing lists 360 mm. [Photo comparison](fine-comparison.webp) · [Outline](fine-outline.webp). |
 | 25 · Metro | [Compare](../storage/exports/metro/metro-viewer.html) | Pending | Select **Outline** to compare the tapered pedestal and raised rear edge of the lid. Select **Hinge** and move the lid slider to check the seat gap and tank clearance marked in DOCX 60 and 70. [Photo comparison](metro-comparison.webp) · [Outline](metro-outline.webp) · [Open lid](metro-lid.webp). |
 | 26 · Kolar | [Compare](../storage/exports/kolar/kolar-viewer.html) | Pending | Use **Outline** to compare the curved neck and rounded foot with the wide photo. Select **Neck · DOCX 11** and **Foot · DOCX 2** to review the marked areas from the side and front. [Photo comparison](kolar-comparison.webp) · [Outline](kolar-outline.webp) · [Open lid](kolar-lid.webp). |
+| 27 · Dream | [Compare](../storage/exports/dream/dream-viewer.html) | Pending | Select **Shoulder · DOCX 36** to compare the upright front of the foot and the slope under the bowl. Use **Outline** on the wide photo to check the seat and tank. [Photo comparison](dream-comparison.webp) · [Outline](dream-outline.webp) · [Side view](dream-shoulder.webp) · [Open lid](dream-lid.webp). |
+| 28 · Selenza | [Compare](../storage/exports/selenza/selenza-viewer.html) | Pending | Revision 2 brings the waist forward and straightens the lower front. Select **Outline** on **Factory photo · DOCX 77** and switch between revisions to check the curve. [Front outline](selenza-front.webp) · [Photo comparison](selenza-comparison.webp) · [Outline](selenza-outline.webp) · [Factory comparison](selenza-factory.webp) · [Open lid](selenza-lid.webp). |
+| 29 · Simon | [Compare](../storage/exports/simon/simon-viewer.html) | Pending | Choose **Factory photo · DOCX 26** for the bare ceramic side view. Compare the base lip, tank, upper band and rear recess with **Marked areas · DOCX 92**. [Factory comparison](simon-factory.webp) · [Photo comparison](simon-comparison.webp) · [Outline](simon-outline.webp) · [Open lid](simon-lid.webp). |
 
 ## Individual checks
 
@@ -83,9 +86,9 @@ Use the first open box as the next model. For each product, compare the GLB with
 
 - [x] 25 · [Metro](../public/catalogue/models/metro.glb) · DOCX 60 and 70. Checked the 675 × 360 × 750 mm body, 400 mm rim, 260 × 350 mm bowl opening, 220 mm floor outlet offset, 160 mm fixing centres, 4 mm seat gap and 98° lid travel. [Product drawing](../public/catalogue/products/metro/drawing.webp).
 - [x] 26 · [Kolar](../public/catalogue/models/kolar.glb) · DOCX 11 and 2, plus shared seat notes 60 and 70. Checked the 670 × 360 × 750 mm body, 395 mm rim, 260 × 345 mm bowl opening, 220 mm floor outlet offset, 160 mm fixing centres, 4 mm seat gap and 98° lid travel. [Product drawing](../public/catalogue/products/kolar/drawing.webp).
-- [ ] 27 · [Dream](../public/catalogue/models/dream.glb) · Narrow foot and a distinct shoulder below the seat.
-- [ ] 28 · [Selenza](../public/catalogue/models/selenza.glb) · Tapered waist and revised side outline.
-- [ ] 29 · [Simon](../public/catalogue/models/simon.glb) · Thinner base lip, rear recess and slimmer tank.
+- [x] 27 · [Dream](../public/catalogue/models/dream.glb) · DOCX 36 and shared seat notes 60 and 70. Checked the 665 × 350 × 740 mm body, 400 mm rim, 250 × 350 mm bowl opening, 220 mm floor outlet offset, 160 mm fixing centres, 4 mm seat gap and 98° lid travel. [Product drawing](../public/catalogue/products/dream/drawing.webp).
+- [x] 28 · [Selenza](../public/catalogue/models/selenza.glb) · DOCX 77 and 34, plus shared seat notes 60 and 70. Revision 2 checks the shallower front curve at six heights, the 750 × 350 × 750 mm body, 395 mm rim, 260 × 345 mm bowl opening, 220 mm floor outlet offset, 160 mm fixing centres, 4 mm seat gap and 98° lid travel. [Product drawing](../public/catalogue/products/selenza/drawing.webp).
+- [x] 29 · [Simon](../public/catalogue/models/simon.glb) · DOCX 26 and 92, plus shared seat notes 60 and 70. Checked the 665 × 340 × 730 mm body, 400 mm rim, 220 mm floor outlet offset, 160 mm fixing centres, 4 mm seat gap and 98° lid travel. The [drawing](../public/catalogue/products/simon/drawing.webp) appears to swap the opening dimensions. The model uses 260 mm across and 340 mm front to back.
 - [ ] 30 · [Asco](../public/catalogue/models/asco.glb) · Straight outer walls and a wide, squared foot.
 - [ ] 31 · [Spono](../public/catalogue/models/spono.glb) · Tapered base, rounded corners and high tank.
 - [ ] 32 · [Casio](../public/catalogue/models/casio.glb) · Recessed side panel below the bowl.

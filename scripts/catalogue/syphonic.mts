@@ -3,20 +3,23 @@ import { blend, disk, roundRect, sleeve, solid, stamp, sweep, type Ware } from "
 import { circle, roundedRectangle, sampleBowl, Shell, type Point, type Ring } from "./profile.mjs";
 import { wallOutline } from "./wall-basin.mjs";
 
-// Both one-piece castings have a continuous ceramic shell and the same
+// These one-piece castings have a continuous ceramic shell and the same
 // seat hardware. The foot, bowl, cistern and lid profiles differ.
-const profiles = {
+export const syphonicProfiles = {
+  simon: { base: simonBase, rim: 400, tankDepth: 160, opening: 340, nose: 665, lidRadius: 155, lidDepth: 152, bow: 9, lift: 37 },
+  selenza: { base: selenzaBase, rim: 395, tankDepth: 194, opening: 345, nose: 750, lidRadius: 93, lidDepth: 70, bow: 12, lift: 43 },
+  dream: { base: dreamBase, rim: 400, tankDepth: 178, opening: 350, nose: 665, lidRadius: 76, lidDepth: 61, bow: 7, lift: 35 },
   metro: { base: metroBase, rim: 400, tankDepth: 150, opening: 350, nose: 675, lidRadius: 96, lidDepth: 76, bow: 18, lift: 34 },
   kolar: { base: kolarBase, rim: 395, tankDepth: 162, opening: 345, nose: 670, lidRadius: 111, lidDepth: 81, bow: 12, lift: 44 },
 };
-type Profile = (typeof profiles)[keyof typeof profiles];
+type Profile = (typeof syphonicProfiles)[keyof typeof syphonicProfiles];
 const axle = 242;
 const pivotHeight = 419;
 const outlet = 220;
 const fixings = [-80, 80];
 // wallOutline samples each front half with 12 straight and 32 curved spans.
 const corner = 44;
-const seam = corner + 4;
+
 
 // Shallow bow between the two broad front corners. The straight returns
 // on either side run all the way back to the cistern.
@@ -33,10 +36,10 @@ function pedestal(y: number, half: number, back: number, front: number, inset = 
   return sideReturns(row, half, back, y, inset);
 }
 
-function sideReturns(row: Ring, half: number, back: number, y: number, inset: number) {
+function sideReturns(row: Ring, half: number, back: number, y: number, inset: number, tankSide = 110) {
   const side = row.slice(0, corner + 1);
   for (const p of side) p[0] *= (half - inset) / half;
-  side.push([half - inset, y, side[corner][2] - 10], [half - inset, y, 220 + back], [half, y, 161 + back], [half, y, 110 + back]);
+  side.push([half - inset, y, side[corner][2] - 10], [half - inset, y, 220 + back], [half, y, (tankSide + 212) / 2 + back], [half, y, tankSide + back]);
   return [...side, ...row.slice(corner + 1, -corner), ...side.slice(1).reverse().map(([x, h, z]): Point => [-x, h, z])];
 }
 
@@ -70,22 +73,107 @@ function kolarBase() {
   ];
 }
 
-function casting(shell: Shell, profile: Profile) {
+// DOCX 36 shows a diagonal shoulder. Lift the rear of each section
+// independently so the break rises toward the tank along both flanks.
+function dreamBase() {
+  function row(y: number, rearY: number, half: number, back: number, front: number, inset = 0) {
+    const t = Math.max(0, (front - 526) / 139);
+    const ring = outline(y, half, back, front - inset, 59 + 17 * t, 47 + 14 * t, 10, 5 + 2 * t);
+    const section = sideReturns(ring, half, back, y, inset, 161);
+    for (const p of section) {
+      const fraction = Math.max(0, (front - 38 - p[2]) / (front - 38 - back));
+      p[1] += (rearY - y) * fraction;
+    }
+    return section;
+  }
+  return [
+    row(0, 0, 114, 51, 520), row(0, 0, 120, 45, 526), row(9, 9, 120, 45, 526),
+    row(86, 128, 120, 45, 526), row(167, 228, 120, 44, 526),
+    row(195, 272, 120, 40, 526), row(216, 306, 120, 33, 526),
+    row(230, 324, 122, 26, 529), row(245, 333, 126, 21, 546),
+    row(275, 347, 137, 11, 576), row(338, 369, 159, 2, 632),
+    row(379, 389, 172, 0, 660), row(388, 393, 175, 0, 665),
+    row(394, 396, 175, 0, 665), row(399, 399, 175, 0, 665, 2),
+    row(400, 400, 175, 0, 665, 6), row(400, 400, 175, 0, 665, 10),
+  ];
+}
+
+// DOCX 77 and 34. The lower front is nearly upright. Its shallow
+// waist blends into a long slope, with a shorter roll over the nose.
+function selenzaBase() {
+  function row(y: number, half: number, back: number, front: number, inset = 0) {
+    const t = Math.max(0, Math.min(1, (y - 175) / 201));
+    const ring = outline(y, half, back, front - inset, 46 + 47 * t, 48 + 22 * t, 10, 5 + 7 * t);
+    return sideReturns(ring, half, back, y, inset, 161);
+  }
+  return [
+    row(0, 127, 127, 650), row(0, 134, 122, 663), row(12, 134, 122, 663),
+    row(70, 131, 120, 657), row(140, 126, 107, 650), row(175, 123, 97, 646),
+    row(198, 123, 88, 648), row(220, 126, 79, 659), row(249, 133, 66, 679),
+    row(276, 143, 52, 699), row(304, 154, 32, 717), row(327, 164, 12, 730),
+    row(349, 171, 1, 740), row(368, 174, 0, 746), row(382, 175, 0, 749),
+    row(389, 175, 0, 750), row(393, 175, 0, 750, 1), row(395, 175, 0, 750, 5),
+    row(395, 175, 0, 750, 10),
+  ];
+}
+
+// DOCX 26 and 92. A full-height rear support stands proud of the
+// pedestal. The return between them continues down to the rolled foot.
+function simonBase() {
+  function row(y: number, width: number, front: number, support: number, back: number, inset = 0) {
+    const t = Math.max(0, Math.min(1, (y - 215) / 160));
+    const half = width - inset;
+    const ring = outline(y, half, back, front - inset, half - 13, half - 10, 12, 6 + 3 * t);
+    const side = ring.slice(0, corner + 1);
+    // Round both corners of the step. The recess dies out under the rim.
+    const ledge = support - half;
+    side.push(
+      [half, y, 228], [half, y, 190], [half + 0.04 * ledge, y, 183],
+      [half + 0.17 * ledge, y, 179], [support - 0.17 * ledge, y, 177],
+      [support - 0.04 * ledge, y, 173], [support, y, 166], [support, y, 137],
+    );
+    const rear = wallOutline(support, back, front, y, 30, 30, 12).slice(corner + 1, -corner);
+    return [...side, ...rear, ...side.slice(1).reverse().map(([x, h, z]): Point => [-x, h, z])];
+  }
+  return [
+    row(0, 124, 568, 141, 93), row(0, 131, 577, 145, 89),
+    row(5, 132, 578, 145, 89), row(14, 131, 577, 145, 89),
+    row(21, 125, 571, 145, 89), row(23, 114, 558, 145, 89),
+    row(26, 110, 554, 145, 89), row(34, 109, 552, 145, 89),
+    row(105, 105, 546, 145, 87), row(190, 102, 539, 145, 78),
+    row(215, 102, 537, 145, 71), row(222, 103, 538, 145, 68),
+    row(231, 107, 545, 146, 64), row(282, 127, 587, 154, 43),
+    row(312, 139, 611, 160, 19), row(328, 145, 624, 163, 4),
+    row(348, 153, 639, 166, 1), row(372, 161, 657, 169, 0),
+    row(375, 165, 662, 170, 0), row(377, 170, 665, 170, 0),
+    row(381, 170, 665, 170, 0), row(395, 170, 665, 170, 0),
+    row(399, 170, 665, 170, 0, 2), row(400, 170, 665, 170, 0, 5),
+    row(400, 170, 665, 170, 0, 10),
+  ];
+}
+
+function casting(shell: Shell, profile: Profile, half: number, height: number) {
   const { rim, tankDepth } = profile;
   const base = sweep(shell, profile.base(), () => 1, 4);
 
   // The rear arc begins at the last straight point on the right side.
   // Complete the section with the front wall, then lift it to the cap.
+  const simon = profile === syphonicProfiles.simon;
+  const seam = corner + (simon ? 8 : 4);
   const rear = base.end.slice(seam, -seam + 1);
-  const tank = (y: number, front: number, inset = 0) =>
-    wallOutline(180 - inset, inset, front - inset, y, 34 - inset, front - 110 - inset, 21 - inset);
+  const square = profile === syphonicProfiles.dream || profile === syphonicProfiles.selenza;
+  const joint = height - (profile === syphonicProfiles.selenza ? 41 : 19);
+  const tank = (y: number, front: number, inset = 0) => simon
+    ? wallOutline(half - inset, inset, front - inset, y, 19 - inset, front - 137 - inset, 12 - inset)
+    : wallOutline(half - inset, inset, front - inset, y,
+      (square ? 14 : 34) - inset, front - (square ? 161 : 110) - inset, (square ? 10 : 21) - inset);
   const start = tank(rim, tankDepth + 17);
   const face = [rear.at(-1)!, ...shell.ring([...start.slice(1 - corner), ...start.slice(0, corner)]), rear[0]];
   let loop = [...face, ...rear.slice(1, -1)];
   for (const row of [
     tank(rim + 0.6, tankDepth + 11), tank(rim + 3, tankDepth + 6), tank(rim + 7, tankDepth + 2), tank(rim + 14, tankDepth),
-    tank(423, tankDepth), tank(718, tankDepth), tank(727, tankDepth),
-    tank(730, tankDepth, 1), tank(731, tankDepth, 3), tank(731, tankDepth, 6),
+    tank(423, tankDepth), tank(joint - 13, tankDepth), tank(joint - 4, tankDepth),
+    tank(joint - 1, tankDepth, 1), tank(joint, tankDepth, 3), tank(joint, tankDepth, 6),
   ]) {
     const next = shell.ring([...row.slice(-corner), ...row.slice(0, -corner)]);
     shell.join(loop, next);
@@ -98,7 +186,9 @@ function casting(shell: Shell, profile: Profile) {
 
 // The two bends run from the water pocket to a single 220 mm rough-in.
 // Use sections normal to the centreline so the passage stays open on turns.
-function trap(shell: Shell, start: number[]) {
+function trap(shell: Shell, start: number[], pocket: number) {
+  // A longer span from the bowl to the outlet needs a shallower turn.
+  const bend = pocket === 400 ? Math.PI * 0.75 : 107 * Math.PI / 180;
   const section = (y: number, z: number, angle: number, radius: number) => {
     const ring = circle(0, y, z, radius, radius, start.length).map(([x, h, d]): Point =>
       [x, h - (d - z) * Math.sin(angle), z + (d - z) * Math.cos(angle)]);
@@ -107,11 +197,11 @@ function trap(shell: Shell, start: number[]) {
     start = next;
   };
   for (let i = 1; i <= 28; i++) {
-    const t = i * Math.PI * 0.75 / 28;
-    section(218 - 50 * Math.sin(t), 400 - 50 * (1 - Math.cos(t)), t, 32);
+    const t = i * bend / 28;
+    section(218 - 50 * Math.sin(t), pocket - 50 * (1 - Math.cos(t)), t, 32);
   }
   for (let i = 0; i <= 28; i++) {
-    const t = (28 - i) * Math.PI * 0.75 / 28;
+    const t = (28 - i) * bend / 28;
     section(156 + 50 * Math.sin(t), outlet + 50 * (1 - Math.cos(t)), t, 32);
   }
   for (const [y, r] of [[85, 32], [42, 42], [14, 49], [3, 49], [0, 51], [0, 56]]) section(y, outlet, 0, r);
@@ -121,29 +211,44 @@ function trap(shell: Shell, start: number[]) {
 function ceramic(a: Ware, profile: Profile) {
   const { rim, opening } = profile;
   const s = new Shell();
-  const { deck, foot } = casting(s, profile);
-  const bowl = (y: number, inset: number) =>
-    sampleBowl(outline(y, 130 - inset, 270 + inset, 270 + opening - inset, 65 - inset / 2, 53 - inset / 2, 105 - inset, 13), 400);
-  const throat = (y: number, rx: number, rz: number) => circle(0, y, 400, rx, rz, 192);
+  const { deck, foot } = casting(s, profile, a.width / 2, a.height);
+  const dream = profile === syphonicProfiles.dream;
+  const selenza = profile === syphonicProfiles.selenza;
+  const pocket = selenza ? 460 : 400;
+  const rear = selenza ? 350 : 270;
+  const simon = profile === syphonicProfiles.simon;
+  const bowl = (y: number, inset: number) => {
+    if (simon) {
+      // The D-shaped opening has a short straight back and a round nose.
+      const half = 130 - inset;
+      return sampleBowl(outline(y, half, 278 + inset, 618 - inset, half - 9, half - 5, 28, 6), pocket);
+    }
+    return sampleBowl(dream
+      ? outline(y, 125 - inset, 280 + inset * 0.61, 630 - inset, 118 - inset, 120 - inset, 63 - inset, 4)
+      : outline(y, 130 - inset, rear + inset, rear + opening - inset, 65 - inset / 2, 53 - inset / 2, 105 - inset, 13), pocket);
+  };
+  const throat = (y: number, rx: number, rz: number) => circle(0, y, pocket, rx, rz, 192);
   const inner = sweep(s, [
     bowl(rim, -6), bowl(rim, -2), bowl(rim - 1, 0), bowl(rim - 4, 0), bowl(rim - 15, 0),
-    bowl(357, 4), bowl(333, 18), bowl(310, 42),
+    bowl(357, dream || simon ? 13 : 4), bowl(333, dream || simon ? 34 : 18), bowl(310, dream || simon ? 58 : 42),
     throat(289, 67, 93), throat(272, 48, 65), throat(249, 37, 48),
     throat(231, 32, 32), throat(218, 32, 32),
   ], ([, y]) => 0.045 + 0.955 * Math.min(1, (y - 218) / 165));
   s.fill(deck, [inner.start]);
-  s.fill(foot, [trap(s, inner.end)], false);
+  s.fill(foot, [trap(s, inner.end, pocket)], false);
   const body = s.geometry();
-  a.part("Ceramic_Body", body).setExtras({ rim_mm: rim, outlet_mm: outlet, opening_mm: [260, opening] });
+  a.part("Ceramic_Body", body).setExtras({ rim_mm: rim, outlet_mm: outlet, opening_mm: [dream ? 250 : 260, opening] });
   const water = a.glaze("Water", "#add8de", 0.14).setAlphaMode("BLEND").setBaseColorFactor([0.46, 0.72, 0.78, 0.48]);
   a.part("Water", solid([throat(265, 44, 59), throat(266, 46, 62)]), water);
   return body;
 }
 
 function seat(a: Ware, profile: Profile) {
-  const { rim, nose, lidRadius, lidDepth, bow, lift } = profile;
+  const { rim, lidRadius, lidDepth, bow, lift } = profile;
+  const offset = profile === syphonicProfiles.selenza ? 36 : 0;
+  const nose = profile.nose - offset;
   // Mount the entire mechanism relative to the 400 mm reference deck.
-  const assembly = a.group("Seat_Assembly", 0, rim - 400);
+  const assembly = a.group("Seat_Assembly", 0, rim - 400, offset);
   const pivot = a.group("Lid_Pivot", 0, pivotHeight, axle, assembly);
   const plastic = a.glaze("Seat_Colour", "#f7f7f6", 0.28);
   const rubber = a.glaze("Seat_Pads", "#aaa9a6", 0.6);
@@ -154,8 +259,15 @@ function seat(a: Ware, profile: Profile) {
     const segment = (i: number) => Array.from({ length: 24 }, (_, j) => blend([row[i]], [row[i + 1]], (j + 1) / 25)[0]);
     return [...row.slice(0, corner + 1), ...segment(corner), ...row.slice(corner + 1, -corner), ...segment(row.length - 1 - corner), ...row.slice(-corner)];
   }
-  const edge = (y: number, i: number) => sides(outline(y, 176 - i, 255 + i, nose - 4 - i, lidRadius - 2 - i, lidDepth - 2 - i, 14 - i, bow - 1));
-  const hole = (y: number, i: number) => sides(outline(y, 122 - i, 301 + i, nose - 60 - i, 60, 51, 91, 11));
+  const half = a.width / 2 - 2;
+  const dream = profile === syphonicProfiles.dream;
+  const edge = (y: number, i: number) => sides(outline(y, half - 2 - i, 255 + i, nose - 4 - i, lidRadius - 2 - i, lidDepth - 2 - i, 14 - i, bow - 1));
+  const hole = (y: number, i: number) => {
+    if (profile === syphonicProfiles.simon) return sides(outline(y, 122 - i, 302 + i, 606 - i, 111 - i, 115 - i, 35, 5));
+    return sides(dream
+      ? outline(y, 117 - i, 304 + i, 618 - i, 110, 114, 59, 5)
+      : outline(y, 122 - i, 301 + offset + i, nose - 60 - i, 60, 51, 91, 11));
+  };
   const land = (y: number, t: number) => blend(edge(y, 5), hole(y, -5), t);
   const ring = sweep(s, [
     land(404, 0.5), land(404, 0.25), edge(404, 5), edge(404, 1), edge(406, 0), edge(411, 0), edge(413, 1), edge(413, 5),
@@ -171,19 +283,19 @@ function seat(a: Ware, profile: Profile) {
   const sections: Ring[] = [];
   const slice = (z: number, half: number, thickness = 10) =>
     sections.push(roundedRectangle(2 * half, -thickness / 2, thickness / 2, Math.min(2, thickness * 0.42), z, 3));
-  slice(244, 168, 6);
-  slice(246, 174);
-  slice(252, 177);
-  for (let z = 258; z <= 318; z += 6) slice(z, 178);
-  slice(410, 178);
-  slice(560, 178);
-  const flat = 178 - lidRadius;
+  slice(244, half - 10, 6);
+  slice(246, half - 4);
+  slice(252, half - 1);
+  for (let z = 258; z <= 318; z += 6) slice(z, half);
+  slice(410, half);
+  if (nose - 1 - lidDepth > 560) slice(560, half);
+  const flat = half - lidRadius;
   for (let i = 0; i <= 32; i++) {
     const t = i * Math.PI / 64;
     const x = flat + lidRadius * Math.cos(t);
-    slice(nose - 1 - lidDepth + (lidDepth - bow * (x / 178) ** 2) * Math.sin(t), x);
+    slice(nose - 1 - lidDepth + (lidDepth - bow * (x / half) ** 2) * Math.sin(t), x);
   }
-  for (let x = flat - 7; x >= 5; x -= 5) slice(nose - 1 - bow * (x / 178) ** 2, x);
+  for (let x = flat - 7; x >= 5; x -= 5) slice(nose - 1 - bow * (x / half) ** 2, x);
   const lid = solid(sections, ([,, z]) => 0.2 + 0.8 * Math.min(1, (5 - z) / 2)).rotateX(Math.PI / 2);
   const pos = lid.attributes.position;
   for (let i = 0; i < pos.count; i++) {
@@ -208,20 +320,31 @@ function seat(a: Ware, profile: Profile) {
   a.animate(pivot, 98);
 }
 
-export async function writeSyphonic(file: string, a: Ware, slug: keyof typeof profiles) {
-  const profile = profiles[slug];
+export async function writeSyphonic(file: string, a: Ware, slug: keyof typeof syphonicProfiles) {
+  const profile = syphonicProfiles[slug];
   const { tankDepth } = profile;
   const body = ceramic(a, profile);
-  if (slug === "kolar") {
-    // Inbuilt jet below the rear lip of the rimless bowl.
+  if (slug !== "metro" && slug !== "simon") {
+    // Inbuilt jet below the rear lip of the bowl.
+    const rear = { dream: 282, kolar: 270, selenza: 350 }[slug];
     const nozzle = sleeve([[3, 0], [8, 0], [8, 6], [7, 8], [3, 8]]);
-    a.part("Jet_Nozzle", nozzle.rotateX(Math.PI / 2).translate(0, 368, 270), a.chrome);
-    a.part("Jet_Recess", disk(3, 1, 0, 0, 0).rotateX(Math.PI / 2).translate(0, 368, 274), a.dark);
+    a.part("Jet_Nozzle", nozzle.rotateX(Math.PI / 2).translate(0, 368, rear), a.chrome);
+    a.part("Jet_Recess", disk(3, 1, 0, 0, 0).rotateX(Math.PI / 2).translate(0, 368, rear + 4), a.dark);
   }
-  const cap = (y: number, i: number) => wallOutline(180 - i, i, tankDepth - i, y, 34 - i, 40 - i, 21 - i);
-  a.part("Cistern_Lid", solid([cap(732, 5), cap(732, 1), cap(734, 0), cap(746, 0), cap(750, 3), cap(750, 8)]));
+  if (slug === "simon") {
+    const lid = (drop: number, i: number) => wallOutline(170 - i, i, tankDepth - i, a.height - drop, 19 - i, 23 - i, 12 - i);
+    a.part("Cistern_Lid", solid([lid(18, 5), lid(18, 1), lid(16, 0), lid(4, 0), lid(0, 3), lid(0, 8)]));
+  } else if (slug === "selenza") {
+    const lid = (drop: number, i: number) => wallOutline(175 - i, i, tankDepth - i, a.height - drop, 14 - i, 16 - i, 10 - i);
+    a.part("Cistern_Lid", solid([lid(40, 6), lid(40, 2), lid(38, 0), lid(4, 0), lid(0, 3), lid(0, 8)]));
+  } else {
+    const cap = (drop: number, i: number) => slug === "dream"
+      ? wallOutline(173 - i, 2 + i, tankDepth - 2 - i, a.height - drop, 13 - i, 14 - i, 10 - i)
+      : wallOutline(180 - i, i, tankDepth - i, a.height - drop, 34 - i, 40 - i, 21 - i);
+    a.part("Cistern_Lid", solid([cap(18, 5), cap(18, 1), cap(16, 0), cap(4, 0), cap(0, 3), cap(0, 8)]));
+  }
   seat(a, profile);
-  const ink = await stamp(a.doc, a.root, body, [0, 704, tankDepth], "front", 75);
+  const ink = await stamp(a.doc, a.root, body, [0, a.height - (slug === "selenza" ? 64 : 46), tankDepth], "front", 75);
   ink.setBaseColorFactor([0, 0, 0, 1]);
   return a.save(file);
 }

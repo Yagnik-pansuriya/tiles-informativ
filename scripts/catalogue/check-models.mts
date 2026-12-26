@@ -597,7 +597,7 @@ function checkClearance(nodes: Node[], slug: string) {
   const lid = named("Lid");
   assert.equal(lid.getParentNode(), pivot);
   const parts = [lid, ...nodes.filter((n) => n.getName() === "Lid_Strap")];
-  const integratedTank = slug === "metro" || slug === "kolar";
+  const integratedTank = ["metro", "kolar", "dream", "selenza", "simon"].includes(slug);
   if (integratedTank) {
     const barrel = named("Hinge_Barrel");
     assert.equal(barrel.getParentNode(), pivot);
@@ -629,8 +629,13 @@ function checkClearance(nodes: Node[], slug: string) {
   let rimHeight = bounds(body).max.y;
   if (integratedTank) {
     const kolar = slug === "kolar";
-    const rim = kolar ? 395 : 400;
-    const opening = kolar ? 345 : 350;
+    const dream = slug === "dream";
+    const selenza = slug === "selenza";
+    const simon = slug === "simon";
+    const rim = kolar || selenza ? 395 : 400;
+    const opening = simon ? 340 : kolar || selenza ? 345 : 350;
+    const halfOpening = dream ? 125 : 130;
+    const bowlRear = simon ? 278 : selenza ? 350 : dream ? 280 : 270;
     const tree = obstacles.find((o) => o.name === "Ceramic_Body")!.mesh.boundsTree!;
     const distance = (x: number, y: number, z: number, dx: number, dy: number, dz: number) => {
       const hit = tree.raycastFirst(new Ray(new Vector3(x, y, z).multiplyScalar(0.001), new Vector3(dx, dy, dz)), DoubleSide);
@@ -640,26 +645,65 @@ function checkClearance(nodes: Node[], slug: string) {
     rimHeight = (440 - distance(151, 440, 425, 0, -1, 0)) / 1000;
     assert(Math.abs(rimHeight - rim / 1000) < 0.0001, slug + " rim height");
     for (const side of [-1, 1]) {
-      assert(Math.abs(distance(0, rim - 9, 435, side, 0, 0) - 130) < 0.5, slug + " 260 mm bowl width");
-      assert(Math.abs(distance(0, rim - 9, 270 + opening / 2, 0, 0, side) - opening / 2) < 0.5, slug + " bowl length");
+      assert(Math.abs(distance(0, rim - 9, bowlRear + 165, side, 0, 0) - halfOpening) < 0.5, slug + " bowl width");
+      assert(Math.abs(distance(0, rim - 9, bowlRear + opening / 2, 0, 0, side) - opening / 2) < 0.5, slug + " bowl length");
       const halfWidth = (y: number) => 200 - distance(side * 200, y, 360, -side, 0, 0);
       if (kolar) {
         assert(Math.abs(halfWidth(12) - 147) < 2 && Math.abs(halfWidth(240) - 158) < 2, "Kolar broad foot");
         const front = (x: number, y: number) => 700 - distance(x, y, 700, 0, 0, -1);
         assert(Math.abs(front(0, 12) - 554) < 2 && front(side * 120, 12) < 510, "Kolar rounded front");
         assert(front(0, 190) < 565 && front(0, 245) > 585 && front(0, 300) > 658, "Kolar curved neck");
+      } else if (dream) {
+        const shoulder = (z: number) => 200 - distance(side * 200, 300, z, -side, 0, 0);
+        assert(Math.abs(halfWidth(12) - 120) < 2 && Math.abs(halfWidth(220) - 120) < 2, "Dream narrow upright foot");
+        assert(shoulder(150) < 126 && shoulder(485) > 138, "Dream shoulder rises toward the tank");
+        assert(halfWidth(390) > 173, "Dream full width at the rim");
+      } else if (selenza) {
+        assert(Math.abs(halfWidth(12) - 134) < 2 && Math.abs(halfWidth(210) - 124) < 2, "Selenza flared foot");
+        assert(halfWidth(300) > 150 && halfWidth(380) > 173, "Selenza bowl widens above the waist");
+      } else if (simon) {
+        const support = 200 - distance(side * 200, 150, 150, -side, 0, 0);
+        const recess = 200 - distance(side * 200, 150, 195, -side, 0, 0);
+        assert(support - recess > 38 && Math.abs(recess - halfWidth(150)) < 1, "Simon recessed side panel");
+        assert(halfWidth(10) > 129 && halfWidth(28) < 112, "Simon rolled base lip");
+        assert(halfWidth(370) < 163 && halfWidth(380) > 169, "Simon slim rim band");
       } else {
         assert(Math.abs(halfWidth(12) - 145) < 2 && Math.abs(halfWidth(240) - 167) < 2, slug + " full tapered pedestal");
       }
     }
-    if (kolar) assert(bounds(named("Jet_Nozzle")).max.y < rimHeight, "Kolar built-in jet below rim");
-    assert(distance(0, 25, -1, 0, 0, 1) > 70 && distance(0, 375, -1, 0, 0, 1) < 3, slug + " curved rear return");
+    if (dream) {
+      const front = (y: number) => 700 - distance(0, y, 700, 0, 0, -1);
+      assert(Math.abs(front(15) - front(200)) < 1 && Math.abs(front(200) - 526) < 2, "Dream vertical front");
+      assert(front(300) > 590 && front(300) < 603 && front(390) > 663, "Dream inclined nose");
+    }
+    if (selenza) {
+      const front = (y: number) => 800 - distance(0, y, 800, 0, 0, -1);
+      const back = (y: number) => distance(0, y, -1, 0, 0, 1) - 1;
+      // DOCX 77 shows a nearly upright front with a shallow waist.
+      const flare = front(12) - front(175);
+      assert(flare > 13 && flare < 18, "Selenza lower front flare");
+      for (const [height, depth] of [[12, 663], [175, 647], [220, 660], [275, 698], [325, 729], [380, 748]]) {
+        assert(Math.abs(front(height) - depth) < 3, "Selenza front profile at " + height + " mm");
+      }
+      assert(back(12) > 119 && back(200) > 84 && back(300) < 37, "Selenza rear sweep");
+      const cap = bounds(named("Cistern_Lid"));
+      assert(Math.abs(cap.max.y - cap.min.y - 0.04) < 0.001, "Selenza deep tank lid");
+    }
+    if (kolar || dream || selenza) assert(bounds(named("Jet_Nozzle")).max.y < rimHeight, slug + " built-in jet below rim");
+    assert(distance(0, 25, -1, 0, 0, 1) > (dream ? 42 : 70) && distance(0, dream ? 390 : 375, -1, 0, 0, 1) < 3, slug + " curved rear return");
     assert(Math.abs(distance(0, 10, 220, 1, 0, 0) - 49) < 0.1, slug + " floor outlet at 220 mm");
     const posts = solids.filter((o) => o.getName() === "Seat_Post").map((o) => bounds(o).getCenter(new Vector3()).x);
     assert.equal(posts.length, 2);
     assert(Math.abs(Math.abs(posts[0] - posts[1]) - 0.16) < 0.0001, slug + " 160 mm fixing centres");
     assert(bounds(named("Seat_Ring")).min.z > bounds(named("Hinge_Barrel")).max.z, slug + " hinge behind seat");
     const tankFront = 250 - distance(0, 455, 250, 0, 0, -1);
+    if (simon) {
+      const front = (x: number, y: number) => 700 - distance(x, y, 700, 0, 0, -1);
+      assert(Math.abs(tankFront - 160) < 0.5, "Simon tank depth");
+      assert(front(0, 10) - front(0, 34) > 22 && Math.abs(front(0, 210) - 537) < 2, "Simon foot and waist");
+      assert(distance(0, 350, -1, 0, 0, 1) < 3 && distance(0, 150, -1, 0, 0, 1) > 80, "Simon curved rear support");
+      assert(front(0, 390) - front(135, 390) > 55, "Simon rounded nose");
+    }
     const seatBack = bounds(named("Seat_Ring")).min.z * 1000 - body.getWorldTranslation()[2] * 1000;
     assert(seatBack - tankFront > 40, slug + " tank clearance");
   }

@@ -3,15 +3,12 @@ import { BufferGeometry, Mesh, MeshBasicMaterial, Raycaster, CatmullRomCurve3, C
 import type { Node } from "@gltf-transform/core";
 import { Shell, circle, type Point, type Ring } from "./profile.mjs";
 import { Ware, plan, solid, sweep, stamp, disk, roundRect, sleeve, hollowPedestal } from "./ceramic.mjs";
-import { writeSyphonic } from "./syphonic.mjs";
+import { syphonicProfiles, writeSyphonic } from "./syphonic.mjs";
 
 // Seat elevation, cistern depth, front radius, foot width, rear and nose
 // setbacks, waist elevation, band thickness. Plan radii are half-span ratios.
 type Profile = [number, number, number, number, number, number, number, number];
 const profiles: Record<string, Profile> = {
-  dream: [372, 145, 0.58, 0.65, 78, 100, 180, 41],
-  selenza: [365, 155, 0.61, 0.57, 85, 94, 177, 20],
-  simon: [370, 145, 0.95, 0.52, 68, 101, 175, 47],
   asco: [374, 149, 0.62, 0.9, 73, 23, 150, 8],
   spono: [390, 149, 0.45, 0.67, 82, 70, 196, 16],
   casio: [374, 144, 0.54, 0.62, 74, 87, 173, 21],
@@ -82,8 +79,7 @@ type Assembly = ReturnType<typeof assembly>;
 function exterior(c: Assembly) {
   const { w, d, id, rim, radius, wall, hood, baby } = c;
   const [, , , foot, rear, inset, waist, band] = profiles[id];
-  const plinth = id === "simon";
-  const ledge = plinth || id === "selon";
+  const ledge = id === "selon";
   const skirt = id === "niyon" || id === "sonet";
   const rearR = wall ? 0.08 : 0.14;
   const side = (y: number, width: number, back: number, tip: number, f = radius, r = rearR) => {
@@ -96,17 +92,17 @@ function exterior(c: Assembly) {
         // The forward bowl projects beyond a flat pedestal. Narrow the
         // side below the apron and leave a straight return at the back.
         const rib = 1 - smooth((z - rear - 65) / 23);
-        const shelf = smooth((z - (plinth ? 157 : 292) - (last - y) * 0.38) / (plinth ? 44 : 64));
+        const shelf = smooth((z - 292 - (last - y) * 0.38) / 64);
         const roll = smooth((y - waist) / (last - waist));
-        const base = foot + (plinth ? 0.18 : 0.145) * rib - (plinth ? 0.035 : 0.08) * (1 - rib);
-        const under = base + (width - base) * shelf + (plinth ? 0.12 : 0.08) * rib;
+        const base = foot + 0.145 * rib - 0.08 * (1 - rib);
+        const under = base + (width - base) * shelf + 0.08 * rib;
         q[0] *= (y < 18 ? base + width - foot : base + (under - base) * roll) / width;
       }
       if (skirt) {
         const gutter = smooth((z - rear - 46) / 18) * smooth((375 - z) / 72) * smooth((last - 12 - y) / 58) * smooth((y - 14) / 22);
         q[0] *= 1 + 0.25 * (1 - smooth((z - rear - 43) / 28)) * (1 - smooth((y - waist) / 92)) - 0.14 * gutter;
       }
-      if (["dream", "selenza", "skoda", "arbo"].includes(id)) q[0] *= 1 - 0.038 * taper * Math.sin((Math.PI * y) / rim);
+      if (["skoda", "arbo"].includes(id)) q[0] *= 1 - 0.038 * taper * Math.sin((Math.PI * y) / rim);
     }
     return loop;
   };
@@ -141,11 +137,10 @@ function exterior(c: Assembly) {
       side(254, 0.993, 0, 4),
     );
   } else if (ledge) {
-    const lip = plinth ? 0.055 : 0;
     rows.push(
-      side(0, foot + lip - 0.025, rear + 4, inset + 6),
-      side(0, foot + lip, rear, inset),
-      side(9, foot + lip, rear, inset),
+      side(0, foot - 0.025, rear + 4, inset + 6),
+      side(0, foot, rear, inset),
+      side(9, foot, rear, inset),
       side(16, foot, rear, inset + 3),
       side(waist - 14, foot, rear, inset + 4),
       side(waist, foot, rear, inset + 4),
@@ -169,7 +164,7 @@ function exterior(c: Assembly) {
     );
   } else {
     rows.push(side(0, foot - 0.025, rear + 4, inset + 6), side(0, foot, rear, inset), side(12, foot, rear, inset));
-    const curved = ["selenza", "arbo", "spono", "casio", "skoda"].includes(id);
+    const curved = ["arbo", "spono", "casio", "skoda"].includes(id);
     const full = hood || id === "onix" || id === "asco";
     rows.push(
       side(waist * 0.66, foot + (full ? 0.065 : curved ? -0.035 : 0), rear, inset + (curved ? 13 : full ? -15 : 1)),
@@ -453,8 +448,8 @@ function flushButtons(a: Ware, b: Node, height: number, z: number, r: number) {
 async function cistern(c: Assembly, height: number) {
   const { a, root, id, tank, w, rim, china, baby, hood, accent } = c;
   const b = a.group("Cistern", 0, 0, 0, root);
-  const bevel = id === "niyon" ? 0.14 : hood ? 0.88 : baby ? 0.8 : id === "simon" ? 0.43 : 0.28;
-  const tw = w * (hood ? 0.91 : id === "simon" ? 0.92 : 0.972);
+  const bevel = id === "niyon" ? 0.14 : hood ? 0.88 : baby ? 0.8 : 0.28;
+  const tw = w * (hood ? 0.91 : 0.972);
   const cap = height - (id === "sonet" ? 32 : 24);
   const row = (y: number, front: number, width: number, i = 0) => plan(tw * width - 2 * i, i, front - i, y, bevel, bevel);
   const lip = tank - (id === "selon" || id === "niyon" ? 13 : 5);
@@ -633,8 +628,8 @@ export async function writeClosetModel(file: string, p: CatalogueProduct) {
     wall = p.model.kind === "wallhung";
   const [d, w, h] = p.mm ?? (set ? [675, 370, 740] : [520, 360, p.slug === "afon" ? 350 : 360]);
   const a = new Ware(p.slug, w, d, h, wall ? "wall" : "floor");
-  if (p.slug === "metro" || p.slug === "kolar") {
-    flushButtons(a, a.root, h, p.slug === "metro" ? 75 : 81, 34);
+  if (p.slug === "metro" || p.slug === "kolar" || p.slug === "dream" || p.slug === "selenza" || p.slug === "simon") {
+    flushButtons(a, a.root, h, syphonicProfiles[p.slug].tankDepth / 2, 34);
     return writeSyphonic(file, a, p.slug);
   }
   // The recessed mounting plate occupies the first 6 mm of projection.
