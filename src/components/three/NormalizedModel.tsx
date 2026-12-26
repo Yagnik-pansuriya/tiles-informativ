@@ -9,7 +9,7 @@ import * as THREE from "three";
 function modelUrl(url: string) {
   if (/^\/catalogue\/models\/(?:stefin|shipla)\.glb$/.test(url)) return `${url}?v=6`;
   if (/^\/catalogue\/models\/(?:selvo-concealed-ewc-s|gen-x|liza|kia|fine|selenza)\.glb$/.test(url)) return `${url}?v=5`;
-  if (/^\/catalogue\/models\/(?:perryware-ewc-[sp]|euro|lenz|mini-taj|swiften|sweets|rado|rocket|joy|inox|mega|spicy|sogo|motto|icon|salsa|metro|kolar|dream|simon)\.glb$/.test(url)) return `${url}?v=4`;
+  if (/^\/catalogue\/models\/(?:perryware-ewc-[sp]|euro|lenz|mini-taj|swiften|sweets|rado|rocket|joy|inox|mega|spicy|sogo|motto|icon|salsa|metro|kolar|dream|simon|asco|spono|casio)\.glb$/.test(url)) return `${url}?v=4`;
   return /^\/catalogue\/models\/[a-z0-9-]+\.glb$/.test(url) ? `${url}?v=3` : url;
 }
 

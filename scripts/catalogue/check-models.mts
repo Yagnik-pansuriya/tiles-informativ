@@ -587,6 +587,18 @@ function checkBasins(nodes: Node[], slug: string, expected: number) {
   return basins.length;
 }
 
+// Dimensions in mm, independent of the generator profiles.
+const integratedTanks = new Map([
+  ["metro",   { rim: 400, opening: 350, halfOpening: 130, bowlRear: 270 }],
+  ["kolar",   { rim: 395, opening: 345, halfOpening: 130, bowlRear: 270 }],
+  ["dream",   { rim: 400, opening: 350, halfOpening: 125, bowlRear: 280 }],
+  ["selenza", { rim: 395, opening: 345, halfOpening: 130, bowlRear: 350 }],
+  ["simon",   { rim: 400, opening: 340, halfOpening: 130, bowlRear: 278 }],
+  ["asco",    { rim: 405, opening: 340, halfOpening: 125, bowlRear: 280 }],
+  ["spono",   { rim: 420, opening: 340, halfOpening: 132.5, bowlRear: 272 }],
+  ["casio",   { rim: 405, opening: 350, halfOpening: 130, bowlRear: 255 }],
+]);
+
 function checkClearance(nodes: Node[], slug: string) {
   const named = (name: string) => {
     const node = nodes.find((n) => n.getName() === name);
@@ -597,7 +609,7 @@ function checkClearance(nodes: Node[], slug: string) {
   const lid = named("Lid");
   assert.equal(lid.getParentNode(), pivot);
   const parts = [lid, ...nodes.filter((n) => n.getName() === "Lid_Strap")];
-  const integratedTank = ["metro", "kolar", "dream", "selenza", "simon"].includes(slug);
+  const integratedTank = integratedTanks.get(slug);
   if (integratedTank) {
     const barrel = named("Hinge_Barrel");
     assert.equal(barrel.getParentNode(), pivot);
@@ -632,10 +644,10 @@ function checkClearance(nodes: Node[], slug: string) {
     const dream = slug === "dream";
     const selenza = slug === "selenza";
     const simon = slug === "simon";
-    const rim = kolar || selenza ? 395 : 400;
-    const opening = simon ? 340 : kolar || selenza ? 345 : 350;
-    const halfOpening = dream ? 125 : 130;
-    const bowlRear = simon ? 278 : selenza ? 350 : dream ? 280 : 270;
+    const asco = slug === "asco";
+    const spono = slug === "spono";
+    const casio = slug === "casio";
+    const { rim, opening, halfOpening, bowlRear } = integratedTank;
     const tree = obstacles.find((o) => o.name === "Ceramic_Body")!.mesh.boundsTree!;
     const distance = (x: number, y: number, z: number, dx: number, dy: number, dz: number) => {
       const hit = tree.raycastFirst(new Ray(new Vector3(x, y, z).multiplyScalar(0.001), new Vector3(dx, dy, dz)), DoubleSide);
@@ -661,6 +673,24 @@ function checkClearance(nodes: Node[], slug: string) {
       } else if (selenza) {
         assert(Math.abs(halfWidth(12) - 134) < 2 && Math.abs(halfWidth(210) - 124) < 2, "Selenza flared foot");
         assert(halfWidth(300) > 150 && halfWidth(380) > 173, "Selenza bowl widens above the waist");
+      } else if (casio) {
+        // DOCX 39 and 40 show the narrow waist. DOCX 18 and 80 show
+        // a deep side recess that shortens toward the top.
+        assert(Math.abs(halfWidth(12) - 119) < 2 && Math.abs(halfWidth(150) - 106) < 2, "Casio foot and waist");
+        assert(halfWidth(300) < 133 && halfWidth(395) > 174, "Casio flared rim");
+        const panel = (y: number, z: number) => 200 - distance(side * 200, y, z, -side, 0, 0);
+        assert(panel(150, 195) < 61 && panel(150, 295) < 61 && panel(150, 120) > 100, "Casio recessed sides");
+        assert(panel(335, 195) < 80 && panel(335, 270) > 140 && panel(359, 195) > 150, "Casio sloping return");
+        assert(distance(side * 80, 440, 232, 0, -1, 0) > 50, "Casio seat socket");
+        assert(distance(side * 85, -1, 239, 0, 1, 0) > 300, "Casio fixing bore through base");
+        assert(Math.abs(distance(side * 85, 80, 258, 0, -1, 0) - 30) < 0.1, "Casio fixing ledge");
+      } else if (spono) {
+        assert(Math.abs(halfWidth(12) - 131) < 2 && Math.abs(halfWidth(150) - 126) < 2, "Spono foot and waist");
+        assert(halfWidth(410) > 179 && halfWidth(410) - halfWidth(399) > 7, "Spono raised rim edge");
+        assert(distance(side * 80, 440, 212, 0, -1, 0) > 35, "Spono mounting socket");
+      } else if (asco) {
+        assert(Math.abs(halfWidth(12) - 145) < 2 && Math.abs(halfWidth(210) - 164) < 2, "Asco tapered sides");
+        assert(halfWidth(390) > 179, "Asco full width at the rim");
       } else if (simon) {
         const support = 200 - distance(side * 200, 150, 150, -side, 0, 0);
         const recess = 200 - distance(side * 200, 150, 195, -side, 0, 0);
@@ -689,8 +719,28 @@ function checkClearance(nodes: Node[], slug: string) {
       const cap = bounds(named("Cistern_Lid"));
       assert(Math.abs(cap.max.y - cap.min.y - 0.04) < 0.001, "Selenza deep tank lid");
     }
-    if (kolar || dream || selenza) assert(bounds(named("Jet_Nozzle")).max.y < rimHeight, slug + " built-in jet below rim");
-    assert(distance(0, 25, -1, 0, 0, 1) > (dream ? 42 : 70) && distance(0, dream ? 390 : 375, -1, 0, 0, 1) < 3, slug + " curved rear return");
+    if (asco) {
+      const front = (y: number) => 700 - distance(0, y, 700, 0, 0, -1);
+      for (const [height, depth] of [[12, 613], [150, 637], [250, 651], [350, 662], [395, 665]]) {
+        assert(Math.abs(front(height) - depth) < 2, "Asco front profile at " + height + " mm");
+      }
+      assert(Math.abs(distance(0, 222, 400, 1, 0, 0) - 38) < 0.2, "Asco washdown throat");
+    }
+    if (spono) {
+      const front = (y: number) => 700 - distance(0, y, 700, 0, 0, -1);
+      assert(Math.abs(front(12) - 602) < 2 && Math.abs(front(150) - 591) < 2, "Spono shallow front curve");
+      assert(Math.abs(front(300) - 621) < 2 && front(410) - front(399) > 8, "Spono flare and rolled edge");
+      const cap = bounds(named("Cistern_Lid"));
+      const capFront = (cap.max.z - body.getWorldTranslation()[2]) * 1000;
+      assert(Math.abs(front(775) - front(455)) < 0.5 && front(775) - capFront > 15, "Spono cap behind full-height tank face");
+    }
+    if (casio) {
+      const front = (y: number) => 700 - distance(0, y, 700, 0, 0, -1);
+      assert(Math.abs(front(10) - 586) < 2 && Math.abs(front(150) - 570) < 2, "Casio shallow front flare");
+      assert(Math.abs(front(300) - 613) < 2 && front(395) > 659, "Casio nose");
+    }
+    if (kolar || dream || selenza || asco || spono || casio) assert(bounds(named("Jet_Nozzle")).max.y < rimHeight, slug + " built-in jet below rim");
+    assert(distance(0, 25, -1, 0, 0, 1) > (dream ? 42 : casio ? 63 : 70) && distance(0, dream ? 390 : 375, -1, 0, 0, 1) < 3, slug + " curved rear return");
     assert(Math.abs(distance(0, 10, 220, 1, 0, 0) - 49) < 0.1, slug + " floor outlet at 220 mm");
     const posts = solids.filter((o) => o.getName() === "Seat_Post").map((o) => bounds(o).getCenter(new Vector3()).x);
     assert.equal(posts.length, 2);

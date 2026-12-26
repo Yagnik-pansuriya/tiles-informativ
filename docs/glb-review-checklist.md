@@ -1,6 +1,6 @@
 # GLB review checklist
 
-**29 of 51 individual checks passed** · 22 remaining · Next **30 · Asco**.
+**32 of 51 individual checks passed** · 19 remaining · Next **33 · Selon**.
 
 Follow the order of the [catalogue comparison](catalogue-review.pdf). The [DOCX image index](catalogue-models.md#reference-checklist) groups the original notes by product family. Some notes apply to several models. The six archived accessories are outside the public 3D catalogue.
 
@@ -41,6 +41,9 @@ The viewer links open the local files in `storage/exports`. Record **Approved** 
 | 27 · Dream | [Compare](../storage/exports/dream/dream-viewer.html) | Pending | Select **Shoulder · DOCX 36** to compare the upright front of the foot and the slope under the bowl. Use **Outline** on the wide photo to check the seat and tank. [Photo comparison](dream-comparison.webp) · [Outline](dream-outline.webp) · [Side view](dream-shoulder.webp) · [Open lid](dream-lid.webp). |
 | 28 · Selenza | [Compare](../storage/exports/selenza/selenza-viewer.html) | Pending | Revision 2 brings the waist forward and straightens the lower front. Select **Outline** on **Factory photo · DOCX 77** and switch between revisions to check the curve. [Front outline](selenza-front.webp) · [Photo comparison](selenza-comparison.webp) · [Outline](selenza-outline.webp) · [Factory comparison](selenza-factory.webp) · [Open lid](selenza-lid.webp). |
 | 29 · Simon | [Compare](../storage/exports/simon/simon-viewer.html) | Pending | Choose **Factory photo · DOCX 26** for the bare ceramic side view. Compare the base lip, tank, upper band and rear recess with **Marked areas · DOCX 92**. [Factory comparison](simon-factory.webp) · [Photo comparison](simon-comparison.webp) · [Outline](simon-outline.webp) · [Open lid](simon-lid.webp). |
+| 30 · Asco | [Compare](../storage/exports/asco/asco-viewer.html) | Pending | Select **Outline** on the product cover to compare the gentle front taper, broad foot and curve below the tank. Check the raised back of the lid against the wide photo. [Photo comparison](asco-comparison.webp) · [Outline](asco-outline.webp) · [Open lid](asco-lid.webp). |
+| 31 · Spono | [Compare](../storage/exports/spono/spono-viewer.html) | Pending | Use **Factory photo · DOCX 55** to compare the bare ceramic. Check the raised tank front and narrow rim edge against **Marked areas · DOCX 67**. [Factory comparison](spono-factory.webp) · [Photo comparison](spono-comparison.webp) · [Outline](spono-outline.webp) · [Open lid](spono-lid.webp). |
+| 32 · Casio | [Compare](../storage/exports/casio/casio-viewer.html) | Pending | Check the depth and slope of the recess against **Factory side · DOCX 80**. Use **Outline** on **Factory front · DOCX 40** to compare the waist and foot. [Factory side](casio-factory.webp) · [Factory front](casio-front.webp) · [Side outline](casio-outline.webp) · [Photo comparison](casio-comparison.webp) · [Open lid](casio-lid.webp). |
 
 ## Individual checks
 
@@ -89,9 +92,9 @@ Use the first open box as the next model. For each product, compare the GLB with
 - [x] 27 · [Dream](../public/catalogue/models/dream.glb) · DOCX 36 and shared seat notes 60 and 70. Checked the 665 × 350 × 740 mm body, 400 mm rim, 250 × 350 mm bowl opening, 220 mm floor outlet offset, 160 mm fixing centres, 4 mm seat gap and 98° lid travel. [Product drawing](../public/catalogue/products/dream/drawing.webp).
 - [x] 28 · [Selenza](../public/catalogue/models/selenza.glb) · DOCX 77 and 34, plus shared seat notes 60 and 70. Revision 2 checks the shallower front curve at six heights, the 750 × 350 × 750 mm body, 395 mm rim, 260 × 345 mm bowl opening, 220 mm floor outlet offset, 160 mm fixing centres, 4 mm seat gap and 98° lid travel. [Product drawing](../public/catalogue/products/selenza/drawing.webp).
 - [x] 29 · [Simon](../public/catalogue/models/simon.glb) · DOCX 26 and 92, plus shared seat notes 60 and 70. Checked the 665 × 340 × 730 mm body, 400 mm rim, 220 mm floor outlet offset, 160 mm fixing centres, 4 mm seat gap and 98° lid travel. The [drawing](../public/catalogue/products/simon/drawing.webp) appears to swap the opening dimensions. The model uses 260 mm across and 340 mm front to back.
-- [ ] 30 · [Asco](../public/catalogue/models/asco.glb) · Straight outer walls and a wide, squared foot.
-- [ ] 31 · [Spono](../public/catalogue/models/spono.glb) · Tapered base, rounded corners and high tank.
-- [ ] 32 · [Casio](../public/catalogue/models/casio.glb) · Recessed side panel below the bowl.
+- [x] 30 · [Asco](../public/catalogue/models/asco.glb) · Checked the 665 × 360 × 735 mm body, 405 mm rim, 250 × 340 mm bowl opening and 160 mm fixing centres against the [drawing](../public/catalogue/products/asco/drawing.webp). The model uses the 220 mm floor outlet option. Verified the 4 mm seat gap and 98° lid travel against shared DOCX notes 60 and 70.
+- [x] 31 · [Spono](../public/catalogue/models/spono.glb) · Checked the 680 × 360 × 780 mm body, 420 mm rim, 265 × 340 mm opening, 160 mm fixing centres and 220 mm floor outlet offset against the [drawing](../public/catalogue/products/spono/drawing.webp). Compared the tank and raised rim with DOCX 55 and 67. Verified the 4 mm seat gap and 98° lid travel for shared notes 60 and 70.
+- [x] 32 · [Casio](../public/catalogue/models/casio.glb) · Compared the side recesses and narrow pedestal with DOCX 18, 39, 40 and 80. Checked the 660 × 350 × 750 mm body, 405 mm rim, 260 × 350 mm opening, 160 mm fixing centres and 220 mm outlet against the [drawing](../public/catalogue/products/casio/drawing.webp). Verified both floor fixing bores, the 4 mm seat gap and 98° lid travel.
 - [ ] 33 · [Selon](../public/catalogue/models/selon.glb) · Rear groove and a reduced projecting foot.
 - [ ] 34 · [Skoda](../public/catalogue/models/skoda.glb) · Continuous base with no projecting rear step.
 - [ ] 35 · [Arbo](../public/catalogue/models/arbo.glb) · Round nose, narrower waist and a raised lid edge.

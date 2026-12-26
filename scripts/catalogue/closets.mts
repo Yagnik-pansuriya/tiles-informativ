@@ -3,15 +3,12 @@ import { BufferGeometry, Mesh, MeshBasicMaterial, Raycaster, CatmullRomCurve3, C
 import type { Node } from "@gltf-transform/core";
 import { Shell, circle, type Point, type Ring } from "./profile.mjs";
 import { Ware, plan, solid, sweep, stamp, disk, roundRect, sleeve, hollowPedestal } from "./ceramic.mjs";
-import { syphonicProfiles, writeSyphonic } from "./syphonic.mjs";
+import { onePieceProfiles, writeOnePiece } from "./one-piece.mjs";
 
 // Seat elevation, cistern depth, front radius, foot width, rear and nose
 // setbacks, waist elevation, band thickness. Plan radii are half-span ratios.
 type Profile = [number, number, number, number, number, number, number, number];
 const profiles: Record<string, Profile> = {
-  asco: [374, 149, 0.62, 0.9, 73, 23, 150, 8],
-  spono: [390, 149, 0.45, 0.67, 82, 70, 196, 16],
-  casio: [374, 144, 0.54, 0.62, 74, 87, 173, 21],
   selon: [370, 144, 0.44, 0.62, 81, 94, 191, 45],
   skoda: [370, 142, 0.66, 0.68, 75, 68, 165, 22],
   arbo: [369, 149, 0.94, 0.76, 84, 60, 161, 19],
@@ -83,11 +80,10 @@ function exterior(c: Assembly) {
   const skirt = id === "niyon" || id === "sonet";
   const rearR = wall ? 0.08 : 0.14;
   const side = (y: number, width: number, back: number, tip: number, f = radius, r = rearR) => {
-    const loop = plan(width * w, back, d - tip, y, f, r, ledge ? 22 : skirt || id === "casio" || id === "afon" ? 14 : 6);
+    const loop = plan(width * w, back, d - tip, y, f, r, ledge ? 22 : skirt || id === "afon" ? 14 : 6);
     for (const q of loop) {
       const [, , z] = q;
       const taper = smooth((z - 72) / 61) * smooth((d - z) / 105);
-      // Rear buttresses and the sculpted triangular side pocket on Casio.
       if (ledge && y <= last - 6) {
         // The forward bowl projects beyond a flat pedestal. Narrow the
         // side below the apron and leave a straight return at the back.
@@ -164,8 +160,8 @@ function exterior(c: Assembly) {
     );
   } else {
     rows.push(side(0, foot - 0.025, rear + 4, inset + 6), side(0, foot, rear, inset), side(12, foot, rear, inset));
-    const curved = ["arbo", "spono", "casio", "skoda"].includes(id);
-    const full = hood || id === "onix" || id === "asco";
+    const curved = ["arbo", "skoda"].includes(id);
+    const full = hood || id === "onix";
     rows.push(
       side(waist * 0.66, foot + (full ? 0.065 : curved ? -0.035 : 0), rear, inset + (curved ? 13 : full ? -15 : 1)),
       side(waist, foot + (full ? 0.095 : 0), rear, inset + (curved ? 15 : full ? -21 : 0)),
@@ -173,10 +169,6 @@ function exterior(c: Assembly) {
       side(last - 28, 0.958, 6, 17),
       side(last - 7, 0.988, 0, 3),
     );
-  }
-  if (id === "casio") {
-    rows.splice(3, 0, side(33, 0.62, 74, 89), side(48, 0.62, 74, 91), side(71, 0.61, 74, 94));
-    rows.splice(9, 0, side(289, 0.84, 24, 40), side(313, 0.91, 11, 26));
   }
   if (band > 12) rows.push(side(last - 3, 0.992, 0, 2), side(last, 1, 0, 0));
   if (id === "afon") rows.push(side(last, 1, 0, 0), side(last + 3, 0.99, 0, 2));
@@ -194,20 +186,6 @@ function ceramicBody(c: Assembly) {
       const [x, y, z] = point;
       const cut = smooth((z - 44) / 19) * smooth((d - 109 - z) / 148) * smooth((rim - 49 - y) / 8) * smooth(y / 66);
       point[0] -= Math.sign(x) * 7 * cut;
-    }
-  }
-  if (id === "casio") {
-    // The return has a broad foot, a flat ceiling and a dog-leg on
-    // the front wall. Its upper corner stops short of the washdown bowl.
-    for (let i = 0; i < shell.points.length; i++) {
-      const [x, y, z] = shell.points[i];
-      const leading = 301 + 19 * smooth((y - 57) / 128) - 52 * smooth((y - 207) / 109);
-      const trailing = 132 + 12 * smooth(y / 201) - 19 * smooth((y - 206) / 122);
-      const cut = smooth((z - trailing) / 22) * smooth((leading - z) / 29) * smooth((y - 32) / 24) * smooth((332 - y) / 20);
-      const depth = 44 + 15 * smooth((y - 188) / 69) + 42 * smooth((z - 218) / 68) * smooth((y - 218) / 55);
-      const recess = cut * Math.max(0, Math.abs(x) - depth);
-      shell.points[i][0] -= Math.sign(x) * recess;
-      shell.shades[i] *= 1 - cut * (0.19 + 0.55 * smooth((y - 154) / 116));
     }
   }
   const cy = rim - 232 * scale;
@@ -623,14 +601,18 @@ async function orbitBasin(c: Assembly, tall: boolean) {
   await stamp(a.doc, root, geo, [-100, h, 44], "top", 42, true);
 }
 
+function hasOnePieceProfile(slug: string): slug is keyof typeof onePieceProfiles {
+  return Object.hasOwn(onePieceProfiles, slug);
+}
+
 export async function writeClosetModel(file: string, p: CatalogueProduct) {
   const set = p.model.kind === "set",
     wall = p.model.kind === "wallhung";
   const [d, w, h] = p.mm ?? (set ? [675, 370, 740] : [520, 360, p.slug === "afon" ? 350 : 360]);
   const a = new Ware(p.slug, w, d, h, wall ? "wall" : "floor");
-  if (p.slug === "metro" || p.slug === "kolar" || p.slug === "dream" || p.slug === "selenza" || p.slug === "simon") {
-    flushButtons(a, a.root, h, syphonicProfiles[p.slug].tankDepth / 2, 34);
-    return writeSyphonic(file, a, p.slug);
+  if (hasOnePieceProfile(p.slug)) {
+    flushButtons(a, a.root, h, onePieceProfiles[p.slug].tankDepth / 2, 34);
+    return writeOnePiece(file, a, p.slug);
   }
   // The recessed mounting plate occupies the first 6 mm of projection.
   const root = set ? a.group("Orbit_Closet") : wall ? a.group("Wall_Hung", 0, 0, 6) : a.root;
