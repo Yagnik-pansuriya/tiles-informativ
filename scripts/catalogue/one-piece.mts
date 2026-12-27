@@ -6,6 +6,7 @@ import { wallOutline } from "./wall-basin.mjs";
 // These one-piece castings have a continuous ceramic shell and the same
 // seat hardware. The foot, bowl, cistern and lid profiles differ.
 export const onePieceProfiles = {
+  sonet: { base: sonetBase, rim: 410, tankDepth: 157, opening: 310, nose: 630, lidRadius: 96, lidDepth: 85, bow: 9, lift: 36 },
   niyon: { base: niyonBase, rim: 410, tankDepth: 171, opening: 330, nose: 695, lidRadius: 11, lidDepth: 11, bow: 1, lift: 35 },
   arbo: { base: arboBase, rim: 400, tankDepth: 150, opening: 340, nose: 690, lidRadius: 169, lidDepth: 166, bow: 4, lift: 39 },
   skoda: { base: skodaBase, rim: 400, tankDepth: 145, opening: 340, nose: 660, lidRadius: 91, lidDepth: 72, bow: 12, lift: 34 },
@@ -27,6 +28,7 @@ const outlet = 220;
 const fixings = [-80, 80];
 
 function seatOffset(profile: Profile) {
+  if (profile === onePieceProfiles.sonet) return -24;
   if (profile === onePieceProfiles.selenza) return 36;
   if (profile === onePieceProfiles.spono) return -30;
   if (profile === onePieceProfiles.skoda) return -21;
@@ -74,6 +76,36 @@ function raisedBand(row: Ring, relief: number, seam = corner, length = 34) {
   }
   for (const p of rear) p[0] -= Math.sign(p[0]) * relief;
   return [...side, ...rear, ...side.slice(1).reverse().map(([x, h, z]): Point => [-x, h, z])];
+}
+
+// Sonet (issue.docx, image 23). The rear buttress projects out from
+// the narrow foot and blends into the lower edge of the apron.
+function sonetBase() {
+  function row(y: number, half: number, front: number, support: number, back: number, inset = 0) {
+    const width = half - inset;
+    const t = Math.max(0, Math.min(1, (y - 210) / 135));
+    const side = outline(y, width, back, front - inset, 39 + 57 * t - inset,
+      35 + 50 * t - inset, 10, 5 + 4 * t).slice(0, corner + 1);
+    const rib = 154 + 29 * (1 - t);
+    side.push([width, y, 340], [width, y, 255]);
+    for (const [dz, fraction] of [[25, 0], [17, 0.05], [12, 0.22], [9, 0.78], [5, 0.96], [0, 1]]) {
+      side.push([width + fraction * (support - width), y, rib + dz]);
+    }
+    side.push([support, y, 149], [support, y, 143]);
+    const rear = wallOutline(support, back, front, y, 14, 14, 11).slice(corner + 1, -corner);
+    return [...side, ...rear, ...side.slice(1).reverse().map(([x, h, z]): Point => [-x, h, z])];
+  }
+  return [
+    row(0, 103, 535, 137, 91), row(0, 108, 540, 142, 86), row(6, 109, 541, 143, 85),
+    row(100, 107, 532, 143, 85), row(185, 106, 523, 144, 78),
+    row(211, 107, 521, 146, 71), row(226, 110, 525, 148, 65),
+    row(245, 118, 544, 151, 57), row(271, 132, 580, 157, 44),
+    row(298, 147, 603, 163, 28), row(328, 162, 615, 170, 11),
+    row(341, 167, 618, 173, 6), row(344, 172, 627, 174, 5),
+    row(349, 175, 630, 175, 4), row(374, 175, 630, 175, 0),
+    row(404, 175, 630, 175, 0), row(409, 175, 630, 175, 0, 2),
+    row(410, 175, 630, 175, 0, 6), row(410, 175, 630, 175, 0, 10),
+  ];
 }
 
 // DOCX 22, 44 and 61. Keep the square apron full width above the
@@ -494,11 +526,12 @@ function casting(shell: Shell, profile: Profile, half: number, height: number) {
   // Complete the section with the front wall, then lift it to the cap.
   const simon = profile === onePieceProfiles.simon;
   const selon = profile === onePieceProfiles.selon;
+  const sonet = profile === onePieceProfiles.sonet;
   const niyon = profile === onePieceProfiles.niyon;
-  const seam = corner + (selon ? 14 : niyon ? 10 : simon ? 8 : 4);
+  const seam = corner + (selon ? 14 : niyon || sonet ? 10 : simon ? 8 : 4);
   const rear = base.end.slice(seam, -seam + 1);
   const square = profile === onePieceProfiles.dream || profile === onePieceProfiles.selenza;
-  const upright = niyon ? 428 : 423;
+  const upright = niyon || sonet ? 428 : 423;
   const joint = height - (niyon ? 44 : profile === onePieceProfiles.selenza || selon ? 41 : 19);
   const tank = (y: number, front: number, inset = 0) => {
     if (niyon) {
@@ -510,6 +543,7 @@ function casting(shell: Shell, profile: Profile, half: number, height: number) {
     const width = half - inset - (casio ? 5 * Math.min(1, (y - rim) / 14) : 0);
     const section = (radius: number, side: number, rear: number) =>
       wallOutline(width, inset, front - inset, y, radius - inset, front - side - inset, rear - inset);
+    if (sonet) return section(14, 143, 11);
     if (selon) return section(18, 146, 12);
     if (casio) return section(14, 144, 11);
     if (simon) return section(19, 137, 12);
@@ -587,8 +621,9 @@ function ceramic(a: Ware, profile: Profile) {
   const selon = profile === onePieceProfiles.selon;
   const skoda = profile === onePieceProfiles.skoda;
   const arbo = profile === onePieceProfiles.arbo;
+  const sonet = profile === onePieceProfiles.sonet;
   const niyon = profile === onePieceProfiles.niyon;
-  const washdown = asco || spono || casio || selon || skoda || arbo || niyon;
+  const washdown = asco || spono || casio || selon || skoda || arbo || niyon || sonet;
   const radius = washdown ? 38 : 32;
   const pocket = selenza ? 460 : 400;
   const rear = selenza ? 350 : 270;
@@ -597,6 +632,10 @@ function ceramic(a: Ware, profile: Profile) {
     if (niyon) {
       // A square nose with small corner radii and a much rounder back.
       return sampleBowl(outline(y, 130 - inset, 307 + inset, 637 - inset, 17, 17, 63 - inset / 2, 1), pocket);
+    }
+    if (sonet) {
+      const half = 130 - inset;
+      return sampleBowl(outline(y, half, 265 + inset, 575 - inset, half - 5, half - 8, 58 - inset / 2, 4), pocket);
     }
     if (arbo) {
       const half = 137.5 - inset;
@@ -627,7 +666,7 @@ function ceramic(a: Ware, profile: Profile) {
       : outline(y, 130 - inset, rear + inset, rear + opening - inset, 65 - inset / 2, 53 - inset / 2, 105 - inset, 13), pocket);
   };
   const throat = (y: number, rx: number, rz: number) => circle(0, y, pocket, rx, rz, 192);
-  const steep = dream || simon || casio || selon || arbo || niyon;
+  const steep = dream || simon || casio || selon || arbo || niyon || sonet;
   // Skoda has a short vertical lip, a recessed wash channel and a
   // broad shelf running down to the pocket in the factory top view.
   const basin = skoda ? [
@@ -643,7 +682,7 @@ function ceramic(a: Ware, profile: Profile) {
     throat(231, radius, radius), throat(218, radius, radius),
   ], ([, y]) => 0.045 + 0.955 * Math.min(1, (y - 218) / 165));
   const holes = [inner.start];
-  if (spono || casio || selon || skoda || arbo || niyon) {
+  if (spono || casio || selon || skoda || arbo || niyon || sonet) {
     // Mounting sockets in the bare ceramic deck.
     for (const x of fixings) {
       const socket = (drop: number, r: number) => circle(x, rim - drop, axle + seatOffset(profile), r, r, 48);
@@ -662,9 +701,15 @@ function ceramic(a: Ware, profile: Profile) {
   return body;
 }
 
-function seat(a: Ware, profile: Profile) {
+// Rossa uses the same moving hardware with the axle 100 mm from the wall.
+const rossaSeat = { rim: 360, nose: 520, lidRadius: 171, lidDepth: 169, bow: 5, lift: 37 };
+
+export function writeRossaSeat(a: Ware) {
+  seat(a, rossaSeat, 100 - axle);
+}
+
+function seat(a: Ware, profile: Pick<Profile, "rim" | "nose" | "lidRadius" | "lidDepth" | "bow" | "lift">, offset: number) {
   const { rim, lidRadius, lidDepth, bow, lift } = profile;
-  const offset = seatOffset(profile);
   const nose = profile.nose - offset;
   // Mount the entire mechanism relative to the 400 mm reference deck.
   const assembly = a.group("Seat_Assembly", 0, rim - 400, offset);
@@ -682,6 +727,8 @@ function seat(a: Ware, profile: Profile) {
   const dream = profile === onePieceProfiles.dream;
   const edge = (y: number, i: number) => sides(outline(y, half - 2 - i, 255 + i, nose - 4 - i, lidRadius - 2 - i, lidDepth - 2 - i, 14 - i, bow - 1));
   const hole = (y: number, i: number) => {
+    if (profile === rossaSeat) return sides(outline(y, 130 - i, 296 + i, 610 - i, 124 - i, 120 - i, 94, 5));
+    if (profile === onePieceProfiles.sonet) return sides(outline(y, 122 - i, 301 + i, 587 - i, 116 - i, 111 - i, 52, 4));
     if (profile === onePieceProfiles.niyon) return sides(outline(y, 122 - i, 320 + i, 625 - i, 22, 22, 57, 1));
     if (profile === onePieceProfiles.arbo) return sides(outline(y, 129 - i, 339 + i, 653 - i, 120 - i, 118 - i, 56, 4));
     if (profile === onePieceProfiles.skoda) return sides(outline(y, 124 - i, 309 + i, 614 - i, 57, 45, 68, 8));
@@ -752,7 +799,7 @@ export async function writeOnePiece(file: string, a: Ware, slug: keyof typeof on
   const body = ceramic(a, profile);
   if (slug !== "metro" && slug !== "simon") {
     // Inbuilt jet below the rear lip of the bowl.
-    const rear = { niyon: 314, arbo: 302, skoda: 268, selon: 301, casio: 261, spono: 272, asco: 280, dream: 282, kolar: 270, selenza: 350 }[slug];
+    const rear = { sonet: 272, niyon: 314, arbo: 302, skoda: 268, selon: 301, casio: 261, spono: 272, asco: 280, dream: 282, kolar: 270, selenza: 350 }[slug];
     const nozzle = sleeve([[3, 0], [8, 0], [8, 6], [7, 8], [3, 8]]);
     a.part("Jet_Nozzle", nozzle.rotateX(Math.PI / 2).translate(0, 368, rear), a.chrome);
     a.part("Jet_Recess", disk(3, 1, 0, 0, 0).rotateX(Math.PI / 2).translate(0, 368, rear + 4), a.dark);
@@ -775,8 +822,8 @@ export async function writeOnePiece(file: string, a: Ware, slug: keyof typeof on
     s.fill(outer.end, [socket.start]);
     s.fill(outer.start, [socket.end], false);
     a.part("Cistern_Lid", s.geometry());
-  } else if (slug === "casio") {
-    const lid = (drop: number, i: number) => wallOutline(171 - i, i, tankDepth - i, a.height - drop, 14 - i, 15 - i, 11 - i);
+  } else if (slug === "casio" || slug === "sonet") {
+    const lid = (drop: number, i: number) => wallOutline(a.width / 2 - 4 - i, i, tankDepth - i, a.height - drop, 14 - i, 15 - i, 11 - i);
     a.part("Cistern_Lid", solid([lid(18, 5), lid(18, 1), lid(16, 0), lid(4, 0), lid(0, 3), lid(0, 8)]));
   } else if (slug === "spono") {
     const cap = (drop: number, i: number) => wallOutline(175 - i, 1 + i, tankDepth - 17 - i, a.height - drop, 8 - i, 8 - i, 10 - i);
@@ -795,7 +842,7 @@ export async function writeOnePiece(file: string, a: Ware, slug: keyof typeof on
       : wallOutline(180 - i, i, tankDepth - i, a.height - drop, 34 - i, 40 - i, 21 - i);
     a.part("Cistern_Lid", solid([cap(18, 5), cap(18, 1), cap(16, 0), cap(4, 0), cap(0, 3), cap(0, 8)]));
   }
-  seat(a, profile);
+  seat(a, profile, seatOffset(profile));
   const stampDrop = slug === "niyon" ? 71 : slug === "selenza" || slug === "selon" ? 64 : slug === "asco" ? 41 : 46;
   const ink = await stamp(a.doc, a.root, body, [0, a.height - stampDrop, tankDepth], "front", 75);
   ink.setBaseColorFactor([0, 0, 0, 1]);

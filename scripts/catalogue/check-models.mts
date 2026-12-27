@@ -600,6 +600,7 @@ const integratedTanks = new Map([
   ["selon",   { rim: 400, opening: 330, halfOpening: 125, bowlRear: 296 }],
   ["skoda",   { rim: 400, opening: 340, halfOpening: 132.5, bowlRear: 266 }],
   ["arbo",    { rim: 400, opening: 340, halfOpening: 137.5, bowlRear: 297 }],
+  ["sonet",   { rim: 410, opening: 310, halfOpening: 130, bowlRear: 265 }],
   ["niyon",   { rim: 410, opening: 330, halfOpening: 130, bowlRear: 307 }],
 ]);
 
@@ -681,6 +682,14 @@ function checkClearance(nodes: Node[], slug: string) {
       } else if (selenza) {
         assert(Math.abs(halfWidth(12) - 134) < 2 && Math.abs(halfWidth(210) - 124) < 2, "Selenza flared foot");
         assert(halfWidth(300) > 150 && halfWidth(380) > 173, "Selenza bowl widens above the waist");
+      } else if (slug === "sonet") {
+        const support = 200 - distance(side * 200, 150, 140, -side, 0, 0);
+        const front = (x: number, y: number) => 700 - distance(x, y, 700, 0, 0, -1);
+        assert(support - halfWidth(150) > 32, "Sonet recessed pedestal");
+        assert(front(0, 12) - front(0, 210) > 15, "Sonet inclined foot");
+        assert(front(0, 350) - front(0, 340) > 9 && halfWidth(350) > 174, "Sonet apron");
+        assert(front(0, 380) - front(side * 150, 380) > 28, "Sonet rounded front");
+        assert(distance(side * 80, 440, 218, 0, -1, 0) > 45, "Sonet fixing sockets");
       } else if (niyon) {
         const wall = (y: number, z: number) => 200 - distance(side * 200, y, z, -side, 0, 0);
         assert(Math.abs(halfWidth(150) - 108) < 2 && wall(150, 145) - halfWidth(150) > 35, "Niyon stepped rear support");
@@ -837,6 +846,68 @@ function checkClearance(nodes: Node[], slug: string) {
     }
     const seatBack = bounds(named("Seat_Ring")).min.z * 1000 - body.getWorldTranslation()[2] * 1000;
     assert(seatBack - tankFront > 40, slug + " tank clearance");
+  }
+  if (slug === "rossa") {
+    const tree = obstacles.find(o => o.name === "Ceramic_Body")!.mesh.boundsTree!;
+    const distance = (x: number, y: number, z: number, dx: number, dy: number, dz: number) => {
+      const hit = tree.raycastFirst(new Ray(new Vector3(x, y, z).multiplyScalar(0.001), new Vector3(dx, dy, dz)), DoubleSide);
+      assert(hit, "Rossa surface missing");
+      return hit.distance * 1000;
+    };
+    assert.equal(pivot.getExtras().openAngle, 98);
+    const posts = solids.filter(n => n.getName() === "Seat_Post").map(n => bounds(n).getCenter(new Vector3()).x);
+    assert.equal(posts.length, 2);
+    assert(Math.abs(Math.abs(posts[0] - posts[1]) - 0.16) < 0.0001, "Rossa seat centres");
+    for (const side of [-1, 1]) {
+      assert(Math.abs(distance(0, 350, 310, side, 0, 0) - 137.5) < 0.5, "Rossa opening width");
+      assert(Math.abs(distance(0, 350, 310, 0, 0, side) - 170) < 0.5, "Rossa opening length");
+      assert(distance(side * 80, 361, 100, 0, -1, 0) > 18, "Rossa seat socket");
+      assert(distance(side * 105, 285, -1, 0, 0, 1) > 74, "Rossa wall fixing");
+      const width = (y: number) => 200 - distance(side * 200, y, 85, -side, 0, 0);
+      assert(width(12) < 43 && width(165) > 119 && width(350) > 178, "Rossa tapered front");
+    }
+    // DOCX 75 shows a shelf blocking half of the outlet. Probe the
+    // entire perimeter and the passage behind it, including the upper arc.
+    for (let i = 0; i < 24; i++) {
+      const x = Math.sin(i * Math.PI / 12), y = Math.cos(i * Math.PI / 12);
+      assert(Math.abs(distance(0, 175, 18, x, y, 0) - 50) < 0.2, "Rossa 100 mm outlet");
+      assert(distance(48 * x, 175 + 48 * y, -1, 0, 0, 1) > 37, "Rossa obstructed outlet");
+      assert(Math.abs(distance(0, 310, 18, x, y, 0) - 27.5) < 0.2, "Rossa 55 mm inlet");
+    }
+    const front = (y: number) => 530 - distance(0, y, 530, 0, 0, -1);
+    assert(front(12) > 240 && front(12) < 265 && front(118) > 410 && front(218) > 480, "Rossa curved underside");
+    assert(bounds(named("Jet_Nozzle")).max.y < rimHeight, "Rossa jet below rim");
+  }
+  if (slug === "baby-one-piece") {
+    const tree = obstacles.find((o) => o.name === "Ceramic_Body")!.mesh.boundsTree!;
+    const probe = (origin: number[], direction: number[], expected: number, label: string) => {
+      const ray = new Ray(new Vector3().fromArray(origin).multiplyScalar(0.001), new Vector3().fromArray(direction));
+      const hit = tree.raycastFirst(ray, DoubleSide);
+      assert(hit && Math.abs(hit.distance * 1000 - expected) < 1, slug + " " + label + " " + hit?.distance);
+    };
+    const deck = tree.raycastFirst(new Ray(new Vector3(0.116, 0.35, 0.35), new Vector3(0, -1, 0)), DoubleSide);
+    assert(deck, "Baby seat deck missing");
+    rimHeight = deck.point.y;
+    assert(Math.abs(rimHeight - 0.304) < 0.0005, "Baby rim height");
+    assert.equal(pivot.getExtras().openAngle, 93);
+    const posts = solids.filter(n => n.getName() === "Seat_Post").map(n => bounds(n).getCenter(new Vector3()).x);
+    assert.equal(posts.length, 2);
+    assert(Math.abs(Math.abs(posts[0] - posts[1]) - 0.13) < 0.0001, "Baby fixing centres");
+    for (const side of [-1, 1]) {
+      probe([0, 295, 345], [side, 0, 0], 97.5, "opening width");
+      probe([0, 295, 342], [0, 0, side], 127, "estimated opening length");
+      probe([65 * side, 310, 157], [0, -1, 0], 22, "seat socket");
+      probe([66 * side, 14, 202], [side, 0, 0], 5, "plinth bore");
+      probe([0, 12, 160], [side, 0, 0], 36, "floor outlet");
+      probe([150 * side, 88, 200], [-side, 0, 0], 97, "recessed web");
+      // Follow the slim rib and the channel beside it from foot to tank.
+      for (const [y, z, half] of [[88, 45, 99], [150, 35, 113], [216, 20, 130]]) {
+        probe([150 * side, y, z], [-side, 0, 0], 150 - half, "rear rib");
+        probe([150 * side, y, z + 15], [-side, 0, 0], 150 - half + 15, "rear channel");
+      }
+    }
+    probe([0, 12, 510], [0, 0, -1], 79, "plinth nose");
+    probe([0, 285, 510], [0, 0, -1], 5, "bowl nose");
   }
   const gap = bounds(named("Seat_Ring")).min.y - rimHeight;
   assert(gap > 0.003 && gap < 0.005, slug + " seat gap");

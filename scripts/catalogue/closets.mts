@@ -3,19 +3,19 @@ import { BufferGeometry, Mesh, MeshBasicMaterial, Raycaster, CatmullRomCurve3, C
 import type { Node } from "@gltf-transform/core";
 import { Shell, circle, type Point, type Ring } from "./profile.mjs";
 import { Ware, plan, solid, sweep, stamp, disk, roundRect, sleeve, hollowPedestal } from "./ceramic.mjs";
+import { writeRossa } from "./rossa.mjs";
+import { baby as child, babyBody } from "./baby-one-piece.mjs";
 import { onePieceProfiles, writeOnePiece } from "./one-piece.mjs";
 
 // Seat elevation, cistern depth, front radius, foot width, rear and nose
 // setbacks, waist elevation, band thickness. Plan radii are half-span ratios.
 type Profile = [number, number, number, number, number, number, number, number];
 const profiles: Record<string, Profile> = {
-  sonet: [380, 137, 0.73, 0.59, 70, 84, 177, 53],
-  "baby-one-piece": [260, 112, 0.97, 0.49, 60, 73, 112, 31],
+  "baby-one-piece": [child.rim, 128, 0.97, 0.49, 71, 74, 145, 42],
   onix: [369, 142, 0.95, 0.88, 46, 53, 172, 10],
   opal: [365, 183, 0.97, 0.88, 33, 46, 195, 10],
   opera: [364, 177, 0.94, 0.86, 31, 42, 177, 13],
   "orbit-set": [369, 146, 0.97, 0.83, 62, 63, 163, 12],
-  rossa: [360, 0, 0.97, 0.37, 8, 226, 91, 14],
   torento: [360, 0, 0.31, 0.82, 0, 62, 92, 10],
   afon: [350, 0, 0.86, 0.82, 0, 86, 83, 19],
   sendy: [360, 0, 0.54, 0.79, 0, 75, 95, 13],
@@ -34,14 +34,14 @@ function assembly(a: Ware, root: Node, p: CatalogueProduct, w: number, d: number
   const china = colour ? a.glaze("Ceramic_Body", colour) : a.china;
   const accent = a.glaze("Accent_Line", p.modelColor2 ?? "#252525", 0.22);
   const plastic = a.glaze("Seat_Colour", id === "opal" ? "#181818" : (colour ?? "#f6f6f4"), 0.29);
-  const hinge = wall ? 55 : tank + (baby ? 37 : hood ? 62 : 50);
   const scale = baby ? 0.78 : 1;
+  const hinge = baby ? child.axle + 6 * scale : wall ? 55 : tank + (hood ? 62 : 50);
   const nose = d - 6;
   const depth = nose - hinge;
-  const opening = Math.min(340 * scale, depth * 0.76);
-  const front = nose - 39 * scale;
+  const opening = baby ? child.front - child.back : Math.min(340 * scale, depth * 0.76);
+  const front = baby ? child.front : nose - 39 * scale;
   const back = front - opening;
-  const innerW = w * (radius > 0.8 ? 0.69 : 0.705);
+  const innerW = baby ? child.width : w * (radius > 0.8 ? 0.69 : 0.705);
   return {
     id,
     root,
@@ -70,32 +70,15 @@ function assembly(a: Ware, root: Node, p: CatalogueProduct, w: number, d: number
 type Assembly = ReturnType<typeof assembly>;
 
 function exterior(c: Assembly) {
-  const { w, d, id, rim, radius, wall, hood, baby } = c;
+  const { w, d, id, rim, radius, wall, hood } = c;
   const [, , , foot, rear, inset, waist, band] = profiles[id];
-  const skirt = id === "sonet";
   const rearR = wall ? 0.08 : 0.14;
   const side = (y: number, width: number, back: number, tip: number, f = radius, r = rearR) => {
-    const loop = plan(width * w, back, d - tip, y, f, r, skirt || id === "afon" ? 14 : 6);
-    if (!skirt) return loop;
-    for (const q of loop) {
-      const [, , z] = q;
-      const gutter = smooth((z - rear - 46) / 18) * smooth((375 - z) / 72) * smooth((last - 12 - y) / 58) * smooth((y - 14) / 22);
-      q[0] *= 1 + 0.25 * (1 - smooth((z - rear - 43) / 28)) * (1 - smooth((y - waist) / 92)) - 0.14 * gutter;
-    }
-    return loop;
+    return plan(width * w, back, d - tip, y, f, r, id === "afon" ? 14 : 6);
   };
   const last = rim - band,
     rows: Ring[] = [];
-  if (id === "rossa") {
-    rows.push(
-      side(0, 0.26, 0, 250),
-      side(0, 0.4, 0, 220),
-      side(20, 0.54, 0, 152),
-      side(86, 0.74, 0, 79),
-      side(168, 0.88, 0, 36),
-      side(266, 0.986, 0, 5),
-    );
-  } else if (id === "sendy") {
+  if (id === "sendy") {
     // The wall edge stays straight. Only the nose flares out above the waist.
     rows.push(
       side(0, 0.73, 0, 122),
@@ -113,18 +96,6 @@ function exterior(c: Assembly) {
       side(12, foot + 0.024, 0, inset * 0.82),
       side(109, 0.93, 0, inset * 0.38),
       side(254, 0.993, 0, 4),
-    );
-  } else if (baby) {
-    rows.push(
-      side(0, 0.53, 65, 68),
-      side(0, 0.59, 60, 63),
-      side(10, 0.59, 60, 63),
-      side(20, 0.47, 98, 78),
-      side(60, 0.44, 192, 80),
-      side(95, 0.49, 197, 77),
-      side(122, 0.68, 159, 57),
-      side(153, 0.83, 110, 23),
-      side(188, 0.96, 70, 6),
     );
   } else {
     rows.push(side(0, foot - 0.025, rear + 4, inset + 6), side(0, foot, rear, inset), side(12, foot, rear, inset));
@@ -144,7 +115,7 @@ function exterior(c: Assembly) {
 }
 
 function ceramicBody(c: Assembly) {
-  const { a, root, id, china, wall, baby, innerW, radius, w, d, rim, scale, front, back } = c;
+  const { a, root, id, china, wall, innerW, radius, w, d, rim, scale, front, back } = c;
   const shell = new Shell();
   const outer = sweep(shell, exterior(c));
   if (id === "afon") {
@@ -184,10 +155,10 @@ function ceramicBody(c: Assembly) {
   shell.fill(inner.end);
   if (wall) shell.fill(outer.start, [], false);
   else {
-    const z = baby ? 160 : 220;
+    const z = 220;
     const bore = sweep(
       shell,
-      [55, 50, 50, 48, 44].map((r, i) => circle(0, (baby ? [0, 0, 3, 7, 8] : [0, 0, 5, 39, 41])[i], z, r * scale).reverse()),
+      [55, 50, 50, 48, 44].map((r, i) => circle(0, [0, 0, 5, 39, 41][i], z, r * scale).reverse()),
       ([, y]) => 0.015 + 0.64 * smooth(1 - y / 30),
     );
     shell.fill(outer.start, [bore.start], false);
@@ -244,22 +215,6 @@ function ceramicBody(c: Assembly) {
       );
     }
   }
-  if (baby) {
-    a.part(
-      "Rear_Leg",
-      solid([
-        plan(134, 46, 130, 0, 0.3),
-        plan(152, 40, 137, 0, 0.25),
-        plan(129, 38, 99, 99, 0.22),
-        plan(157, 0, 125, 214, 0.24),
-        plan(173, 0, 135, rim, 0.3),
-      ]),
-      china,
-      root,
-    );
-    a.part("Trap_Web", solid([plan(77, 68, 250, 9), plan(76, 68, 250, 122), plan(92, 40, 250, 202)]), china, root);
-  }
-
   return g;
 }
 
@@ -268,7 +223,7 @@ function rearPorts(c: Assembly) {
   // Cut four real, recessed ports into a single flat mounting face. The local
   // height axis is rotated into -Z after triangulating the bores.
   const shell = new Shell();
-  const panel = (y: number, i: number) => plan(w * 0.744 - 2 * i, (id === "rossa" ? 95 : 24) + i, rim - 20 - i, y, 0.1);
+  const panel = (y: number, i: number) => plan(w * 0.744 - 2 * i, 24 + i, rim - 20 - i, y, 0.1);
   const frame = sweep(shell, [panel(-2, 4), panel(-2, 0), panel(5, 0), panel(6, 1), panel(6, 4)]);
   const spacing = id === "sendy" ? 90 : 105;
   const holes = [
@@ -301,8 +256,19 @@ function seat(c: Assembly) {
   const base = a.group("Seat_Assembly", 0, 0, 0, root);
   const axle = hinge - 6 * s;
   const pivot = a.group("Lid_Pivot", 0, rim + 30 * s, axle, base);
-  const outline = (i: number, h: number) => plan(w - 13 - 2 * i, hinge + 3 * s + i, nose - i, rim + h * s, radius, wall ? 0.23 : 0.22);
-  const inner = (i: number, h: number) => plan(innerW - 2 * i, back + i, front - i, rim + h * s, Math.max(0.62, radius), 0.68);
+  const gap = 4;
+  const outline = (i: number, h: number) => {
+    const row = plan(w - 13 - 2 * i, hinge + 3 * s + i, nose - i, rim + (h === 4 ? gap : h * s), radius, wall ? 0.23 : 0.22);
+    if (baby) {
+      for (const p of row) {
+        p[0] *= 1 - 0.16 * smooth((330 - p[2]) / 155);
+        // Deep, softly bevelled cover above the thin seat.
+        p[1] += Math.max(0, h - 23) * 0.75;
+      }
+    }
+    return row;
+  };
+  const inner = (i: number, h: number) => plan(innerW - 2 * i, back + i, front - i, rim + (h === 4 ? gap : h * s), Math.max(0.62, radius), 0.68);
   const ring = new Shell();
   const outside = sweep(ring, [outline(6, 4), outline(2, 4), outline(1, 8), outline(1, 15), outline(2, 19), outline(6, 19)]);
   const inside = sweep(ring, [inner(-4, 19), inner(1, 19), inner(3, 16), inner(3, 7), inner(2, 4), inner(-4, 4)]);
@@ -329,24 +295,24 @@ function seat(c: Assembly) {
   // interior vertices, to avoid triangulating a non-planar polygon.
   {
     const pos = lid.attributes.position;
-    for (let i = 0; i < pos.count; i++) pos.setY(i, pos.getY(i) + (wall ? 16 : 22) * s * smooth(1 - (pos.getZ(i) - hinge) / 66));
+    for (let i = 0; i < pos.count; i++) pos.setY(i, pos.getY(i) + (baby ? 6 : wall ? 16 : 22) * s * smooth(1 - (pos.getZ(i) - hinge) / 66));
     lid.computeVertexNormals();
   }
   a.part("Lid", lid.translate(0, -rim - 30 * s, -axle), plastic, pivot);
   a.part("Hinge_Barrel", new CylinderGeometry(7.5 * s, 7.5 * s, w * 0.52, 48).rotateZ(Math.PI / 2), plastic, pivot);
   for (const side of [-1, 1]) {
-    const x = side * w * 0.226;
+    const x = side * (baby ? child.fixing : w * 0.226);
     a.part("Seat_Post", disk(8 * s, 29 * s, x, rim + 14.5 * s, axle), plastic, base);
     // A pair of straps turns with the cover and bridges the raised rear edge.
     const arm = (y: number, rear: number, tip: number) => plan(24 * s, rear * s, tip * s, y * s, 0.39);
-    const lift = wall ? 10 : 14;
+    const lift = baby ? 5 : wall ? 10 : 14;
     const strap = solid([arm(-4, -3, 4), arm(-4, -4, 7), arm(1, -5, 15), arm(lift, 6, 26), arm(lift + 4, 11, 25), arm(lift + 5, 14, 22)]);
     a.part("Lid_Strap", strap.translate(side * w * 0.116, 0, 0), plastic, pivot);
     for (const z of [back + (front - back) * 0.24, back + (front - back) * 0.73]) {
-      a.part("Seat_Buffer", disk(7 * s, 4 * s, side * w * 0.413, rim + 2 * s, z), a.glaze("Rubber", "#bab9b7", 0.62), base);
+      a.part("Seat_Buffer", disk(7 * s, gap, side * w * (baby ? 0.385 : 0.413), rim + gap / 2, z), a.glaze("Rubber", "#bab9b7", 0.62), base);
     }
   }
-  a.animate(pivot, wall ? 93 : baby ? 91 : 92);
+  a.animate(pivot, wall ? 93 : baby ? 93 : 92);
 }
 
 // Ray sample a moulded skin for trim. Trim follows the surface as the wall
@@ -391,11 +357,11 @@ function flushButtons(a: Ware, b: Node, height: number, z: number, r: number) {
 }
 
 async function cistern(c: Assembly, height: number) {
-  const { a, root, id, tank, w, rim, china, baby, hood, accent } = c;
+  const { a, root, id, tank, w, rim, china, hood, accent } = c;
   const b = a.group("Cistern", 0, 0, 0, root);
-  const bevel = hood ? 0.88 : baby ? 0.8 : 0.28;
+  const bevel = hood ? 0.88 : 0.28;
   const tw = w * (hood ? 0.91 : 0.972);
-  const cap = height - (id === "sonet" ? 32 : 24);
+  const cap = height - 24;
   const row = (y: number, front: number, width: number, i = 0) => plan(tw * width - 2 * i, i, front - i, y, bevel, bevel);
   const lip = tank - 5;
   const rows = hood
@@ -437,8 +403,8 @@ async function cistern(c: Assembly, height: number) {
     a.part("Hood_Edge", pipe(path, id === "opal" ? 3.1 : 1.6), id === "opal" ? accent : china, b);
   }
   const z = hood ? (tank - 57) / 2 : lip / 2;
-  flushButtons(a, b, height, z, baby ? 19 : 25);
-  await stamp(a.doc, b, body, [0, height - (hood ? 52 : 60), lip], "front", baby ? 35 : 48, !!c.a.root.getExtras().colors);
+  flushButtons(a, b, height, z, 25);
+  await stamp(a.doc, b, body, [0, height - (hood ? 52 : 60), lip], "front", 48, !!c.a.root.getExtras().colors);
   return body;
 }
 
@@ -577,6 +543,7 @@ export async function writeClosetModel(file: string, p: CatalogueProduct) {
     wall = p.model.kind === "wallhung";
   const [d, w, h] = p.mm ?? (set ? [675, 370, 740] : [520, 360, p.slug === "afon" ? 350 : 360]);
   const a = new Ware(p.slug, w, d, h, wall ? "wall" : "floor");
+  if (p.slug === "rossa") return writeRossa(file, a);
   if (hasOnePieceProfile(p.slug)) {
     flushButtons(a, a.root, h, onePieceProfiles[p.slug].tankDepth / 2, 34);
     return writeOnePiece(file, a, p.slug);
@@ -590,8 +557,11 @@ export async function writeClosetModel(file: string, p: CatalogueProduct) {
       defaultColor: p.colours.findIndex((col) => (p.slug === "onix" ? col.name === "Black" : col.hex === p.modelColor)),
     });
   const c = assembly(a, root, p, w, wall ? d - 6 : d);
-  const body = ceramicBody(c);
-  if (wall) await stamp(a.doc, root, body, [w / 2, c.rim - 37, d * 0.55], "right", 44);
+  const body = c.baby ? babyBody(a) : ceramicBody(c);
+  if (c.baby) {
+    flushButtons(a, root, h, 62, 25);
+    await stamp(a.doc, root, body, [0, h - 60, 124], "front", 49);
+  } else if (wall) await stamp(a.doc, root, body, [w / 2, c.rim - 37, d * 0.55], "right", 44);
   else {
     const tankBody = await cistern(c, h);
     if (c.id === "opal" || set) trim(c, body, tankBody);
