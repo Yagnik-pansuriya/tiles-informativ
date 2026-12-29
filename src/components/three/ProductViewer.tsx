@@ -6,6 +6,7 @@ import { useEffect, useImperativeHandle, useMemo, useRef, type Ref } from "react
 import * as THREE from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import Stage from "./Stage";
+import { useModelFinish, type ModelPalette } from "./useModelFinish";
 import { useNormalizedModel } from "./NormalizedModel";
 
 export type ViewName = "iso" | "front" | "side" | "back" | "top";
@@ -24,11 +25,10 @@ export type ViewerApi = {
   zoom: (factor: number) => void;
 };
 
-export type FinishChoice = { name: string; hex: string; hex2?: string };
-export type ModelInfo = { hasLid: boolean; colors: FinishChoice[]; defaultColor: number };
+export type ModelInfo = ModelPalette & { hasLid: boolean };
 
 type Props = {
-  finish?: FinishChoice;
+  finish?: string;
   url: string;
   scale?: number;
   accent?: string;
@@ -50,39 +50,7 @@ export default function ProductViewer({ url, scale = 1, accent, ...rest }: Props
 
 function Rig({ url, scale = 1, finish, lidOpen, autoRotate, apiRef, onReady, onInteract }: Omit<Props, "accent">) {
   const object = useNormalizedModel(url, scale);
-  // Only the full screen instance receives a finish. GLTFLoader shares
-  // materials between the story, viewer and other instances of the same GLB.
-  const palette = useMemo(() => {
-    let colors: FinishChoice[] = [];
-    let defaultColor = 0;
-    object.traverse((node) => {
-      const options = node.userData.colors;
-      if (!Array.isArray(options)) return;
-      colors = options.filter((f) => typeof f?.name === "string" && /^#[0-9a-f]{6}$/i.test(f.hex) && (!f.hex2 || /^#[0-9a-f]{6}$/i.test(f.hex2)));
-      defaultColor = colors[node.userData.defaultColor] ? node.userData.defaultColor : 0;
-    });
-    return { colors, defaultColor };
-  }, [object]);
-
-  useEffect(() => {
-    if (!finish) return;
-    const cleanup: Array<() => void> = [];
-    object.traverse((mesh) => {
-      if (!(mesh instanceof THREE.Mesh) || !(mesh.material instanceof THREE.MeshStandardMaterial)) return;
-      const original = mesh.material;
-      const name = original.name;
-      if (!["Ceramic_Body", "Seat_Colour", "Accent_Line"].includes(name)) return;
-      const secondary = name === "Accent_Line" || (name === "Seat_Colour" && url.endsWith("/opal.glb"));
-      const copy = original.clone();
-      copy.color.set(secondary && finish.hex2 ? finish.hex2 : finish.hex);
-      mesh.material = copy;
-      cleanup.push(() => {
-        mesh.material = original;
-        copy.dispose();
-      });
-    });
-    return () => cleanup.forEach((restore) => restore());
-  }, [object, finish, url]);
+  const palette = useModelFinish(object, finish);
 
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
   const aspect = useThree((s) => s.size.width / s.size.height);

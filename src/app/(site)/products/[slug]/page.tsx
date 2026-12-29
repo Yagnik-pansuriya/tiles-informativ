@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ViewTransition } from "react";
 import Gallery from "@/components/product/Gallery";
 import ProductStory from "@/components/product/ProductStory";
+import { AvailableFinishes, ProductFinishes } from "@/components/product/ProductFinishes";
 import Viewer3DButton from "@/components/product/Viewer3DButton";
 import Breadcrumbs from "@/components/site/Breadcrumbs";
 import JsonLd from "@/components/site/JsonLd";
@@ -52,6 +53,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
   ];
 
   return (
+    <ProductFinishes key={product.id}>
     <PageTransition>
     <article className="overflow-x-clip">
       {/* Intro */}
@@ -79,19 +81,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
               Enquire at showroom <span aria-hidden>→</span>
             </Link>
           </div>
-          {product.finishes.length > 0 && (
-            <div className="mt-10" data-reveal style={{ "--d": "360ms" } as React.CSSProperties}>
-              <p className="text-xs uppercase tracking-widest text-muted">Available finishes</p>
-              <ul className="mt-3 flex flex-wrap gap-4">
-                {product.finishes.map((f) => (
-                  <li key={f.name} className="flex items-center gap-2 text-sm">
-                    <span className="h-6 w-6 rounded-full border border-line shadow-inner" style={{ background: f.hex }} />
-                    {f.name}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
+          <AvailableFinishes finishes={product.finishes} enable3d={!!product.modelUrl && theme.enable3d} />
         </div>
         <div className="relative lg:col-span-7">
           <div aria-hidden className="aura -right-10 top-10 h-80 w-80" style={{ background: "color-mix(in oklab, var(--primary) 30%, transparent)" }} />
@@ -224,5 +214,6 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
       />
     </article>
     </PageTransition>
+    </ProductFinishes>
   );
 }

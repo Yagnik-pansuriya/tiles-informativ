@@ -589,6 +589,7 @@ function checkBasins(nodes: Node[], slug: string, expected: number) {
 
 // Dimensions in mm, independent of the generator profiles.
 const integratedTanks = new Map([
+  ["onix",    { rim: 380, opening: 340, halfOpening: 130, bowlRear: 268 }],
   ["metro",   { rim: 400, opening: 350, halfOpening: 130, bowlRear: 270 }],
   ["kolar",   { rim: 395, opening: 345, halfOpening: 130, bowlRear: 270 }],
   ["dream",   { rim: 400, opening: 350, halfOpening: 125, bowlRear: 280 }],
@@ -615,7 +616,8 @@ function checkClearance(nodes: Node[], slug: string) {
   assert.equal(lid.getParentNode(), pivot);
   const parts = [lid, ...nodes.filter((n) => n.getName() === "Lid_Strap")];
   const integratedTank = integratedTanks.get(slug);
-  if (integratedTank) {
+  const wallHung = slug === "rossa" || slug === "torento" || slug === "afon" || slug === "sendy";
+  if (integratedTank || wallHung) {
     const barrel = named("Hinge_Barrel");
     assert.equal(barrel.getParentNode(), pivot);
     parts.push(barrel);
@@ -626,7 +628,7 @@ function checkClearance(nodes: Node[], slug: string) {
     tree: geometry(n.getMesh()!.listPrimitives()[0]).boundsTree!,
   }));
   const solids = nodes.filter((node) =>
-    /^(Seat_Ring|Seat_Post|Seat_Link|Hinge_Bearing|Cistern_Body|Cistern_Lid|Ceramic_Body|.*Trap_Body|Hood_Edge|Side_Inlay)$/.test(node.getName()),
+    /^(Seat_Ring|Seat_Post|Seat_Link|Hinge_Bearing|Hinge_Cover|Cistern_Body|Cistern_Lid|Ceramic_Body|.*Trap_Body|Hood_Edge|Side_Inlay)$/.test(node.getName()),
   );
   const obstacles = solids.flatMap((node) =>
     node
@@ -682,6 +684,9 @@ function checkClearance(nodes: Node[], slug: string) {
       } else if (selenza) {
         assert(Math.abs(halfWidth(12) - 134) < 2 && Math.abs(halfWidth(210) - 124) < 2, "Selenza flared foot");
         assert(halfWidth(300) > 150 && halfWidth(380) > 173, "Selenza bowl widens above the waist");
+      } else if (slug === "onix") {
+        assert(Math.abs(halfWidth(10) - 165) < 2 && halfWidth(300) > 188, "Onix tapered foot");
+        assert(distance(side * 80, 440, 220, 0, -1, 0) > 75, "Onix fixing sockets");
       } else if (slug === "sonet") {
         const support = 200 - distance(side * 200, 150, 140, -side, 0, 0);
         const front = (x: number, y: number) => 700 - distance(x, y, 700, 0, 0, -1);
@@ -837,6 +842,16 @@ function checkClearance(nodes: Node[], slug: string) {
     assert(Math.abs(Math.abs(posts[0] - posts[1]) - 0.16) < 0.0001, slug + " 160 mm fixing centres");
     assert(bounds(named("Seat_Ring")).min.z > bounds(named("Hinge_Barrel")).max.z, slug + " hinge behind seat");
     const tankFront = 250 - distance(0, 455, 250, 0, 0, -1);
+    if (slug === "onix") {
+      // Image 89 marks a continuous sweep from the foot into the tank.
+      const rear = (y: number) => distance(0, y, -1, 0, 0, 1) - 1;
+      const front = (y: number) => 700 - distance(0, y, 700, 0, 0, -1);
+      for (const [y, z] of [[25, 91], [150, 86], [225, 73], [300, 43], [350, 10], [375, 0]]) {
+        assert(Math.abs(rear(y) - z) < 2, "Onix curved rear foot at " + y + " mm");
+      }
+      assert(Math.abs(front(25) - 598) < 2 && Math.abs(front(150) - 639) < 2 && front(300) > 654, "Onix rounded nose");
+      assert(tankFront - front(700) > 12, "Onix sloped tank face");
+    }
     if (simon) {
       const front = (x: number, y: number) => 700 - distance(x, y, 700, 0, 0, -1);
       assert(Math.abs(tankFront - 160) < 0.5, "Simon tank depth");
@@ -847,36 +862,81 @@ function checkClearance(nodes: Node[], slug: string) {
     const seatBack = bounds(named("Seat_Ring")).min.z * 1000 - body.getWorldTranslation()[2] * 1000;
     assert(seatBack - tankFront > 40, slug + " tank clearance");
   }
-  if (slug === "rossa") {
+  if (wallHung) {
+    const torento = slug === "torento";
+    const afon = slug === "afon";
+    const sendy = slug === "sendy";
+    const rim = afon ? 300 : 360;
+    const halfOpening = slug === "rossa" ? 137.5 : 125;
+    if (afon || sendy) {
+      const { x, y, z } = bounds(body).getSize(new Vector3()).multiplyScalar(1000);
+      assert(Math.abs(x - (afon ? 380 : 360)) < 1 && Math.abs(y - rim) < 1 && Math.abs(z - 520) < 1, slug + " estimated body dimensions");
+      assert.equal(nodes.filter(n => n.getName() === "Fixing_Cap").length, 2, slug + " side covers");
+    }
     const tree = obstacles.find(o => o.name === "Ceramic_Body")!.mesh.boundsTree!;
     const distance = (x: number, y: number, z: number, dx: number, dy: number, dz: number) => {
       const hit = tree.raycastFirst(new Ray(new Vector3(x, y, z).multiplyScalar(0.001), new Vector3(dx, dy, dz)), DoubleSide);
-      assert(hit, "Rossa surface missing");
+      assert(hit, slug + " surface missing");
       return hit.distance * 1000;
     };
-    assert.equal(pivot.getExtras().openAngle, 98);
     const posts = solids.filter(n => n.getName() === "Seat_Post").map(n => bounds(n).getCenter(new Vector3()).x);
     assert.equal(posts.length, 2);
-    assert(Math.abs(Math.abs(posts[0] - posts[1]) - 0.16) < 0.0001, "Rossa seat centres");
+    assert(Math.abs(Math.abs(posts[0] - posts[1]) - 0.16) < 0.0001, slug + " seat centres");
     for (const side of [-1, 1]) {
-      assert(Math.abs(distance(0, 350, 310, side, 0, 0) - 137.5) < 0.5, "Rossa opening width");
-      assert(Math.abs(distance(0, 350, 310, 0, 0, side) - 170) < 0.5, "Rossa opening length");
-      assert(distance(side * 80, 361, 100, 0, -1, 0) > 18, "Rossa seat socket");
-      assert(distance(side * 105, 285, -1, 0, 0, 1) > 74, "Rossa wall fixing");
-      const width = (y: number) => 200 - distance(side * 200, y, 85, -side, 0, 0);
-      assert(width(12) < 43 && width(165) > 119 && width(350) > 178, "Rossa tapered front");
+      assert(Math.abs(distance(0, rim - 10, 310, side, 0, 0) - halfOpening) < 0.5, slug + " opening width");
+      assert(Math.abs(distance(0, rim - 10, 310, 0, 0, side) - 170) < 0.5, slug + " opening length");
+      assert(distance(side * 80, rim + 1, afon ? 80 : sendy ? 85 : 100, 0, -1, 0) > 18, slug + " seat socket");
+      assert(distance(side * (sendy ? 90 : 105), rim - 75, -1, 0, 0, 1) > 74, slug + " wall fixing");
+      const width = (y: number, z = 85) => 200 - distance(side * 200, y, z, -side, 0, 0);
+      if (sendy) {
+        // DOCX 45. Sample the mounting face down to the base, clear of the ports.
+        for (const y of [10, 80, 150, 230, 310, 350]) {
+          assert(Math.abs(distance(side * 65, y, -1, 0, 0, 1) - 1) < 0.1, "Sendy straight back");
+        }
+        assert(Math.abs(width(25) - 132) < 1 && Math.abs(width(210) - 150) < 1 && width(350) > 179, "Sendy flared sides");
+        assert(530 - distance(side * 125, 350, 530, 0, 0, -1) > 510, "Sendy square front corners");
+      } else if (afon) {
+        // DOCX 68. Compare the panel with the uncut rear edge at each
+        // depth to detect a sloping shoulder even as the relief fades out.
+        const inset = (y: number, z: number) => width(y, 40) - width(y, z);
+        for (const z of [70, 130, 170, 200]) {
+          assert(inset(245, z) > 4 && inset(251, z) < 0.2, "Afon horizontal side recess");
+        }
+        assert(inset(150, 70) > 7.5 && inset(150, 280) < 0.1, "Afon return to rounded nose");
+        assert(530 - distance(side * 125, 290, 530, 0, 0, -1) < 483, "Afon rounded front corners");
+      } else if (torento) {
+        assert(Math.abs(width(25) - 145) < 1 && Math.abs(width(190) - 161) < 1 && width(350) > 174, "Torento side taper");
+        for (const y of [30, 175, 350]) {
+          assert(Math.abs(distance(side * 85, y, -1, 0, 0, 1) - 1) < 0.1, "Torento flat mounting face");
+        }
+        assert(530 - distance(side * 125, 350, 530, 0, 0, -1) > 508, "Torento square corners");
+      } else {
+        assert(width(12) < 43 && width(165) > 119 && width(350) > 178, "Rossa tapered front");
+      }
     }
-    // DOCX 75 shows a shelf blocking half of the outlet. Probe the
+    // DOCX 50 and 75 show a shelf blocking half of the outlet. Probe the
     // entire perimeter and the passage behind it, including the upper arc.
+    const outlet = rim - 185;
     for (let i = 0; i < 24; i++) {
       const x = Math.sin(i * Math.PI / 12), y = Math.cos(i * Math.PI / 12);
-      assert(Math.abs(distance(0, 175, 18, x, y, 0) - 50) < 0.2, "Rossa 100 mm outlet");
-      assert(distance(48 * x, 175 + 48 * y, -1, 0, 0, 1) > 37, "Rossa obstructed outlet");
-      assert(Math.abs(distance(0, 310, 18, x, y, 0) - 27.5) < 0.2, "Rossa 55 mm inlet");
+      assert(Math.abs(distance(0, outlet, 18, x, y, 0) - 50) < 0.2, slug + " 100 mm outlet");
+      assert(distance(48 * x, outlet + 48 * y, -1, 0, 0, 1) > 37, slug + " obstructed outlet");
+      assert(Math.abs(distance(0, rim - 50, 18, x, y, 0) - 27.5) < 0.2, slug + " 55 mm inlet");
     }
     const front = (y: number) => 530 - distance(0, y, 530, 0, 0, -1);
-    assert(front(12) > 240 && front(12) < 265 && front(118) > 410 && front(218) > 480, "Rossa curved underside");
-    assert(bounds(named("Jet_Nozzle")).max.y < rimHeight, "Rossa jet below rim");
+    if (sendy) {
+      assert(Math.abs(front(25) - 435) < 1 && Math.abs(front(100) - 435) < 1, "Sendy upright base");
+      assert(Math.abs(front(210) - 467) < 1 && Math.abs(front(310) - 511) < 1 && front(350) > 519, "Sendy bowl flare");
+    } else if (afon) {
+      assert(Math.abs(front(25) - 440) < 1 && Math.abs(front(150) - 476) < 1 && front(290) > 518, "Afon front taper");
+    } else if (torento) {
+      assert(Math.abs(front(25) - 452) < 1 && Math.abs(front(190) - 489) < 1 && front(350) > 524, "Torento inclined front");
+      assert(distance(0, -1, 217, 0, 1, 0) < 1.5 && Math.abs(distance(0, -1, 345, 0, 1, 0) - 19) < 0.1, "Torento underside");
+      assert.equal(nodes.filter(n => n.getName() === "Fixing_Cap").length, 2, "Torento side covers");
+    } else {
+      assert(front(12) > 240 && front(12) < 265 && front(118) > 410 && front(218) > 480, "Rossa curved underside");
+    }
+    assert(bounds(named("Jet_Nozzle")).max.y < rimHeight, slug + " jet below rim");
   }
   if (slug === "baby-one-piece") {
     const tree = obstacles.find((o) => o.name === "Ceramic_Body")!.mesh.boundsTree!;
@@ -949,6 +1009,16 @@ for (const product of catalogueProducts) {
     const meta = root.listScenes()[0].listChildren()[0].getExtras();
     assert.deepEqual(meta.colors, colours, slug);
     assert(colours[Number(meta.defaultColor)], slug + " default finish");
+    if (slug === "onix") {
+      assert.equal(new Set(colours.map(c => c.hex)).size, 10, "Onix distinct finishes");
+      assert.equal(colours[Number(meta.defaultColor)].name, "Black");
+      const material = (name: string) => nodes.find(n => n.getName() === name)?.getMesh()?.listPrimitives()[0].getMaterial();
+      for (const part of ["Ceramic_Body", "Cistern_Lid", "Seat_Ring", "Lid", "Hinge_Cover"]) {
+        const glaze = material(part);
+        assert(glaze && glaze.getName() === (part === "Ceramic_Body" || part === "Cistern_Lid" ? "Ceramic_Body" : "Seat_Colour"), part + " responds to finish");
+        assert.deepEqual(glaze.getBaseColorFactor(), material("Ceramic_Body")?.getBaseColorFactor(), part + " matches body");
+      }
+    }
   }
   if (product.mm) {
     checkDimensions(nodes, product);

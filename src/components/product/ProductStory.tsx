@@ -7,6 +7,7 @@ import clsx from "clsx";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { ScrollState } from "@/components/three/ScrollModel";
+import { FinishSelect, useProductFinishes } from "./ProductFinishes";
 import type { Highlight } from "@/lib/types";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -38,6 +39,7 @@ export default function ProductStory({
   const state = useRef<ScrollState>({ progress: 0, index: 0, pointerX: 0, pointerY: 0 });
   const [active, setActive] = useState(0);
   const [progress, setProgress] = useState(0);
+  const { selected, setPalette } = useProductFinishes();
   const show3d = enable3d && !!modelUrl;
 
   useEffect(() => {
@@ -93,7 +95,7 @@ export default function ProductStory({
           />
           {show3d ? (
             <Stage accent={accent} className="!absolute inset-x-0 bottom-0 top-[var(--header-h)] lg:top-0">
-              <ScrollModel url={modelUrl!} scale={modelScale} state={state} />
+              <ScrollModel url={modelUrl!} scale={modelScale} state={state} finish={selected} onPalette={setPalette} />
             </Stage>
           ) : (
             highlights.map((h, i) => {
@@ -112,6 +114,11 @@ export default function ProductStory({
               );
             })
           )}
+          {show3d && (
+            <div className="absolute inset-x-0 top-[calc(var(--header-h)+0.75rem)] flex justify-center lg:bottom-16 lg:top-auto">
+              <FinishSelect story />
+            </div>
+          )}
           {/* Progress rail */}
           <div className="absolute bottom-6 left-1/2 flex -translate-x-1/2 items-center gap-3 lg:bottom-10">
             {highlights.map((_, i) => (
@@ -124,7 +131,7 @@ export default function ProductStory({
         </div>
 
         {/* Steps */}
-        <div className="relative z-10 lg:order-1 lg:col-span-5">
+        <div className="pointer-events-none relative z-10 lg:order-1 lg:col-span-5">
           {highlights.map((h, i) => (
             <div
               key={i}
@@ -133,7 +140,7 @@ export default function ProductStory({
               }}
               className="container-x flex min-h-[70svh] items-end pb-8 pt-16 lg:min-h-[100svh] lg:items-center lg:py-16 lg:pr-0"
             >
-              <div className="glass w-full rounded-[var(--radius)] p-6 max-lg:!bg-bg/85 sm:p-7 lg:w-auto lg:border-0 lg:!bg-transparent lg:p-0 lg:backdrop-blur-none">
+              <div className="glass pointer-events-auto w-full rounded-[var(--radius)] p-6 max-lg:!bg-bg/85 sm:p-7 lg:w-auto lg:border-0 lg:!bg-transparent lg:p-0 lg:backdrop-blur-none">
                 <span data-step-anim className="block font-display text-5xl text-primary/30 md:text-8xl">
                   {String(i + 1).padStart(2, "0")}
                 </span>

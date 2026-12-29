@@ -1,8 +1,9 @@
 "use client";
 
 import { useFrame } from "@react-three/fiber";
-import { useRef, type RefObject } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 import * as THREE from "three";
+import { useModelFinish, type ModelPalette } from "./useModelFinish";
 import { useNormalizedModel } from "./NormalizedModel";
 
 export type ScrollState = { progress: number; index: number; pointerX: number; pointerY: number };
@@ -17,8 +18,16 @@ const POSES: [number, number, number, number][] = [
 ];
 
 // A model whose rotation and camera follow scroll progress (driven by GSAP ScrollTrigger outside the canvas).
-export default function ScrollModel({ url, scale = 1, state }: { url: string; scale?: number; state: RefObject<ScrollState> }) {
+export default function ScrollModel({ url, scale = 1, state, finish, onPalette }: {
+  url: string;
+  scale?: number;
+  state: RefObject<ScrollState>;
+  finish?: string;
+  onPalette: (palette: ModelPalette) => void;
+}) {
   const object = useNormalizedModel(url, scale);
+  const palette = useModelFinish(object, finish);
+  useEffect(() => onPalette(palette), [onPalette, palette]);
   const group = useRef<THREE.Group>(null);
   const target = useRef(new THREE.Vector3(0, 0.4, 0));
 

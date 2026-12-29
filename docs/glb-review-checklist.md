@@ -1,6 +1,6 @@
 # GLB review checklist
 
-**39 of 51 individual checks passed** · 12 remaining · Next **40 · Torento**.
+**43 of 51 individual checks passed** · 8 remaining · Next **44 · Opal**.
 
 Follow the order of the [catalogue comparison](catalogue-review.pdf). The [DOCX image index](catalogue-models.md#reference-checklist) groups the original notes by product family. Some notes apply to several models. The six archived accessories are outside the public 3D catalogue.
 
@@ -51,6 +51,10 @@ The viewer links open the local files in `storage/exports`. Record **Approved** 
 | 37 · Sonet | [Compare](../storage/exports/sonet/sonet-viewer.html) | Pending | Select **Outline** on **Product · DOCX 23** from `issue.docx`. Check the rounded nose and lower apron. The rear foot sits lower in the overlay than in the photo. Compare the recess from both sides. [DOCX comparison](sonet-docx.webp) · [Outline](sonet-outline.webp) · [Side](sonet-side.webp) · [Catalogue photo](sonet-comparison.webp) · [Open lid](sonet-lid.webp). |
 | 38 · Baby One Piece | [Compare](../storage/exports/baby-one-piece/baby-one-piece-viewer.html) | Pending | Revision 2. Select **Rear detail** to compare the slim curved rib, groove and recessed panel with the photo. Use **Rear** to inspect the transition into the tank. Select **Drawing** and **Bare top** to review the opening. The printed length is 154 mm. The model uses an estimated 254 mm based on the drawn proportions. [Rear detail](baby-one-piece-detail.webp) · [Rear view](baby-one-piece-rear.webp) · [Photo comparison](baby-one-piece-comparison.webp) · [Outline](baby-one-piece-outline.webp) · [Side](baby-one-piece-side.webp) · [Bare top](baby-one-piece-top.webp) · [Open lid](baby-one-piece-lid.webp). |
 | 39 · Rossa | [Compare](../storage/exports/rossa/rossa-viewer.html) | Pending | Use **Outline** on the catalogue photo to check the lower curve. Compare the taper in **Marked front · DOCX 63** and the underside in **Marked side · DOCX 20**. Check the full outlet in **Marked rear · DOCX 75**. [Photo comparison](rossa-comparison.webp) · [Outline](rossa-outline.webp) · [Side](rossa-side.webp) · [Front](rossa-front.webp) · [Rear](rossa-rear.webp) · [Bare top](rossa-top.webp) · [Open lid](rossa-lid.webp). |
+| 40 · Torento | [Compare](../storage/exports/torento/torento-viewer.html) | Pending | Use **Outline** on the wide photo to compare the tapered sides and square front corners. Check the opening against the **Torento drawing** and the full outlet in **Rear outlet · DOCX 50**. [Photo comparison](torento-comparison.webp) · [Outline](torento-outline.webp) · [Side](torento-side.webp) · [Rear](torento-rear.webp) · [Bare top](torento-top.webp) · [Open lid](torento-lid.webp). |
+| 41 · Afon | [Compare](../storage/exports/afon/afon-viewer.html) | Pending | Use **Outline** to compare the rounded front, taper and seat with the photo. Select **Side recess · DOCX 68** to check the level upper edge. Check the full opening in **Rear outlet · DOCX 50**. [Photo comparison](afon-comparison.webp) · [Outline](afon-outline.webp) · [Side](afon-side.webp) · [Recess](afon-recess.webp) · [Front](afon-front.webp) · [Rear](afon-rear.webp) · [Bare top](afon-top.webp) · [Open lid](afon-lid.webp). |
+| 42 · Sendy | [Compare](../storage/exports/sendy/sendy-viewer.html) | Pending | Use **Outline** to compare the flared bowl, upright base and slim lid with the catalogue photo. Check the mounting face in **Straight back · DOCX 45** and the full outlet in **Rear outlet · DOCX 50**. [Photo comparison](sendy-comparison.webp) · [Outline](sendy-outline.webp) · [Side](sendy-side.webp) · [Front](sendy-front.webp) · [Rear](sendy-rear.webp) · [Bare top](sendy-top.webp) · [Open lid](sendy-lid.webp). |
+| 43 · Onix | [Compare](../storage/exports/onix/onix-viewer.html) | Pending | Check the foot against **Rear curve · DOCX 89**. Use **Outline** on the black product photo, then select **Catalogue colours** and try the ten finishes. [Photo comparison](onix-comparison.webp) · [Outline](onix-outline.webp) · [Side](onix-side.webp) · [Rear curve](onix-curve.webp) · [Finishes](onix-finishes.webp) · [Buttons](onix-buttons.webp) · [Bare top](onix-top.webp) · [Open lid](onix-lid.webp). |
 
 ## Individual checks
 
@@ -112,13 +116,13 @@ Use the first open box as the next model. For each product, compare the GLB with
 ### Wall-hung closets
 
 - [x] 39 · [Rossa](../public/catalogue/models/rossa.glb) · Compared the underside, narrow base and rear outlet with images 20, 63 and 75 in `issue.docx`. Checked the 520 × 360 × 360 mm body, 275 × 340 mm opening, 160 mm seat centres, 210 mm wall fixing centres, 55 mm inlet and 100 mm outlet against the [drawing](../public/catalogue/products/rossa/drawing.webp). Verified the 4 mm seat gap and 98° lid travel.
-- [ ] 40 · [Torento](../public/catalogue/models/torento.glb) · Straight back and square front corners.
-- [ ] 41 · [Afon](../public/catalogue/models/afon.glb) · Horizontal side recess and rounded front.
-- [ ] 42 · [Sendy](../public/catalogue/models/sendy.glb) · Straight back and a flared bowl over a narrower base.
+- [x] 40 · [Torento](../public/catalogue/models/torento.glb) · Compared the straight back, tapered sides and square front corners with the catalogue photos. Verified the 525 × 350 × 360 mm body, 160 mm seat centres, 210 mm wall fixing centres, 55 mm inlet and full 100 mm outlet. The selected 250 × 340 mm opening follows the illustrated proportions. The [drawing](../public/catalogue/products/torento/drawing.webp) prints a width of 150 mm. Checked the 4 mm seat gap and 98° lid travel.
+- [x] 41 · [Afon](../public/catalogue/models/afon.glb) · Compared the rounded front and taper with the catalogue photo. Verified the horizontal recess on both sides against DOCX image 68 and the full 100 mm outlet against image 50. Checked the 4 mm seat gap and 98° lid travel. The 520 × 380 × 300 mm body and 250 × 340 mm opening are estimates.
+- [x] 42 · [Sendy](../public/catalogue/models/sendy.glb) · Compared the flared bowl and narrow base with the catalogue photo. Verified the straight back marked in DOCX image 45 and the full 100 mm outlet marked in image 50. Checked the 4 mm seat gap and 98° lid travel. The 520 × 360 × 360 mm body and 250 × 340 mm opening are estimates.
 
 ### Colour models and set
 
-- [ ] 43 · [Onix](../public/catalogue/models/onix.glb) · Curved rear foot and ten selectable finishes.
+- [x] 43 · [Onix](../public/catalogue/models/onix.glb) · Compared the curved rear foot with DOCX image 89 and the rounded front with the catalogue photo. Verified the 655 × 380 × 750 mm body, 220 mm floor outlet, 4 mm seat gap and 98° lid travel. Tested all ten finishes with Black selected by default.
 - [ ] 44 · [Opal](../public/catalogue/models/opal.glb) · Low arched tank and contrasting curved inlay.
 - [ ] 45 · [Opera](../public/catalogue/models/opera.glb) · Lower hood, centred button and two flowing bands.
 - [ ] 46 · [Orbit Set](../public/catalogue/models/orbit-set.glb) · Centred inlays, tap holes and open drains on both basins.

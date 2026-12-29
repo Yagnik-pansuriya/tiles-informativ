@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import clsx from "clsx";
+import { FinishPicker, useProductFinishes } from "./ProductFinishes";
 import type { ModelInfo, ViewName, ViewerApi } from "@/components/three/ProductViewer";
 
 const ProductViewer = dynamic(() => import("@/components/three/ProductViewer"), {
@@ -35,18 +36,34 @@ const ICONS = {
 };
 
 // "View in 3D" button that opens a fullscreen interactive viewer (canvas only created on demand).
-export default function Viewer3DButton({ url, scale, name, accent }: { url: string; scale: number; name: string; accent: string }) {
-  const [open, setOpen] = useState(false);
+type ViewerProps = { url: string; scale: number; name: string; accent: string };
+
+export default function Viewer3DButton(props: ViewerProps) {
+  const { open, setOpen } = useProductFinishes();
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)} className="btn-ghost">
+        <Icon d={ICONS.cube} />
+        View in 3D
+      </button>
+      {open && createPortal(<ViewerDialog {...props} />, document.body)}
+    </>
+  );
+}
+
+function ViewerDialog({ url, scale, name, accent }: ViewerProps) {
+  const { selected, setPalette, setOpen } = useProductFinishes();
   const [view, setView] = useState<ViewName | null>("iso");
   const [lidOpen, setLidOpen] = useState(false);
   const [autoRotate, setAutoRotate] = useState(true);
   const [info, setInfo] = useState<ModelInfo>();
-  const [finish, setFinish] = useState<number>();
-  const choices = info?.colors ?? [];
+  const onReady = useCallback((info: ModelInfo) => {
+    setPalette(info);
+    setInfo(info);
+  }, [setPalette]);
   const api = useRef<ViewerApi>(null);
 
   useEffect(() => {
-    if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     document.documentElement.style.overflow = "hidden";
     window.addEventListener("keydown", onKey);
@@ -54,16 +71,8 @@ export default function Viewer3DButton({ url, scale, name, accent }: { url: stri
       document.documentElement.style.overflow = "";
       window.removeEventListener("keydown", onKey);
     };
-  }, [open]);
+  }, [setOpen]);
 
-  const show = () => {
-    setView("iso");
-    setLidOpen(false);
-    setAutoRotate(true);
-    setInfo(undefined);
-    setFinish(undefined);
-    setOpen(true);
-  };
   const goTo = (v: ViewName) => {
     setAutoRotate(false);
     setView(v);
@@ -78,108 +87,86 @@ export default function Viewer3DButton({ url, scale, name, accent }: { url: stri
     setAutoRotate(false);
   }, []);
 
-  const tool = "flex h-11 items-center justify-center gap-1 whitespace-nowrap rounded-full border px-2 text-sm transition-colors md:gap-2 md:px-4";
+  const tool = "flex h-11 items-center justify-center gap-1 whitespace-nowrap rounded-full border px-2 text-sm transition-colors lg:gap-2 lg:px-4";
   const off = "border-line bg-surface/70 text-fg hover:border-fg/40";
   const on = "border-primary bg-primary text-bg";
 
   return (
-    <>
-      <button type="button" onClick={show} className="btn-ghost">
-        <Icon d={ICONS.cube} />
-        View in 3D
-      </button>
-      {/* Keep the viewer outside the product introduction's animated stacking context. */}
-      {open && createPortal(
-        <div className="fixed inset-0 z-[70] flex flex-col bg-bg/95 backdrop-blur-xl" role="dialog" aria-modal="true" aria-label={`${name} 3D viewer`}>
-          {/* Header */}
-          <div className="relative z-10 flex items-start justify-between gap-4 p-4 pt-[max(1rem,env(safe-area-inset-top))] md:p-8">
-            <div className="min-w-0">
-              <p className="text-eyebrow text-primary">3D viewer</p>
-              <p className="font-display mt-1 truncate text-2xl md:text-3xl">{name}</p>
-            </div>
-            <button type="button" onClick={() => setOpen(false)} className={clsx(tool, off, "w-11 !px-0 md:w-auto md:!px-5")} aria-label="Close 3D viewer" autoFocus>
-              <Icon d={ICONS.close} />
-              <span className="hidden md:inline">Close</span>
+    <div className="fixed inset-0 z-[70] flex flex-col bg-bg/95 backdrop-blur-xl" role="dialog" aria-modal="true" aria-label={`${name} 3D viewer`}>
+      {/* Header */}
+      <div className="relative z-10 flex items-start justify-between gap-4 p-4 pt-[max(1rem,env(safe-area-inset-top))] md:p-8 [@media(max-height:500px)]:pointer-events-none [@media(max-height:500px)]:absolute [@media(max-height:500px)]:inset-x-0 [@media(max-height:500px)]:p-3">
+        <div className="min-w-0">
+          <p className="text-eyebrow text-primary">3D viewer</p>
+          <p className="font-display mt-1 truncate text-2xl md:text-3xl">{name}</p>
+        </div>
+        <button type="button" onClick={() => setOpen(false)} className={clsx(tool, off, "pointer-events-auto w-11 !px-0 md:w-auto md:!px-5")} aria-label="Close 3D viewer" autoFocus>
+          <Icon d={ICONS.close} />
+          <span className="hidden md:inline">Close</span>
+        </button>
+      </div>
+
+      {/* Canvas */}
+      <div className="relative min-h-0 flex-1">
+        {!info && <p role="status" className="absolute inset-0 grid place-items-center text-sm text-muted">Loading 3D model…</p>}
+        <ProductViewer
+          url={url}
+          scale={scale}
+          accent={accent}
+          lidOpen={lidOpen}
+          autoRotate={autoRotate}
+          apiRef={api}
+          onReady={onReady}
+          finish={selected}
+          onInteract={onInteract}
+        />
+      </div>
+
+      {/* Controls */}
+      <fieldset disabled={!info} className="relative z-10 min-w-0 space-y-3 px-3 pb-[max(1rem,env(safe-area-inset-bottom))] pt-2 disabled:opacity-50 lg:px-8 lg:pb-8 [@media(max-height:500px)]:space-y-1 [@media(max-height:500px)]:pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+        {info && <FinishPicker />}
+        <p className="text-center text-xs text-muted [@media(max-height:500px)]:hidden">
+          <span className="md:hidden">Drag to rotate · Pinch to zoom</span>
+          <span className="hidden md:inline">Drag to rotate · Scroll to zoom</span>
+        </p>
+        <div className="mx-auto flex max-w-3xl flex-col items-center gap-2 sm:flex-row sm:justify-center lg:gap-3">
+          {/* Views */}
+          <div className="flex w-full justify-between gap-1 rounded-full border border-line bg-surface/70 p-1 sm:w-auto" role="group" aria-label="Camera view">
+            {VIEW_BUTTONS.map((b) => (
+              <button
+                key={b.id}
+                type="button"
+                onClick={() => goTo(b.id)}
+                aria-pressed={view === b.id}
+                className={clsx("h-9 flex-1 rounded-full px-2 text-sm transition-colors sm:flex-none md:px-4", view === b.id ? "bg-fg text-bg" : "text-fg/80 hover:text-fg")}
+              >
+                {b.label}
+              </button>
+            ))}
+          </div>
+          {/* Actions */}
+          <div className="flex w-full items-center justify-center gap-1 sm:w-auto md:gap-2">
+            {info?.hasLid && (
+              <button type="button" onClick={() => setLidOpen((o) => !o)} aria-pressed={lidOpen} className={clsx(tool, "flex-1 sm:flex-none", lidOpen ? on : off)}>
+                <Icon d={ICONS.lid} />
+                {lidOpen ? "Close lid" : "Open lid"}
+              </button>
+            )}
+            <button type="button" onClick={() => setAutoRotate((r) => !r)} aria-pressed={autoRotate} className={clsx(tool, "flex-1 sm:flex-none", autoRotate ? on : off)}>
+              <Icon d={ICONS.rotate} />
+              Rotate
+            </button>
+            <button type="button" onClick={() => api.current?.zoom(0.75)} className={clsx(tool, off, "w-11 !px-0")} aria-label="Zoom in">
+              <Icon d={ICONS.plus} />
+            </button>
+            <button type="button" onClick={() => api.current?.zoom(1.33)} className={clsx(tool, off, "w-11 !px-0")} aria-label="Zoom out">
+              <Icon d={ICONS.minus} />
+            </button>
+            <button type="button" onClick={reset} className={clsx(tool, off, "w-11 !px-0")} aria-label="Reset view">
+              <Icon d={ICONS.reset} />
             </button>
           </div>
-
-          {/* Canvas */}
-          <div className="relative min-h-0 flex-1">
-            {!info && <p role="status" className="absolute inset-0 grid place-items-center text-sm text-muted">Loading 3D model…</p>}
-            <ProductViewer
-              url={url}
-              scale={scale}
-              accent={accent}
-              lidOpen={lidOpen}
-              autoRotate={autoRotate}
-              apiRef={api}
-              onReady={setInfo}
-              finish={finish === undefined ? undefined : choices[finish]}
-              onInteract={onInteract}
-            />
-          </div>
-
-          {/* Controls */}
-          <fieldset disabled={!info} className="relative z-10 min-w-0 space-y-3 px-3 pb-[max(1rem,env(safe-area-inset-bottom))] pt-2 disabled:opacity-50 md:px-8 md:pb-8">
-            {choices.length > 1 && (
-              <label className="mx-auto flex w-fit items-center gap-2 rounded-full border border-line bg-surface px-4 text-sm">
-                <span className="text-muted">Finish</span>
-                <select
-                  aria-label="Model finish"
-                  className="h-10 max-w-48 bg-surface text-fg"
-                  value={finish ?? info?.defaultColor}
-                  onChange={(event) => setFinish(Number(event.target.value))}
-                >
-                  {choices.map((color, i) => <option key={color.name} value={i}>{color.name}</option>)}
-                </select>
-              </label>
-            )}
-            <p className="text-center text-xs text-muted">
-              <span className="md:hidden">Drag to rotate · Pinch to zoom</span>
-              <span className="hidden md:inline">Drag to rotate · Scroll to zoom</span>
-            </p>
-            <div className="mx-auto flex max-w-3xl flex-col items-center gap-2 md:flex-row md:justify-center md:gap-3">
-              {/* Views */}
-              <div className="flex w-full justify-between gap-1 rounded-full border border-line bg-surface/70 p-1 md:w-auto" role="group" aria-label="Camera view">
-                {VIEW_BUTTONS.map((b) => (
-                  <button
-                    key={b.id}
-                    type="button"
-                    onClick={() => goTo(b.id)}
-                    aria-pressed={view === b.id}
-                    className={clsx("h-9 flex-1 rounded-full px-3 text-sm transition-colors md:flex-none md:px-4", view === b.id ? "bg-fg text-bg" : "text-fg/80 hover:text-fg")}
-                  >
-                    {b.label}
-                  </button>
-                ))}
-              </div>
-              {/* Actions */}
-              <div className="flex w-full items-center justify-center gap-2 md:w-auto">
-                {info?.hasLid && (
-                  <button type="button" onClick={() => setLidOpen((o) => !o)} aria-pressed={lidOpen} className={clsx(tool, "flex-1 md:flex-none", lidOpen ? on : off)}>
-                    <Icon d={ICONS.lid} />
-                    {lidOpen ? "Close lid" : "Open lid"}
-                  </button>
-                )}
-                <button type="button" onClick={() => setAutoRotate((r) => !r)} aria-pressed={autoRotate} className={clsx(tool, "flex-1 md:flex-none", autoRotate ? on : off)}>
-                  <Icon d={ICONS.rotate} />
-                  Rotate
-                </button>
-                <button type="button" onClick={() => api.current?.zoom(0.75)} className={clsx(tool, off, "w-11 !px-0")} aria-label="Zoom in">
-                  <Icon d={ICONS.plus} />
-                </button>
-                <button type="button" onClick={() => api.current?.zoom(1.33)} className={clsx(tool, off, "w-11 !px-0")} aria-label="Zoom out">
-                  <Icon d={ICONS.minus} />
-                </button>
-                <button type="button" onClick={reset} className={clsx(tool, off, "w-11 !px-0")} aria-label="Reset view">
-                  <Icon d={ICONS.reset} />
-                </button>
-              </div>
-            </div>
-          </fieldset>
-        </div>,
-        document.body,
-      )}
-    </>
+        </div>
+      </fieldset>
+    </div>
   );
 }
