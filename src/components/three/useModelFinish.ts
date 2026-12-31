@@ -37,13 +37,13 @@ export function useModelFinish(object: THREE.Object3D, selected?: string) {
       if (!(node instanceof THREE.Mesh) || !(node.material instanceof THREE.MeshStandardMaterial)) return;
       const original = node.material;
       const name = original.name;
-      const mark = light && name === "Fired_Logo";
+      const mark = name === "Fired_Logo";
       if (!mark && !["Ceramic_Body", "Seat_Colour", "Accent_Line"].includes(name)) return;
       let copy = copies.get(original);
       if (!copy) {
         const secondary = name === "Accent_Line" || (name === "Seat_Colour" && product === "opal");
         copy = original.clone();
-        copy.color.set(mark ? "#252525" : secondary && finish.hex2 ? finish.hex2 : finish.hex);
+        copy.color.set(mark ? (light ? "#252525" : "#ffffff") : secondary && finish.hex2 ? finish.hex2 : finish.hex);
         copies.set(original, copy);
       }
       node.material = copy;

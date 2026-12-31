@@ -12,7 +12,6 @@ import { onePieceProfiles, wallHungSeats, writeOnePiece } from "./one-piece.mjs"
 type Profile = [number, number, number, number, number, number, number, number];
 const profiles: Record<string, Profile> = {
   "baby-one-piece": [child.rim, 128, 0.97, 0.49, 71, 74, 145, 42],
-  opal: [365, 183, 0.97, 0.88, 33, 46, 195, 10],
   opera: [364, 177, 0.94, 0.86, 31, 42, 177, 13],
   "orbit-set": [369, 146, 0.97, 0.83, 62, 63, 163, 12],
 };
@@ -23,12 +22,12 @@ const pipe = (pts: Point[], r: number) => new TubeGeometry(new CatmullRomCurve3(
 function assembly(a: Ware, root: Node, p: CatalogueProduct, w: number, d: number) {
   const id = p.slug;
   const [rim, tank, radius] = profiles[id];
-  const hood = id === "opal" || id === "opera",
+  const hood = id === "opera",
     baby = id === "baby-one-piece";
   const colour = p.modelColor;
   const china = colour ? a.glaze("Ceramic_Body", colour) : a.china;
   const accent = a.glaze("Accent_Line", p.modelColor2 ?? "#252525", 0.22);
-  const plastic = a.glaze("Seat_Colour", id === "opal" ? "#181818" : (colour ?? "#f6f6f4"), 0.29);
+  const plastic = a.glaze("Seat_Colour", colour ?? "#f6f6f4", 0.29);
   const scale = baby ? 0.78 : 1;
   const hinge = baby ? child.axle + 6 * scale : tank + (hood ? 62 : 50);
   const nose = d - 6;
@@ -268,7 +267,7 @@ function flushButtons(a: Ware, b: Node, height: number, z: number, r: number) {
 }
 
 async function cistern(c: Assembly, height: number) {
-  const { a, root, id, tank, w, rim, china, hood, accent } = c;
+  const { a, root, tank, w, rim, china, hood } = c;
   const b = a.group("Cistern", 0, 0, 0, root);
   const bevel = hood ? 0.88 : 0.28;
   const tw = w * (hood ? 0.91 : 0.972);
@@ -311,45 +310,12 @@ async function cistern(c: Assembly, height: number) {
       const z = face(body, [x, y, tank + 60], "z");
       path.push([x, y, z + 0.65]);
     }
-    a.part("Hood_Edge", pipe(path, id === "opal" ? 3.1 : 1.6), id === "opal" ? accent : china, b);
+    a.part("Hood_Edge", pipe(path, 1.6), china, b);
   }
   const z = hood ? (tank - 57) / 2 : lip / 2;
   flushButtons(a, b, height, z, 25);
   await stamp(a.doc, b, body, [0, height - (hood ? 52 : 60), lip], "front", 48, !!c.a.root.getExtras().colors);
   return body;
-}
-
-function trim(c: Assembly, body: BufferGeometry, tankBody: BufferGeometry) {
-  const { a, w, rim, d, root, accent, id } = c;
-  const points: Point[] = [];
-  if (id === "opal") {
-    for (let i = 0; i <= 20; i++) {
-      const y = 27 + (195 * i) / 20;
-      points.push([0, y, face(body, [0, y, d], "z") + 0.6]);
-    }
-    for (let i = 1; i <= 20; i++) {
-      const x = (i * w * 0.385) / 20,
-        y = 222 + 17 * (1 - Math.exp(-i / 2));
-      points.push([x, y, face(body, [x, y, d], "z") + 0.75]);
-    }
-    const [, y0, z0] = points.at(-1)!;
-    for (let i = 1; i <= 54; i++) {
-      const t = i / 54,
-        z = z0 + (c.hinge - z0) * t,
-        y = y0 + (rim - y0 - 4) * t ** 1.42;
-      points.push([face(body, [w, y, z], "x") - 0.5, y, z]);
-    }
-    const hoodX = w * 0.91 * 0.42;
-    const hoodZ = face(tankBody, [hoodX, rim + 2, c.tank + 60], "z");
-    points.push([w / 2 - 5, rim, c.hinge - 8], [w / 2 - 12, rim + 1, c.hinge - 19], [hoodX, rim + 2, hoodZ]);
-    for (const s of [-1, 1]) {
-      const path = points.slice(s === 1 ? 0 : 20).map(([x, y, z]): Point => [s * x, y, z]);
-      a.part("Side_Inlay", pipe(path, 3.1), accent, root);
-    }
-  } else {
-    gild(c, body, 21, rim - 65, w, d);
-    gild(c, tankBody, rim + 42, a.height - 51, w * 0.88, c.tank);
-  }
 }
 
 // Flat inlaid line centred on the face, returning horizontally at the top.
@@ -466,14 +432,15 @@ export async function writeClosetModel(file: string, p: CatalogueProduct) {
   if (p.colours) {
     const defaultColor = p.colours.findIndex((col) => p.slug === "onix" ? col.name === "Black" : col.hex === p.modelColor);
     a.root.setExtras({ ...a.root.getExtras(), colors: p.colours, defaultColor });
-    if (p.slug === "onix") {
+    if (p.slug === "onix" || p.slug === "opal") {
       const { r, g, b } = new Color(p.colours[defaultColor].hex);
       a.china.setName("Ceramic_Body").setBaseColorFactor([r, g, b, 1]);
     }
   }
   if (hasOnePieceProfile(p.slug)) {
-    flushButtons(a, a.root, h, p.slug === "onix" ? 67 : onePieceProfiles[p.slug].tankDepth / 2, 34);
-    return writeOnePiece(file, a, p.slug);
+    const button = p.slug === "opal" ? 70 : p.slug === "onix" ? 67 : onePieceProfiles[p.slug].tankDepth / 2;
+    flushButtons(a, a.root, h, button, 34);
+    return writeOnePiece(file, a, p.slug, p.modelColor2);
   }
   const root = set ? a.group("Orbit_Closet") : a.root;
   const c = assembly(a, root, p, w, d);
@@ -483,7 +450,10 @@ export async function writeClosetModel(file: string, p: CatalogueProduct) {
     await stamp(a.doc, root, body, [0, h - 60, 124], "front", 49);
   } else {
     const tankBody = await cistern(c, h);
-    if (c.id === "opal" || set) trim(c, body, tankBody);
+    if (set) {
+      gild(c, body, 21, c.rim - 65, w, d);
+      gild(c, tankBody, c.rim + 42, h - 51, w * 0.88, c.tank);
+    }
   }
   seat(c);
   if (set) {

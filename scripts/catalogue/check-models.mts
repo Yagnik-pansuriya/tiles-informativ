@@ -5,7 +5,7 @@ import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { NodeIO, type Node, type Primitive } from "@gltf-transform/core";
 import { KHRMaterialsClearcoat, KHRMaterialsIOR } from "@gltf-transform/extensions";
-import { Box3, BufferAttribute, BufferGeometry, DoubleSide, Matrix4, Ray, Vector3 } from "three";
+import { Box3, BufferAttribute, BufferGeometry, Color, DoubleSide, Matrix4, Ray, Vector3 } from "three";
 import { MeshBVH } from "three-mesh-bvh/src/index.js";
 import { catalogueProducts, type CatalogueProduct } from "../../prisma/catalogue";
 
@@ -589,6 +589,7 @@ function checkBasins(nodes: Node[], slug: string, expected: number) {
 
 // Dimensions in mm, independent of the generator profiles.
 const integratedTanks = new Map([
+  ["opal",    { rim: 385, opening: 320, halfOpening: 130, bowlRear: 290 }],
   ["onix",    { rim: 380, opening: 340, halfOpening: 130, bowlRear: 268 }],
   ["metro",   { rim: 400, opening: 350, halfOpening: 130, bowlRear: 270 }],
   ["kolar",   { rim: 395, opening: 345, halfOpening: 130, bowlRear: 270 }],
@@ -684,6 +685,11 @@ function checkClearance(nodes: Node[], slug: string) {
       } else if (selenza) {
         assert(Math.abs(halfWidth(12) - 134) < 2 && Math.abs(halfWidth(210) - 124) < 2, "Selenza flared foot");
         assert(halfWidth(300) > 150 && halfWidth(380) > 173, "Selenza bowl widens above the waist");
+      } else if (slug === "opal") {
+        assert(Math.abs(halfWidth(10) - 165) < 2 && halfWidth(340) > 197, "Opal flared pedestal");
+        assert(distance(side * 80, 440, 254, 0, -1, 0) > 70, "Opal seat sockets");
+        const shoulder = (y: number) => 210 - distance(side * 210, y, 90, -side, 0, 0);
+        assert(shoulder(510) > 195 && Math.abs(shoulder(620) - 161) < 2 && shoulder(640) < 137, "Opal arched tank");
       } else if (slug === "onix") {
         assert(Math.abs(halfWidth(10) - 165) < 2 && halfWidth(300) > 188, "Onix tapered foot");
         assert(distance(side * 80, 440, 220, 0, -1, 0) > 75, "Onix fixing sockets");
@@ -808,12 +814,37 @@ function checkClearance(nodes: Node[], slug: string) {
       assert(Math.abs(front(300) - 638) < 2 && front(390) > 689, "Arbo shoulder and rim");
       assert(front(600) - (250 - distance(155, 600, 250, 0, 0, -1)) > 6, "Arbo bowed tank face");
     }
-    if (skoda || arbo) {
-      const top = arbo ? 770 : 750;
-      const centre = arbo ? 75 : 72.5;
+    if (slug === "opal") {
+      const inlay = obstacles.find(o => o.name === "Side_Inlay")!.mesh;
+      assert(!tree.intersectsGeometry(inlay, new Matrix4()), "Opal inlay cuts into the ceramic");
+      // Follow the stem, side sweep and shoulders over the crown. Each
+      // sample must hit the contrasting glaze just above the casting.
+      const trace = (x: number, y: number, z: number, dx: number, dy: number, dz: number) => {
+        const ray = new Ray(new Vector3(x, y, z).multiplyScalar(0.001), new Vector3(dx, dy, dz));
+        const hit = inlay.boundsTree!.raycastFirst(ray, DoubleSide);
+        assert(hit, "Opal inlay missing at " + [x, y, z]);
+        const lift = distance(x, y, z, dx, dy, dz) - hit.distance * 1000;
+        assert(lift > 0 && lift < 1.5, "Opal inlay follows the ceramic");
+      };
+      trace(0, 150, 700, 0, 0, -1);
+      trace(210, 325, 568, -1, 0, 0);
+      for (const side of [-1, 1]) {
+        for (const [y, z] of [[360, 340], [380, 237], [445, 195], [510, 175]]) {
+          trace(side * 210, y, z, -side, 0, 0);
+        }
+      }
+      trace(0, 700, 135, 0, -1, 0);
+    }
+    if (skoda || arbo || slug === "opal") {
+      const top = slug === "opal" ? 670 : arbo ? 770 : 750;
+      const centre = slug === "opal" ? 70 : arbo ? 75 : 72.5;
       const front = (y: number) => 700 - distance(0, y, 700, 0, 0, -1);
       const capFront = (bounds(named("Cistern_Lid")).max.z - body.getWorldTranslation()[2]) * 1000;
-      assert(Math.abs(front(top - 10) - front(455)) < 0.5 && front(top - 10) - capFront > 15, slug + " inset cap");
+      if (slug === "opal") {
+        assert(front(455) - front(630) > 55 && front(630) - capFront > 25, "Opal sloping tank and inset cap");
+      } else {
+        assert(Math.abs(front(top - 10) - front(455)) < 0.5 && front(top - 10) - capFront > 15, slug + " inset cap");
+      }
       assert(distance(0, top + 10, centre, 0, -1, 0) > 240, slug + " hollow cistern");
       const capMesh = obstacles.find(o => o.name === "Cistern_Lid")!.mesh;
       assert(!tree.intersectsGeometry(capMesh, new Matrix4()), slug + " tank cap clears the front wall");
@@ -1009,6 +1040,23 @@ for (const product of catalogueProducts) {
     const meta = root.listScenes()[0].listChildren()[0].getExtras();
     assert.deepEqual(meta.colors, colours, slug);
     assert(colours[Number(meta.defaultColor)], slug + " default finish");
+    if (slug === "opal") {
+      const finish = colours[Number(meta.defaultColor)];
+      assert.equal(finish.name, "Sky Blue & Black");
+      assert(colours.every(c => c.hex2 && c.hex !== c.hex2), "Opal two-tone swatches");
+      assert.equal(new Set(colours.map(c => c.hex + c.hex2)).size, 13, "Opal distinct finishes");
+      for (const [name, parts, hex] of [
+        ["Ceramic_Body", ["Ceramic_Body", "Cistern_Lid"], finish.hex],
+        ["Seat_Colour", ["Seat_Ring", "Lid", "Hinge_Cover"], finish.hex2],
+        ["Accent_Line", ["Side_Inlay"], finish.hex2],
+      ] as const) {
+        for (const part of parts) {
+          const glaze = nodes.find(n => n.getName() === part)?.getMesh()?.listPrimitives()[0].getMaterial();
+          assert(glaze && glaze.getName() === name, "Opal finish material for " + part);
+          assert.equal("#" + new Color().fromArray(glaze.getBaseColorFactor()).getHexString(), hex, "Opal colour for " + part);
+        }
+      }
+    }
     if (slug === "onix") {
       assert.equal(new Set(colours.map(c => c.hex)).size, 10, "Onix distinct finishes");
       assert.equal(colours[Number(meta.defaultColor)].name, "Black");

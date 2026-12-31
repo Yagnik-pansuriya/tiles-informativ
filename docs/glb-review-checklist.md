@@ -1,6 +1,6 @@
 # GLB review checklist
 
-**43 of 51 individual checks passed** · 8 remaining · Next **44 · Opal**.
+**44 of 51 individual checks passed** · 7 remaining · Next **45 · Opera**.
 
 Follow the order of the [catalogue comparison](catalogue-review.pdf). The [DOCX image index](catalogue-models.md#reference-checklist) groups the original notes by product family. Some notes apply to several models. The six archived accessories are outside the public 3D catalogue.
 
@@ -55,6 +55,7 @@ The viewer links open the local files in `storage/exports`. Record **Approved** 
 | 41 · Afon | [Compare](../storage/exports/afon/afon-viewer.html) | Pending | Use **Outline** to compare the rounded front, taper and seat with the photo. Select **Side recess · DOCX 68** to check the level upper edge. Check the full opening in **Rear outlet · DOCX 50**. [Photo comparison](afon-comparison.webp) · [Outline](afon-outline.webp) · [Side](afon-side.webp) · [Recess](afon-recess.webp) · [Front](afon-front.webp) · [Rear](afon-rear.webp) · [Bare top](afon-top.webp) · [Open lid](afon-lid.webp). |
 | 42 · Sendy | [Compare](../storage/exports/sendy/sendy-viewer.html) | Pending | Use **Outline** to compare the flared bowl, upright base and slim lid with the catalogue photo. Check the mounting face in **Straight back · DOCX 45** and the full outlet in **Rear outlet · DOCX 50**. [Photo comparison](sendy-comparison.webp) · [Outline](sendy-outline.webp) · [Side](sendy-side.webp) · [Front](sendy-front.webp) · [Rear](sendy-rear.webp) · [Bare top](sendy-top.webp) · [Open lid](sendy-lid.webp). |
 | 43 · Onix | [Compare](../storage/exports/onix/onix-viewer.html) | Pending | Check the foot against **Rear curve · DOCX 89**. Use **Outline** on the black product photo, then select **Catalogue colours** and try the ten finishes. [Photo comparison](onix-comparison.webp) · [Outline](onix-outline.webp) · [Side](onix-side.webp) · [Rear curve](onix-curve.webp) · [Finishes](onix-finishes.webp) · [Buttons](onix-buttons.webp) · [Bare top](onix-top.webp) · [Open lid](onix-lid.webp). |
+| 44 · Opal | [Compare](../storage/exports/opal/opal-viewer.html) | Pending | Select **Outline** to compare the arch and inlay with the wide photo. Check the estimated return on the **Left** side. Select **Hinge** and open the lid to check clearance. [Photo comparison](opal-comparison.webp) · [Outline](opal-outline.webp) · [Front inlay](opal-inlay.webp) · [Left side](opal-left.webp) · [Arch and buttons](opal-buttons.webp) · [Bare top](opal-top.webp) · [Open lid](opal-lid.webp) · [Finishes](opal-finishes.webp). |
 
 ## Individual checks
 
@@ -123,7 +124,7 @@ Use the first open box as the next model. For each product, compare the GLB with
 ### Colour models and set
 
 - [x] 43 · [Onix](../public/catalogue/models/onix.glb) · Compared the curved rear foot with DOCX image 89 and the rounded front with the catalogue photo. Verified the 655 × 380 × 750 mm body, 220 mm floor outlet, 4 mm seat gap and 98° lid travel. Tested all ten finishes with Black selected by default.
-- [ ] 44 · [Opal](../public/catalogue/models/opal.glb) · Low arched tank and contrasting curved inlay.
+- [x] 44 · [Opal](../public/catalogue/models/opal.glb) · Compared the old shape in DOCX 29 with the catalogue photo. Checked the low arch, curved inlay, 660 × 400 × 670 mm body and 220 mm floor outlet. Verified the 4 mm seat gap and 98° lid travel for shared notes 60 and 70. Tested all 13 finishes with Sky Blue & Black selected by default.
 - [ ] 45 · [Opera](../public/catalogue/models/opera.glb) · Lower hood, centred button and two flowing bands.
 - [ ] 46 · [Orbit Set](../public/catalogue/models/orbit-set.glb) · Centred inlays, tap holes and open drains on both basins.
 

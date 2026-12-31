@@ -56,6 +56,15 @@ export function mirror(half: Ring): Ring {
   ];
 }
 
+// Split the straight back of a mirrored outline before bending the surface.
+export function subdivideRear(row: Ring, spans: number) {
+  const mid = (row.length - 1) / 2;
+  const [half, y, z] = row[mid];
+  const rear: Ring = [];
+  for (let i = 1; i < spans; i++) rear.push([half * (1 - 2 * i / spans), y, z]);
+  return [...row.slice(0, mid + 1), ...rear, ...row.slice(mid + 1)];
+}
+
 // Circular corners tangent to four straight runs. Keep the same vertex
 // layout at every inset so the lip and bowl can share a continuous surface.
 export function roundedRectangle(width: number, back: number, front: number, radius: number, y: number, halfRunSteps = 12): Ring {

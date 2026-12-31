@@ -1,11 +1,13 @@
 import { CylinderGeometry } from "three";
 import { blend, disk, roundRect, sleeve, solid, stamp, sweep, type Ware } from "./ceramic.mjs";
-import { circle, roundedRectangle, sampleBowl, Shell, spline, type Point, type Ring } from "./profile.mjs";
+import { circle, roundedRectangle, sampleBowl, Shell, spline, subdivideRear, type Point, type Ring } from "./profile.mjs";
+import { opalBase, opalCap, opalHood, opalInlay } from "./opal.mjs";
 import { wallOutline } from "./wall-basin.mjs";
 
 // These one-piece castings have a continuous ceramic shell and the same
 // seat hardware. The foot, bowl, cistern and lid profiles differ.
 export const onePieceProfiles = {
+  opal: { base: opalBase, rim: 385, tankDepth: 185, opening: 320, nose: 660, lidRadius: 190, lidDepth: 193, bow: 4, lift: 45 },
   onix: { base: onixBase, rim: 380, tankDepth: 154, opening: 340, nose: 655, lidRadius: 181, lidDepth: 181, bow: 5, lift: 39 },
   sonet: { base: sonetBase, rim: 410, tankDepth: 157, opening: 310, nose: 630, lidRadius: 96, lidDepth: 85, bow: 9, lift: 36 },
   niyon: { base: niyonBase, rim: 410, tankDepth: 171, opening: 330, nose: 695, lidRadius: 11, lidDepth: 11, bow: 1, lift: 35 },
@@ -23,12 +25,12 @@ export const onePieceProfiles = {
 };
 type Profile = (typeof onePieceProfiles)[keyof typeof onePieceProfiles];
 const axle = 242;
-const pivotHeight = 419;
 const capShelfDrop = 19.7;
 const outlet = 220;
 const fixings = [-80, 80];
 
 function seatOffset(profile: Profile) {
+  if (profile === onePieceProfiles.opal) return 12;
   if (profile === onePieceProfiles.onix) return -22;
   if (profile === onePieceProfiles.sonet) return -24;
   if (profile === onePieceProfiles.selenza) return 36;
@@ -166,7 +168,7 @@ function arboBase() {
   function row(y: number, half: number, back: number, front: number, turn = 0, inset = 0) {
     const ring = outline(y, half, back, front - inset, half - 13, half - 16, 11, 4);
     const sides = sideReturns(ring, half, 0, y, inset, 130 + turn);
-    return arboRear(raisedBand(sides, Math.max(0, half - 178), corner + 4, 22));
+    return subdivideRear(raisedBand(sides, Math.max(0, half - 178), corner + 4, 22), arboRearSpans);
   }
   return [
     row(0, 140, 66, 608), row(0, 145, 61, 613), row(6, 145, 61, 613),
@@ -182,13 +184,6 @@ function arboBase() {
 // Keep matching spans on the rear of each ring. At the cap shelf this
 // edge becomes the inside of the bowed front wall.
 const arboRearSpans = 17;
-function arboRear(row: Ring) {
-  const mid = (row.length - 1) / 2;
-  const [half, y, z] = row[mid];
-  const rear: Ring = [];
-  for (let i = 1; i < arboRearSpans; i++) rear.push([half * (1 - 2 * i / arboRearSpans), y, z]);
-  return [...row.slice(0, mid + 1), ...rear, ...row.slice(mid + 1)];
-}
 
 // The plan shows a shallow bow across both the front wall and the cap.
 function arboTankCurve(row: Ring) {
@@ -383,7 +378,7 @@ function insetCapTank(height: number, profile: Profile) {
     if (arbo) {
       const setback = 13 * Math.min(1, (y - rim) / (height - rim - 28));
       const ring = wallOutline(half, back < 10 ? back + setback : back, front, y, radius, radius, rear);
-      return arboTankCurve(arboRear(raisedBand(ring, back < 10 ? 4.5 : 0, corner, 22)));
+      return arboTankCurve(subdivideRear(raisedBand(ring, back < 10 ? 4.5 : 0, corner, 22), arboRearSpans));
     }
     const ring = wallOutline(half, back, front, y, radius, radius, rear);
     return skoda ? raisedBand(ring, back < 10 ? 6.5 : 0) : ring;
@@ -573,7 +568,7 @@ function casting(shell: Shell, profile: Profile, half: number, height: number) {
     return square ? section(14, 161, 10) : section(34, 110, 21);
   };
   const hollow = profile === onePieceProfiles.skoda || arbo;
-  const rows = profile === onePieceProfiles.spono || hollow ? insetCapTank(height, profile) : [
+  const rows = profile === onePieceProfiles.opal ? opalHood() : profile === onePieceProfiles.spono || hollow ? insetCapTank(height, profile) : [
     tank(rim, tankDepth + 17), tank(rim + 0.6, tankDepth + 11), tank(rim + 3, tankDepth + 6),
     tank(rim + 7, tankDepth + 2), tank(rim + 14, tankDepth), tank(upright, tankDepth),
     tank(joint - 13, tankDepth), tank(joint - 4, tankDepth), tank(joint - 1, tankDepth, 1),
@@ -647,15 +642,17 @@ function ceramic(a: Ware, profile: Profile) {
   const sonet = profile === onePieceProfiles.sonet;
   const niyon = profile === onePieceProfiles.niyon;
   const onix = profile === onePieceProfiles.onix;
-  const washdown = onix || asco || spono || casio || selon || skoda || arbo || niyon || sonet;
+  const opal = profile === onePieceProfiles.opal;
+  const washdown = opal || onix || asco || spono || casio || selon || skoda || arbo || niyon || sonet;
   const radius = washdown ? 38 : 32;
   const pocket = selenza ? 460 : 400;
   const rear = selenza ? 350 : 270;
   const simon = profile === onePieceProfiles.simon;
   const bowl = (y: number, inset: number) => {
-    if (onix) {
+    if (opal || onix) {
       const half = 130 - inset;
-      return sampleBowl(outline(y, half, 268 + inset, 608 - inset, half - 6, half - 5, 80 - inset / 2, 4), pocket);
+      const back = opal ? 290 : 268;
+      return sampleBowl(outline(y, half, back + inset, back + opening - inset, half - 6, half - 5, 80 - inset / 2, 4), pocket);
     }
     if (niyon) {
       // A square nose with small corner radii and a much rounder back.
@@ -697,7 +694,7 @@ function ceramic(a: Ware, profile: Profile) {
   const steep = dream || simon || casio || selon || arbo || niyon || sonet;
   // Skoda has a short vertical lip, a recessed wash channel and a
   // broad shelf running down to the pocket in the factory top view.
-  const basin = onix ? [
+  const basin = opal || onix ? [
     bowl(348, 6), bowl(321, 23), bowl(304, 48), throat(286, 66, 87),
   ] : skoda ? [
     bowl(366, 3), bowl(359, 4), bowl(356, 8), bowl(352, 0), bowl(343, -2),
@@ -712,7 +709,7 @@ function ceramic(a: Ware, profile: Profile) {
     throat(231, radius, radius), throat(218, radius, radius),
   ], ([, y]) => 0.045 + 0.955 * Math.min(1, (y - 218) / 165));
   const holes = [inner.start];
-  if (onix || spono || casio || selon || skoda || arbo || niyon || sonet) {
+  if (opal || onix || spono || casio || selon || skoda || arbo || niyon || sonet) {
     // Mounting sockets in the bare ceramic deck.
     for (const x of fixings) {
       const socket = (drop: number, r: number) => circle(x, rim - drop, axle + seatOffset(profile), r, r, 48);
@@ -744,13 +741,18 @@ export function writeWallHungSeat(a: Ware, slug: keyof typeof wallHungSeats) {
   seat(a, profile, profile.axle - axle);
 }
 
-function seat(a: Ware, profile: Pick<Profile, "rim" | "nose" | "lidRadius" | "lidDepth" | "bow" | "lift">, offset: number) {
+function seat(a: Ware, profile: Pick<Profile, "rim" | "nose" | "lidRadius" | "lidDepth" | "bow" | "lift">, offset: number, seatColour = "#f7f7f6") {
   const { rim, lidRadius, lidDepth, bow, lift } = profile;
   const nose = profile.nose - offset;
   // Mount the entire mechanism relative to the 400 mm reference deck.
+  // The Opal hood sweeps forward beside the seat. Raise the hinge into
+  // the upturned end of the lid so it clears the hood throughout the arc.
+  const opal = profile === onePieceProfiles.opal;
+  const rise = opal ? 18 : 0;
+  const pivotHeight = 419 + rise;
   const assembly = a.group("Seat_Assembly", 0, rim - 400, offset);
   const pivot = a.group("Lid_Pivot", 0, pivotHeight, axle, assembly);
-  const plastic = a.glaze("Seat_Colour", "#f7f7f6", 0.28);
+  const plastic = a.glaze("Seat_Colour", seatColour, 0.28);
   if (profile === onePieceProfiles.onix) plastic.setBaseColorFactor(a.china.getBaseColorFactor());
   const rubber = a.glaze("Seat_Pads", "#aaa9a6", 0.6);
   const s = new Shell();
@@ -764,6 +766,7 @@ function seat(a: Ware, profile: Pick<Profile, "rim" | "nose" | "lidRadius" | "li
   const dream = profile === onePieceProfiles.dream;
   const edge = (y: number, i: number) => sides(outline(y, half - 2 - i, 255 + i, nose - 4 - i, lidRadius - 2 - i, lidDepth - 2 - i, 14 - i, bow - 1));
   const hole = (y: number, i: number) => {
+    if (opal) return sides(outline(y, 122 - i, 303 + i, 586 - i, 116 - i, 117 - i, 69, 4));
     if (profile === onePieceProfiles.onix) return sides(outline(y, 122 - i, 303 + i, 618 - i, 116 - i, 117 - i, 69, 4));
     if (profile === wallHungSeats.sendy) return sides(outline(y, 116 - i, 318 + i, 622 - i, 37, 37, 55, 7));
     if (profile === wallHungSeats.afon) return sides(outline(y, 118 - i, 313 + i, 625 - i, 112 - i, 125 - i, 88, 5));
@@ -813,31 +816,35 @@ function seat(a: Ware, profile: Pick<Profile, "rim" | "nose" | "lidRadius" | "li
   const lid = solid(sections, ([,, z]) => 0.2 + 0.8 * Math.min(1, (5 - z) / 2)).rotateX(Math.PI / 2);
   const pos = lid.attributes.position;
   for (let i = 0; i < pos.count; i++) {
-    const rise = lift * Math.max(0, (313 - pos.getZ(i)) / 69) ** 2;
-    pos.setY(i, pos.getY(i) + 420 + rise);
+    const bend = Math.max(0, (313 - pos.getZ(i)) / 69) ** 2;
+    if (opal) pos.setX(i, pos.getX(i) * (1 - 0.073 * bend));
+    pos.setY(i, pos.getY(i) + 420 + lift * bend);
   }
   lid.computeVertexNormals();
   a.part("Lid", lid.translate(0, -pivotHeight, -axle), plastic, pivot);
   a.part("Hinge_Barrel", new CylinderGeometry(9, 9, profile === wallHungSeats.afon ? 353 : 324, 48).rotateZ(Math.PI / 2), plastic, pivot);
   for (const x of fixings) {
-    a.part("Seat_Post", disk(11, 8, x, 404, axle), a.chrome, assembly);
+    a.part("Seat_Post", disk(11, 8 + rise, x, 404 + rise / 2, axle), a.chrome, assembly);
     // The rotating barrel clears the inside of the fixed sleeves. Each
     // sleeve connects to the back of the stationary seat and its mounting post.
     const bearing = sleeve([[9.4, -10], [11.5, -10], [12, -9], [12, 9], [11.5, 10], [9.4, 10]]);
     a.part("Hinge_Bearing", bearing.rotateZ(Math.PI / 2).translate(x, pivotHeight, axle), plastic, assembly);
-    a.part("Seat_Link", roundRect(19, 252, 267, 415, 8, 0.24).translate(x, 0, 0), plastic, assembly);
-    if (profile === onePieceProfiles.onix || profile === wallHungSeats.torento || profile === wallHungSeats.afon || profile === wallHungSeats.sendy) {
+    a.part("Seat_Link", roundRect(19, 252, 267, 415, opal ? 17 : 8, 0.24).translate(x, 0, 0), plastic, assembly);
+    if (opal || profile === onePieceProfiles.onix || profile === wallHungSeats.torento || profile === wallHungSeats.afon || profile === wallHungSeats.sendy) {
       // The seat rises over the ends of the barrel.
       const cover = (y: number, back: number, front: number, half = 4) =>
         wallOutline(half, axle + back, axle + front, y, 2, 2, 2);
-      const end = solid([
+      const end = solid(opal ? [
+        cover(405, 6, 48, 3), cover(406, 0, 51), cover(411, -10, 46), cover(424, -13, 26),
+        cover(437, -13, 11), cover(446, -9, 6), cover(449, -4, 2, 3),
+      ] : [
         cover(405, 6, 48, 3), cover(406, 0, 51), cover(411, -10, 46),
         cover(419, -13, 29), cover(428, -12, 16), cover(434, -8, 8), cover(435, -4, 3, 3),
       ]);
       a.part("Hinge_Cover", end.translate(Math.sign(x) * (profile === wallHungSeats.afon ? 181 : 166.5), 0, 0), plastic, assembly);
     }
     const arm = (y: number, back: number, front: number) => outline(y, 11, back, front, 2, 1.5, 1.5, 0);
-    const reach = profile === wallHungSeats.afon ? 21 : 28;
+    const reach = opal ? 18 : profile === wallHungSeats.afon ? 21 : 28;
     const strap = solid([arm(1, -5, 5), arm(4, -6, 8), arm(reach - 5, 1, 11), arm(reach - 1, 5, 11), arm(reach, 6, 10)]);
     a.part("Lid_Strap", strap.translate(Math.sign(x) * 143, 0, 0), plastic, pivot);
     for (const z of [350, 544]) a.part("Seat_Buffer", disk(8, 4, Math.sign(x) * 152, 402, z), rubber, assembly);
@@ -845,19 +852,23 @@ function seat(a: Ware, profile: Pick<Profile, "rim" | "nose" | "lidRadius" | "li
   a.animate(pivot, 98);
 }
 
-export async function writeOnePiece(file: string, a: Ware, slug: keyof typeof onePieceProfiles) {
+export async function writeOnePiece(file: string, a: Ware, slug: keyof typeof onePieceProfiles, accent?: string) {
   const profile = onePieceProfiles[slug];
   const { tankDepth } = profile;
   const body = ceramic(a, profile);
   if (slug !== "metro" && slug !== "simon") {
     // Inbuilt jet below the rear lip of the bowl.
-    const rear = { onix: 268, sonet: 272, niyon: 314, arbo: 302, skoda: 268, selon: 301, casio: 261, spono: 272, asco: 280, dream: 282, kolar: 270, selenza: 350 }[slug];
-    const jetHeight = slug === "onix" ? 354 : 368;
+    const rear = { opal: 290, onix: 268, sonet: 272, niyon: 314, arbo: 302, skoda: 268, selon: 301, casio: 261, spono: 272, asco: 280, dream: 282, kolar: 270, selenza: 350 }[slug];
+    const jetHeight = slug === "opal" ? 359 : slug === "onix" ? 354 : 368;
     const nozzle = sleeve([[3, 0], [8, 0], [8, 6], [7, 8], [3, 8]]);
     a.part("Jet_Nozzle", nozzle.rotateX(Math.PI / 2).translate(0, jetHeight, rear), a.chrome);
     a.part("Jet_Recess", disk(3, 1, 0, 0, 0).rotateX(Math.PI / 2).translate(0, jetHeight, rear + 4), a.dark);
   }
-  if (slug === "onix") {
+  if (slug === "opal") {
+    if (!accent) throw new Error("Opal requires a contrasting glaze");
+    opalCap(a);
+    a.part("Side_Inlay", opalInlay(body), a.glaze("Accent_Line", accent, 0.2));
+  } else if (slug === "onix") {
     const cap = (drop: number, i: number) => wallOutline(182 - i, i, 134 - i, a.height - drop, 19 - i, 19 - i, 14 - i);
     a.part("Cistern_Lid", solid([cap(18, 6), cap(18, 1), cap(16, 0), cap(6, 0), cap(0, 4), cap(0, 10)]));
   } else if (slug === "niyon") {
@@ -898,9 +909,10 @@ export async function writeOnePiece(file: string, a: Ware, slug: keyof typeof on
       : wallOutline(180 - i, i, tankDepth - i, a.height - drop, 34 - i, 40 - i, 21 - i);
     a.part("Cistern_Lid", solid([cap(18, 5), cap(18, 1), cap(16, 0), cap(4, 0), cap(0, 3), cap(0, 8)]));
   }
-  seat(a, profile, seatOffset(profile));
-  const stampDrop = slug === "niyon" ? 71 : slug === "selenza" || slug === "selon" ? 64 : slug === "asco" ? 41 : 46;
-  const ink = await stamp(a.doc, a.root, body, [0, a.height - stampDrop, tankDepth], "front", 75, slug === "onix");
-  if (slug !== "onix") ink.setBaseColorFactor([0, 0, 0, 1]);
+  seat(a, profile, seatOffset(profile), accent);
+  const stampDrop = slug === "opal" ? 35 : slug === "niyon" ? 71 : slug === "selenza" || slug === "selon" ? 64 : slug === "asco" ? 41 : 46;
+  const ink = await stamp(a.doc, a.root, body, [0, a.height - stampDrop, tankDepth], "front", slug === "opal" ? 56 : 75, slug === "onix" || slug === "opal");
+  if (slug === "opal") ink.setBaseColorFactor([0.018, 0.018, 0.018, 1]);
+  else if (slug !== "onix") ink.setBaseColorFactor([0, 0, 0, 1]);
   return a.save(file);
 }
