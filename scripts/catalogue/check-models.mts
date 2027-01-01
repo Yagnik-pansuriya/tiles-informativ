@@ -484,6 +484,107 @@ function checkCoveredBasin(slug: keyof typeof coveredBasins, basin: Node, cap: N
   }
 }
 
+function panProbe(nodes: Node[]) {
+  const body = nodes.find(n => n.getName() === "Pan");
+  assert(body, "Pan ceramic missing");
+  const tree = geometry(body.getMesh()!.listPrimitives()[0]).boundsTree!;
+  const hit = (x: number, y: number, z: number, dx: number, dy: number, dz: number) => {
+    const ray = new Ray(new Vector3(x, y, z).multiplyScalar(0.001), new Vector3(dx, dy, dz));
+    return (tree.raycastFirst(ray, DoubleSide)?.distance ?? Infinity) * 1000;
+  };
+  return hit;
+}
+
+function checkCityPan(nodes: Node[]) {
+  const hit = panProbe(nodes);
+  const surface = (x: number, z: number) => 200 - hit(x, 200, z, 0, -1, 0);
+  const length = hit(0, 145, 270, 0, 0, 1) + hit(0, 145, 270, 0, 0, -1);
+  assert(Math.abs(length - 400) < 1, "City Pan opening length");
+  assert(surface(0, 300) > 72 && surface(0, 300) < 90, "City Pan shallow bowl");
+  assert(surface(0, 76) > 176 && surface(0, 76) < 180, "City Pan low rear lip");
+  for (const side of [-1, 1]) {
+    assert(Math.abs(hit(0, 145, 270, side, 0, 0) - 95) < 1, "City Pan opening width");
+    assert(Math.abs(hit(side * 203, 0, 260, 0, 1, 0) - 125) < 1, "City Pan deck thickness");
+    for (const z of [76, 260, 430]) {
+      assert(Math.abs(hit(side * 166, 0, z, 0, 1, 0) - 156) < 1, "City Pan underside pocket");
+    }
+    // Check the angle on the exported surface at both ends of the ten flutes.
+    for (let i = 0; i < 10; i++) {
+      const z = 126 + 28.4 * i;
+      assert(surface(side * 120, z + 6) > 177 && surface(side * 178, z - 5) > 177, "City Pan angled tread");
+      assert(surface(side * 150, z + 14) < 173, "City Pan tread valley");
+    }
+  }
+  for (let i = 0; i < 32; i++) {
+    const angle = i * Math.PI / 16;
+    const through = (r: number) => hit(r * Math.sin(angle), -1, 105 + r * Math.cos(angle), 0, 1, 0);
+    // Probe the bore from below, since the rear lip overhangs the opening.
+    assert(through(42) > 60 && through(49) < 2 && through(51) > 8, "City Pan 100 mm outlet collar");
+  }
+  assert(hit(0, -1, 105, 0, 1, 0) === Infinity, "City Pan open drain");
+}
+
+function checkOrissa20(nodes: Node[]) {
+  const hit = panProbe(nodes);
+  const surface = (x: number, z: number) => 300 - hit(x, 300, z, 0, -1, 0);
+  const length = hit(0, 218, 270, 0, 0, 1) + hit(0, 218, 270, 0, 0, -1);
+  assert(Math.abs(length - 400) < 1, "Orissa 20 opening length");
+  assert(surface(0, 300) > 106 && surface(0, 300) < 115, "Orissa 20 bowl depth");
+  assert(hit(0, 0, 400, 0, 1, 0) < 95 && hit(0, 0, 485, 0, 1, 0) > 100, "Orissa 20 rounded toe");
+  for (const side of [-1, 1]) {
+    const half = (z: number) => hit(0, 218, z, side, 0, 0);
+    assert(Math.abs(half(200) - 102.5) < 0.5 && Math.abs(half(380) - 85) < 2, "Orissa 20 tapered opening");
+    assert(Math.abs(hit(side * 202, 0, 260, 0, 1, 0) - 200) < 1, "Orissa 20 deck thickness");
+    for (const z of [70, 300, 445]) {
+      const ceiling = hit(side * 165, 0, z, 0, 1, 0);
+      assert(ceiling > 233 && ceiling < 239, "Orissa 20 underside cavity");
+    }
+    // The two ends of each rib slope forward toward the outside edge.
+    for (let i = 0; i < 10; i++) {
+      const z = 149 + 31.3 * i;
+      assert(surface(side * 122, z - 5) > 253 && surface(side * 175, z + 5) > 253, "Orissa 20 angled tread");
+      assert(surface(side * 150, z + 15) < 246, "Orissa 20 tread spacing");
+    }
+  }
+  for (let i = 0; i < 32; i++) {
+    const angle = i * Math.PI / 16;
+    const through = (r: number) => hit(r * Math.sin(angle), -1, 118 + r * Math.cos(angle), 0, 1, 0);
+    assert(through(40) > 85 && through(49) < 2 && through(51) > 12, "Orissa 20 open 100 mm collar");
+  }
+  assert(hit(0, -1, 118, 0, 1, 0) === Infinity, "Orissa 20 clear outlet");
+}
+
+function checkOrissa23(nodes: Node[]) {
+  const hit = panProbe(nodes);
+  const length = hit(0, 243, 295, 0, 0, 1) + hit(0, 243, 295, 0, 0, -1);
+  assert(Math.abs(length - 400) < 2, "Orissa 23 opening length");
+  // Keep the spigot blended into the wider casting without shortening the toe.
+  assert(hit(0, 60, 0, 0, 0, 1) < 75 && hit(0, 170, 0, 0, 0, 1) > 40, "Orissa 23 rear slope");
+  assert(hit(0, 200, 590, 0, 0, -1) < 12, "Orissa 23 toe meets apron");
+  for (const side of [-1, 1]) {
+    assert(hit(side * 125, 0, 285, 0, 1, 0) < 145, "Orissa 23 broad underside");
+    assert(hit(side * 181, 0, 139, 0, 1, 0) > 253, "Orissa 23 tread relief");
+    assert(Math.abs(hit(0, 243, 295, side, 0, 0) - 95) < 1, "Orissa 23 opening width");
+    assert(Math.abs(hit(side * 230, 0, 295, 0, 1, 0) - 220) < 1, "Orissa 23 deck thickness");
+    for (const z of [80, 295, 510]) {
+      assert(Math.abs(hit(side * 181, 0, z, 0, 1, 0) - 251) < 1, "Orissa 23 recessed underside");
+    }
+    for (let i = 0; i < 10; i++) {
+      const tread = nodes.find(n => n.getName() === "Tread_" + (side > 0 ? "R" : "L") + "_" + (i + 1));
+      assert(tread, "Orissa 23 missing tread");
+      const box = bounds(tread);
+      const centre = box.getCenter(new Vector3()).multiplyScalar(1000);
+      assert(Math.abs(centre.x - side * 164) < 1 && Math.abs(centre.z + 156 - 34 * i) < 1, "Orissa 23 tread spacing");
+      assert(box.max.x - box.min.x > 0.105 && box.max.y > 0.274 && box.min.y < 0.265, "Orissa 23 tread size");
+    }
+  }
+  for (let i = 0; i < 32; i++) {
+    const angle = i * Math.PI / 16;
+    const through = (r: number) => hit(r * Math.sin(angle), -1, 137 + r * Math.cos(angle), 0, 1, 0);
+    assert(through(40) === Infinity && through(49) < 2 && through(51) > 20, "Orissa 23 open 100 mm outlet collar");
+  }
+}
+
 function checkNanoLarge(nodes: Node[]) {
   const body = nodes.find(n => n.getName() === "Urinal");
   assert(body, "Nano Large ceramic missing");
@@ -1123,7 +1224,9 @@ for (const product of catalogueProducts) {
   const nodes = root.listNodes();
   const hasLid = ["onepiece", "wallhung", "ewc", "set"].includes(model.kind);
   assert.equal(root.listAnimations().length, hasLid ? 1 : 0, slug);
-  assert.equal(nodes.filter((n) => n.getName() === "Selloza_Stamp").length, model.kind === "set" ? 3 : 1, slug);
+  // Factory photo 77 shows no applied mark on the City Pan deck.
+  const stamps = slug === "city-pan-20" ? 0 : model.kind === "set" ? 3 : 1;
+  assert.equal(nodes.filter((n) => n.getName() === "Selloza_Stamp").length, stamps, slug);
   assert(!nodes.some((n) => /mixer|faucet|spout/i.test(n.getName())), slug);
   if (colours) {
     const meta = root.listScenes()[0].listChildren()[0].getExtras();
@@ -1213,6 +1316,9 @@ for (const product of catalogueProducts) {
     measured++;
   }
   if (slug === "flat-back") checkFlatBack(nodes);
+  if (slug === "city-pan-20") checkCityPan(nodes);
+  if (slug === "orissa-pan-20") checkOrissa20(nodes);
+  if (slug === "orissa-pan-23") checkOrissa23(nodes);
   if (slug === "nano-large") checkNanoLarge(nodes);
   basins += checkBasins(nodes, slug, model.kind === "basin" ? 1 : model.kind === "set" ? 2 : 0);
   if (hasLid) {
