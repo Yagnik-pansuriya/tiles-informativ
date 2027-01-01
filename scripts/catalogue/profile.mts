@@ -137,11 +137,12 @@ export class Shell {
     }
   }
 
-  fill(outer: number[], holes: number[][] = [], up = true, plane: "xz" | "xy" = "xz") {
+  fill(outer: number[], holes: number[][] = [], up = true, plane: "xz" | "xy" | "zy" = "xz") {
     // Triangulate at export precision so nearly straight segments stay collinear.
     // In the XY plane the default winding faces the mounting wall (-Z).
+    const horizontal = plane === "zy" ? 2 : 0;
     const axis = plane === "xz" ? 2 : 1;
-    const project = (r: number[]) => r.map((i) => new Vector2(Math.fround(this.points[i][0] * 0.001), Math.fround(this.points[i][axis] * 0.001)));
+    const project = (r: number[]) => r.map((i) => new Vector2(Math.fround(this.points[i][horizontal] * 0.001), Math.fround(this.points[i][axis] * 0.001)));
     const ids = outer.concat(...holes);
     for (const [a, b, c] of ShapeUtils.triangulateShape(project(outer), holes.map(project))) {
       this.indices.push(ids[a], ids[up ? c : b], ids[up ? b : c]);

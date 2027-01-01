@@ -484,6 +484,70 @@ function checkCoveredBasin(slug: keyof typeof coveredBasins, basin: Node, cap: N
   }
 }
 
+function checkNanoLarge(nodes: Node[]) {
+  const body = nodes.find(n => n.getName() === "Urinal");
+  assert(body, "Nano Large ceramic missing");
+  const tree = geometry(body.getMesh()!.listPrimitives()[0]).boundsTree!;
+  const hit = (x: number, y: number, z: number, dx: number, dy: number, dz: number) => {
+    const ray = new Ray(new Vector3(x, y, z).multiplyScalar(0.001), new Vector3(dx, dy, dz));
+    return (tree.raycastFirst(ray, DoubleSide)?.distance ?? Infinity) * 1000;
+  };
+  // The drawing locates the waste from the wall, not the centre of the bowl.
+  for (let i = 0; i < 32; i++) {
+    const angle = i * Math.PI / 16;
+    const through = (r: number) => hit(r * Math.sin(angle), 100, 105 + r * Math.cos(angle), 0, -1, 0);
+    assert(through(22.2) === Infinity && through(22.8) < 100, "Nano Large 45 mm waste at 105 mm");
+  }
+  const front = (x: number, y: number) => 350 - hit(x, y, 350, 0, 0, -1);
+  const lip = 200 - hit(0, 200, 320, 0, -1, 0);
+  assert(Math.abs(lip - 115) < 0.5 && front(0, 114) > 329, "Nano Large lip height and projection");
+  assert(front(0, 80) < 322 && front(0, 35) < 306, "Nano Large rounded underside");
+  assert(front(0, 140) < 35 && front(0, 410) > 30, "Nano Large open bowl and crown");
+  for (const side of [-1, 1]) {
+    const half = (y: number, z: number) => 170 - hit(170 * side, y, z, -side, 0, 0);
+    assert(half(225, 55) > 156 && Math.abs(half(80, 205) - 142) < 3, "Nano Large wing and bowl widths");
+    assert(Math.abs(front(side * 140, 355) - 97) < 3 && Math.abs(front(side * 140, 175) - 152) < 3, "Nano Large rising wings");
+    assert(hit(side * 75, 225, -1, 0, 0, 1) < 2, "Nano Large mounting plane");
+  }
+}
+
+function checkFlatBack(nodes: Node[]) {
+  const body = nodes.find(n => n.getName() === "Urinal");
+  assert(body && !nodes.some(n => n.getName() === "Mounting_Lug"), "Flat Back integral fixing pads");
+  const tree = geometry(body.getMesh()!.listPrimitives()[0]).boundsTree!;
+  const hit = (x: number, y: number, z: number, dx: number, dy: number, dz: number) => {
+    const ray = new Ray(new Vector3(x, y, z).multiplyScalar(0.001), new Vector3(dx, dy, dz).normalize());
+    return (tree.raycastFirst(ray, DoubleSide)?.distance ?? Infinity) * 1000;
+  };
+  // Check sections of the casting, since small protrusions can give a
+  // narrow bowl the correct overall bounding box.
+  const depth = (x: number, y: number) => 280 - hit(x, y, 280, 0, 0, -1);
+  assert(Math.abs(depth(0, 35) - 235) < 3, "Flat Back extended base under scoop");
+  for (const side of [-1, 1]) {
+    const halfWidth = (y: number, z: number) => 180 - hit(side * 180, y, z, -side, 0, 0);
+    assert(Math.abs(halfWidth(315, 55) - 145) < 2, "Flat Back shoulder span");
+    assert(Math.abs(halfWidth(140, 160) - 135) < 2, "Flat Back lower bowl span");
+    assert(Math.abs(depth(side * 120, 140) - 205) < 3 && Math.abs(depth(side * 120, 234) - 114) < 3, "Flat Back scoop projection");
+    for (const y of [207, 261]) {
+      const bore = (x: number) => hit(side * x, y, -1, 0, 0, 1);
+      assert(bore(146) === Infinity && bore(156) === Infinity, "Flat Back fixing hole obstructed");
+      assert(bore(142) < 25 && bore(160) < 46, "Flat Back missing fixing land");
+    }
+    assert(hit(side * 80, 260, -1, 0, 0, 1) < 2, "Flat Back mounting plane");
+    assert(hit(side * 12, 470, 36, 0, -1, 0) > 30 && hit(side * 14, 470, 36, 0, -1, 0) < 6, "Flat Back 25 mm inlet");
+    assert(hit(side * 21, -1, 68, 0, 1, 0) > 40 && hit(side * 26, -1, 68, 0, 1, 0) < 2, "Flat Back open spigot");
+  }
+  assert(hit(0, 470, 36, 0, -1, 0) > 390, "Flat Back inlet connects to scoop");
+  assert(hit(0, 85, 280, 0, 0, -1) < 12 && hit(0, 140, 280, 0, 0, -1) > 250, "Flat Back low rolled lip");
+  const holes = [[0, 68], [0, 93]];
+  for (let i = 0; i < 6; i++) holes.push([13 * Math.sin(i * Math.PI / 3), 68 + 13 * Math.cos(i * Math.PI / 3)]);
+  for (const [x, z] of holes) {
+    assert(hit(x, 60, z, 0, -1, 0) > 15, "Flat Back blocked perforation");
+    assert(hit(x + 5, 60, z, 0, -1, 0) < 4, "Flat Back missing ceramic between perforations");
+  }
+  assert(hit(0, 60, 68, 0, -1, 0) === Infinity, "Flat Back waste must be open through the outlet");
+}
+
 // Probe the exported geometry including its supporting pieces. The inner
 // rays must clear the ceramic and any fittings below the removable cover.
 function checkBasins(nodes: Node[], slug: string, expected: number) {
@@ -509,6 +573,12 @@ function checkBasins(nodes: Node[], slug: string, expected: number) {
       const body = solids.find((s) => s.node === basin);
       assert(body, slug + " ceramic missing");
       checkCoveredBasin(slug, basin, cover, body.tree);
+    }
+    if (slug === "orbit-set") {
+      assert.deepEqual(basin.getExtras().tap_mm, [0, 42], "Orbit centred tap");
+      const stand = parts.find(n => n.getName() === "Pedestal");
+      assert.deepEqual(center, [0, stand ? 240 : 227], "Orbit centred waste");
+      if (stand) assert(Math.abs(bounds(stand).max.y - bounds(basin).min.y) < 0.0001, "Orbit pedestal joint");
     }
     if (slug === "icon") {
       const stand = parts.find((node) => node.getName() === "Pedestal");
@@ -570,7 +640,7 @@ function checkBasins(nodes: Node[], slug: string, expected: number) {
         }
       }
     }
-    if (["euro", "swiften", "sweets", "inox", "liza", "mega", "spicy", "shipla", "motto", "kia", "icon", "salsa", "fine"].includes(slug)) {
+    if (["euro", "swiften", "sweets", "inox", "liza", "mega", "spicy", "shipla", "motto", "kia", "icon", "salsa", "fine", "orbit-set"].includes(slug)) {
       const tap = basin.getExtras().tap_mm;
       assert(Array.isArray(tap) && tap.length === 2 && tap.every(Number.isFinite));
       for (const [origin, radius] of [[tap, ["inox", "kia", "icon"].includes(slug) ? 13.5 : 17.5], [center, 22.5]] as const) {
@@ -589,6 +659,7 @@ function checkBasins(nodes: Node[], slug: string, expected: number) {
 
 // Dimensions in mm, independent of the generator profiles.
 const integratedTanks = new Map([
+  ["opera",   { rim: 385, opening: 320, halfOpening: 130, bowlRear: 290 }],
   ["opal",    { rim: 385, opening: 320, halfOpening: 130, bowlRear: 290 }],
   ["onix",    { rim: 380, opening: 340, halfOpening: 130, bowlRear: 268 }],
   ["metro",   { rim: 400, opening: 350, halfOpening: 130, bowlRear: 270 }],
@@ -660,12 +731,28 @@ function checkClearance(nodes: Node[], slug: string) {
     const arbo = slug === "arbo";
     const niyon = slug === "niyon";
     const { rim, opening, halfOpening, bowlRear } = integratedTank;
-    const tree = obstacles.find((o) => o.name === "Ceramic_Body")!.mesh.boundsTree!;
+    const [tree, bands] = obstacles.filter(o => o.name === "Ceramic_Body").map(o => o.mesh.boundsTree!);
+    const surface = (ray: Ray) => {
+      const primary = tree.raycastFirst(ray, DoubleSide);
+      const stripe = slug === "opera" && bands.raycastFirst(ray, DoubleSide);
+      return stripe && (!primary || stripe.distance < primary.distance) ? stripe : primary;
+    };
     const distance = (x: number, y: number, z: number, dx: number, dy: number, dz: number) => {
-      const hit = tree.raycastFirst(new Ray(new Vector3(x, y, z).multiplyScalar(0.001), new Vector3(dx, dy, dz)), DoubleSide);
+      const hit = surface(new Ray(new Vector3(x, y, z).multiplyScalar(0.001), new Vector3(dx, dy, dz)));
       assert(hit, slug + " surface missing");
       return hit.distance * 1000;
     };
+    const arched = slug === "opal" || slug === "opera";
+    if (slug === "opera") {
+      for (const side of [-1, 0, 1]) {
+        for (const y of [40, 120, 225, 345]) {
+          const ray = new Ray(new Vector3(side * 0.22, y / 1000, side ? 0.36 : 0.7), new Vector3(-side, 0, side ? 0 : -1));
+          const hit = surface(ray);
+          assert(hit, "Opera exterior");
+          assert.equal(hit.distance === bands.raycastFirst(ray, DoubleSide)?.distance, y === 40 || y === 225, "Opera wave at " + y);
+        }
+      }
+    }
     rimHeight = (440 - distance(151, 440, 425, 0, -1, 0)) / 1000;
     assert(Math.abs(rimHeight - rim / 1000) < 0.0001, slug + " rim height");
     for (const side of [-1, 1]) {
@@ -685,11 +772,11 @@ function checkClearance(nodes: Node[], slug: string) {
       } else if (selenza) {
         assert(Math.abs(halfWidth(12) - 134) < 2 && Math.abs(halfWidth(210) - 124) < 2, "Selenza flared foot");
         assert(halfWidth(300) > 150 && halfWidth(380) > 173, "Selenza bowl widens above the waist");
-      } else if (slug === "opal") {
-        assert(Math.abs(halfWidth(10) - 165) < 2 && halfWidth(340) > 197, "Opal flared pedestal");
-        assert(distance(side * 80, 440, 254, 0, -1, 0) > 70, "Opal seat sockets");
+      } else if (arched) {
+        assert(Math.abs(halfWidth(10) - 165) < 2 && halfWidth(340) > 197, slug + " flared pedestal");
+        assert(distance(side * 80, 440, 254, 0, -1, 0) > 70, slug + " seat sockets");
         const shoulder = (y: number) => 210 - distance(side * 210, y, 90, -side, 0, 0);
-        assert(shoulder(510) > 195 && Math.abs(shoulder(620) - 161) < 2 && shoulder(640) < 137, "Opal arched tank");
+        assert(shoulder(510) > (slug === "opal" ? 195 : 193) && Math.abs(shoulder(620) - (slug === "opal" ? 161 : 158)) < 2 && shoulder(640) < 137, slug + " arched tank");
       } else if (slug === "onix") {
         assert(Math.abs(halfWidth(10) - 165) < 2 && halfWidth(300) > 188, "Onix tapered foot");
         assert(distance(side * 80, 440, 220, 0, -1, 0) > 75, "Onix fixing sockets");
@@ -835,13 +922,15 @@ function checkClearance(nodes: Node[], slug: string) {
       }
       trace(0, 700, 135, 0, -1, 0);
     }
-    if (skoda || arbo || slug === "opal") {
-      const top = slug === "opal" ? 670 : arbo ? 770 : 750;
-      const centre = slug === "opal" ? 70 : arbo ? 75 : 72.5;
+    if (skoda || arbo || arched) {
+      const top = arched ? 670 : arbo ? 770 : 750;
+      const centre = arched ? 70 : arbo ? 75 : 72.5;
       const front = (y: number) => 700 - distance(0, y, 700, 0, 0, -1);
       const capFront = (bounds(named("Cistern_Lid")).max.z - body.getWorldTranslation()[2]) * 1000;
-      if (slug === "opal") {
-        assert(front(455) - front(630) > 55 && front(630) - capFront > 25, "Opal sloping tank and inset cap");
+      if (arched) {
+        const button = bounds(named("Flush_Bezel")).getCenter(new Vector3()).sub(new Vector3(...body.getWorldTranslation()));
+        assert(Math.abs(button.x) < 0.0001 && Math.abs(button.z * 1000 - centre) < 0.1, slug + " centred flush button");
+        assert(front(455) - front(630) > 55 && front(630) - capFront > 25, slug + " sloping tank and inset cap");
       } else {
         assert(Math.abs(front(top - 10) - front(455)) < 0.5 && front(top - 10) - capFront > 15, slug + " inset cap");
       }
@@ -1040,6 +1129,57 @@ for (const product of catalogueProducts) {
     const meta = root.listScenes()[0].listChildren()[0].getExtras();
     assert.deepEqual(meta.colors, colours, slug);
     assert(colours[Number(meta.defaultColor)], slug + " default finish");
+    if (slug === "orbit-set") {
+      const finish = colours[Number(meta.defaultColor)];
+      assert.equal(finish.name, "Green & Gold");
+      assert.equal(new Set(colours.map(c => c.hex + c.hex2)).size, 10, "Orbit distinct finish pairs");
+      const trim = nodes.filter(n => n.getName() === "Gold_Inlay");
+      assert.equal(trim.length, 5);
+      // DOCX 71. Probe each upright below its elbow and check the return
+      // direction in the local coordinates of the corresponding fixture.
+      for (const [parent, height, reach] of [
+        ["Orbit_Closet", 150, 170], ["Orbit_Closet", 540, -175],
+        ["Pedestal_Basin", 740, 245], ["Pedestal_Basin", 300, -85], ["Monolith", 400, 200],
+      ] as const) {
+        const line = trim.find(n => n.getParentNode()?.getName() === parent && bounds(n).min.y < height / 1000 && bounds(n).max.y > height / 1000);
+        assert(line, "Orbit missing trim on " + parent);
+        const part = line.getMesh()!.listPrimitives()[0];
+        const material = part.getMaterial()!;
+        assert.equal(material.getName(), "Accent_Line");
+        assert.equal("#" + new Color().fromArray(material.getBaseColorFactor()).getHexString(), finish.hex2);
+        const mesh = geometry(part);
+        mesh.computeBoundingBox();
+        const box = mesh.boundingBox!;
+        assert(reach > 0 ? box.max.x * 1000 > reach : box.min.x * 1000 < reach, "Orbit return on " + parent);
+        const hit = (x: number) => mesh.boundsTree!.raycastFirst(new Ray(new Vector3(x, height / 1000, 1), new Vector3(0, 0, -1)), DoubleSide);
+        if (parent === "Monolith") {
+          // Check the bow at three heights, the lower elbow and the tip
+          // on the right side against the integrated basin photo.
+          const probe = (x: number, y: number) => mesh.boundsTree!.raycastFirst(
+            new Ray(new Vector3(x / 1000, y / 1000, 1), new Vector3(0, 0, -1)), DoubleSide);
+          assert(probe(-7, 45) && hit(-0.01) && probe(-35, 650) && !probe(0, 650), "Orbit bowed stem");
+          assert(probe(0, 704) && !probe(0, 780), "Orbit elbow below rim");
+          const tip = new Ray(new Vector3(1, 0.758, 0.096), new Vector3(-1, 0, 0));
+          assert(mesh.boundsTree!.raycastFirst(tip, DoubleSide), "Orbit rising side return");
+        } else {
+          assert(hit(0) && !hit(-0.009) && !hit(0.009), "Orbit centred upright on " + parent);
+        }
+      }
+    }
+    if (slug === "opera") {
+      const finish = colours[Number(meta.defaultColor)];
+      assert.equal(finish.name, "Navy Blue & White");
+      assert.equal(new Set(colours.map(c => c.hex)).size, 8, "Opera distinct finishes");
+      assert(colours.every(c => c.hex2 && c.hex2 === finish.hex2), "Opera white waves");
+      for (const part of ["Ceramic_Body", "Cistern_Lid", "Seat_Ring", "Lid", "Hinge_Cover"]) {
+        const [main, stripe] = nodes.find(n => n.getName() === part)!.getMesh()!.listPrimitives();
+        assert.equal("#" + new Color().fromArray(main.getMaterial()!.getBaseColorFactor()).getHexString(), finish.hex);
+        if (part === "Ceramic_Body") {
+          assert.equal(stripe.getMaterial()!.getName(), "Accent_Line");
+          assert.equal("#" + new Color().fromArray(stripe.getMaterial()!.getBaseColorFactor()).getHexString(), finish.hex2);
+        }
+      }
+    }
     if (slug === "opal") {
       const finish = colours[Number(meta.defaultColor)];
       assert.equal(finish.name, "Sky Blue & Black");
@@ -1072,6 +1212,8 @@ for (const product of catalogueProducts) {
     checkDimensions(nodes, product);
     measured++;
   }
+  if (slug === "flat-back") checkFlatBack(nodes);
+  if (slug === "nano-large") checkNanoLarge(nodes);
   basins += checkBasins(nodes, slug, model.kind === "basin" ? 1 : model.kind === "set" ? 2 : 0);
   if (hasLid) {
     checkClearance(nodes, slug);

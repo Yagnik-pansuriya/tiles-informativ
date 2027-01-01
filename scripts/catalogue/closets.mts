@@ -1,8 +1,9 @@
 import type { CatalogueProduct } from "../../prisma/catalogue";
-import { BufferGeometry, Color, Mesh, MeshBasicMaterial, Raycaster, CatmullRomCurve3, CylinderGeometry, TubeGeometry, Vector3 } from "three";
+import { BufferGeometry, Color, Ray, CylinderGeometry, Vector3 } from "three";
+import { MeshBVH } from "three-mesh-bvh/src/index.js";
 import type { Node } from "@gltf-transform/core";
-import { Shell, circle, type Point, type Ring } from "./profile.mjs";
-import { Ware, plan, solid, sweep, stamp, disk, roundRect, sleeve, hollowPedestal } from "./ceramic.mjs";
+import { Shell, circle, type Ring } from "./profile.mjs";
+import { Ware, plan, solid, sweep, stamp, disk, roundRect, sleeve, hollowPedestal, tapSocket } from "./ceramic.mjs";
 import { writeWallHung } from "./wall-hung.mjs";
 import { baby as child, babyBody } from "./baby-one-piece.mjs";
 import { onePieceProfiles, wallHungSeats, writeOnePiece } from "./one-piece.mjs";
@@ -12,24 +13,21 @@ import { onePieceProfiles, wallHungSeats, writeOnePiece } from "./one-piece.mjs"
 type Profile = [number, number, number, number, number, number, number, number];
 const profiles: Record<string, Profile> = {
   "baby-one-piece": [child.rim, 128, 0.97, 0.49, 71, 74, 145, 42],
-  opera: [364, 177, 0.94, 0.86, 31, 42, 177, 13],
-  "orbit-set": [369, 146, 0.97, 0.83, 62, 63, 163, 12],
+  "orbit-set": [369, 146, 0.97, 0.78, 62, 63, 123, 12],
 };
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
 const smooth = (n: number) => clamp(n) ** 2 * (3 - 2 * clamp(n));
-const pipe = (pts: Point[], r: number) => new TubeGeometry(new CatmullRomCurve3(pts.map((p) => new Vector3(...p))), 80, r, 12, false);
 
 function assembly(a: Ware, root: Node, p: CatalogueProduct, w: number, d: number) {
   const id = p.slug;
   const [rim, tank, radius] = profiles[id];
-  const hood = id === "opera",
-    baby = id === "baby-one-piece";
+  const baby = id === "baby-one-piece";
   const colour = p.modelColor;
   const china = colour ? a.glaze("Ceramic_Body", colour) : a.china;
   const accent = a.glaze("Accent_Line", p.modelColor2 ?? "#252525", 0.22);
   const plastic = a.glaze("Seat_Colour", colour ?? "#f6f6f4", 0.29);
   const scale = baby ? 0.78 : 1;
-  const hinge = baby ? child.axle + 6 * scale : tank + (hood ? 62 : 50);
+  const hinge = baby ? child.axle + 6 * scale : tank + 50;
   const nose = d - 6;
   const depth = nose - hinge;
   const opening = baby ? child.front - child.back : Math.min(340 * scale, depth * 0.76);
@@ -41,7 +39,6 @@ function assembly(a: Ware, root: Node, p: CatalogueProduct, w: number, d: number
     root,
     a,
     baby,
-    hood,
     china,
     accent,
     plastic,
@@ -63,17 +60,16 @@ function assembly(a: Ware, root: Node, p: CatalogueProduct, w: number, d: number
 type Assembly = ReturnType<typeof assembly>;
 
 function exterior(c: Assembly) {
-  const { w, d, id, rim, radius, hood } = c;
+  const { w, d, id, rim, radius } = c;
   const [, , , foot, rear, inset, waist, band] = profiles[id];
   const side = (y: number, width: number, back: number, tip: number) => plan(width * w, back, d - tip, y, radius, 0.14);
   const last = rim - band,
     rows: Ring[] = [];
   rows.push(side(0, foot - 0.025, rear + 4, inset + 6), side(0, foot, rear, inset), side(12, foot, rear, inset));
-  const full = hood;
   rows.push(
-    side(waist * 0.66, foot + (full ? 0.065 : 0), rear, inset + (full ? -15 : 1)),
-    side(waist, foot + (full ? 0.095 : 0), rear, inset + (full ? -21 : 0)),
-    side(waist + (last - waist) * 0.46, full ? 0.982 : foot + (1 - foot) * 0.32, rear * 0.68, inset * (full ? 0.31 : 0.66)),
+    side(waist * 0.66, foot, rear, inset + 1),
+    side(waist, foot, rear, inset),
+    side(waist + (last - waist) * 0.46, foot + (1 - foot) * 0.32, rear * 0.68, inset * 0.66),
     side(last - 28, 0.958, 6, 17),
     side(last - 7, 0.988, 0, 3),
   );
@@ -83,7 +79,7 @@ function exterior(c: Assembly) {
 }
 
 function ceramicBody(c: Assembly) {
-  const { a, root, id, china, innerW, radius, d, rim, scale, front, back } = c;
+  const { a, root, china, innerW, radius, rim, scale, front, back } = c;
   const shell = new Shell();
   const outer = sweep(shell, exterior(c));
   const cy = rim - 232 * scale;
@@ -124,31 +120,7 @@ function ceramicBody(c: Assembly) {
     shell.fill(bore.end, [], false);
   }
   const g = shell.geometry();
-  if (id === "opera") {
-    // Two continuous waves run through both side elevations and the nose.
-    const pos = g.attributes.position;
-    for (let i = 0; i <= outer.end.at(-1)!; i++) {
-      const y = pos.getY(i),
-        z = pos.getZ(i);
-      const wave = Math.cos((z / d - 0.31) * Math.PI * 2) * 39;
-      pos.setY(i, y + wave * Math.sin((Math.PI * y) / rim));
-    }
-    g.computeVertexNormals();
-    const indices = g.index!,
-      white: number[] = [],
-      blue: number[] = [];
-    for (let i = 0; i < indices.count; i += 3) {
-      const u = indices.getX(i),
-        v = indices.getX(i + 1),
-        t = indices.getX(i + 2);
-      const row = Math.floor(Math.min(u, v, t) / 120);
-      (Math.max(u, v, t) <= outer.end.at(-1)! && (row < 8 || (row >= 12 && row < 16)) ? white : blue).push(u, v, t);
-    }
-    g.setIndex([...blue, ...white]);
-    g.addGroup(0, blue.length, 0);
-    g.addGroup(blue.length, white.length, 1);
-  }
-  a.part("Ceramic_Body", g, china, root, id === "opera" ? c.accent : undefined);
+  a.part("Ceramic_Body", g, china, root);
   const water = a.glaze("Water", "#a3d5df", 0.14).setAlphaMode("BLEND").setBaseColorFactor([0.41, 0.69, 0.76, 0.46]);
   a.part(
     "Water",
@@ -225,17 +197,6 @@ function seat(c: Assembly) {
   a.animate(pivot, baby ? 93 : 92);
 }
 
-// Ray sample a moulded skin for trim. Trim follows the surface as the wall
-// flares or curves, instead of crossing the centre of the solid.
-function face(g: BufferGeometry, at: Point, axis: "x" | "z") {
-  const origin = new Vector3(...at);
-  const ray = new Raycaster(origin, axis === "x" ? new Vector3(-1, 0, 0) : new Vector3(0, 0, -1));
-  const hit = ray.intersectObject(new Mesh(g, trimMaterial))[0];
-  if (!hit) throw new Error("Trim missed surface at " + at);
-  return hit.point[axis];
-}
-const trimMaterial = new MeshBasicMaterial();
-
 function flushButtons(a: Ware, b: Node, height: number, z: number, r: number) {
   a.part(
     "Flush_Bezel",
@@ -267,81 +228,83 @@ function flushButtons(a: Ware, b: Node, height: number, z: number, r: number) {
 }
 
 async function cistern(c: Assembly, height: number) {
-  const { a, root, tank, w, rim, china, hood } = c;
+  const { a, root, tank, w, rim, china } = c;
   const b = a.group("Cistern", 0, 0, 0, root);
-  const bevel = hood ? 0.88 : 0.28;
-  const tw = w * (hood ? 0.91 : 0.972);
+  const bevel = 0.28;
+  const tw = w * 0.972;
   const cap = height - 24;
   const row = (y: number, front: number, width: number, i = 0) => plan(tw * width - 2 * i, i, front - i, y, bevel, bevel);
   const lip = tank - 5;
-  const rows = hood
-    ? [
-        row(rim - 7, tank + 30, 1),
-        row(rim - 7, tank + 34, 1),
-        row(rim + 7, tank + 29, 1),
-        row(rim + 59, tank + 3, 0.98),
-        row(height - 97, tank - 3, 0.96),
-        row(height - 45, tank - 21, 0.83),
-        row(height - 12, tank - 45, 0.63),
-        row(height, tank - 57, 0.49),
-        row(height, tank - 57, 0.42),
-      ]
-    : [
-        row(rim - 5, tank + 22, 1),
-        row(rim - 5, tank + 27, 1),
-        row(rim + 1, tank + 13, 1),
-        row(rim + 9, tank + 3, 1),
-        row(rim + 26, tank, 1),
-        row(cap - 21, lip, 0.992),
-        row(cap - 4, lip, 0.992),
-        row(cap, lip, 0.99),
-        row(cap, lip, 0.99, 3),
-      ];
+  const rows = [
+    row(rim - 5, tank + 22, 1),
+    row(rim - 5, tank + 27, 1),
+    row(rim + 1, tank + 13, 1),
+    row(rim + 9, tank + 3, 1),
+    row(rim + 26, tank, 1),
+    row(cap - 21, lip, 0.992),
+    row(cap - 4, lip, 0.992),
+    row(cap, lip, 0.99),
+    row(cap, lip, 0.99, 3),
+  ];
   const body = solid(rows);
   a.part("Cistern_Body", body, china, b);
-  if (!hood) {
-    a.part("Cistern_Lid", roundRect(tw, 0, lip, cap + 1, height - cap - 1, bevel, bevel, 6), china, b);
-  } else {
-    const path: Point[] = [];
-    for (let i = 0; i <= 60; i++) {
-      const theta = (i * Math.PI) / 60,
-        x = -tw * 0.42 * Math.cos(theta),
-        y = rim + 2 + (height - rim - 22) * Math.sin(theta);
-      const z = face(body, [x, y, tank + 60], "z");
-      path.push([x, y, z + 0.65]);
-    }
-    a.part("Hood_Edge", pipe(path, 1.6), china, b);
-  }
-  const z = hood ? (tank - 57) / 2 : lip / 2;
-  flushButtons(a, b, height, z, 25);
-  await stamp(a.doc, b, body, [0, height - (hood ? 52 : 60), lip], "front", 48, !!c.a.root.getExtras().colors);
+  a.part("Cistern_Lid", roundRect(tw, 0, lip, cap + 1, height - cap - 1, bevel, bevel, 6), china, b);
+  flushButtons(a, b, height, lip / 2, 25);
+  await stamp(a.doc, b, body, [0, height - 60, lip], "front", 48, !!c.a.root.getExtras().colors);
   return body;
 }
 
-// Flat inlaid line centred on the face, returning horizontally at the top.
-function gild(c: Assembly, geo: BufferGeometry, lo: number, hi: number, w: number, d: number) {
-  const { a, accent, root } = c;
+// The tank and post turn left. The other inlays wrap around the right side.
+// Cast from outside so the strip follows both the taper and the corners.
+function gild(c: Assembly, geo: BufferGeometry, lo: number, hi: number, centreZ: number, turn: number, width: number, integrated = false) {
+  const tree = new MeshBVH(geo.clone());
   const shell = new Shell();
-  const rows: Point[] = [];
-  for (let i = 0; i <= 32; i++) rows.push([0, lo + ((hi - lo - 9) * i) / 32, 0]);
-  for (let i = 1; i <= 9; i++) rows.push([9 - 9 * Math.cos((Math.PI * i) / 18), hi - 9 + 9 * Math.sin((Math.PI * i) / 18), 0]);
-  for (let i = 1; i <= 30; i++) rows.push([9 + ((w * 0.41 - 9) * i) / 30, hi, 0]);
-  const edges = rows.map(([x, y], i) => {
-    const [x0, y0] = rows[Math.max(0, i - 1)],
-      [x1, y1] = rows[Math.min(i + 1, rows.length - 1)];
-    const k = 2.6 / Math.hypot(x1 - x0, y1 - y0);
-    return [-1, 1].map((s) => {
-      const X = x + s * k * (y1 - y0),
-        Y = y - s * k * (x1 - x0);
-      return shell.vertex([X, Y, face(geo, [X, Y, d + 60], "z") + 0.35], 1);
+  const sign = Math.sign(turn);
+  // The integrated basin has a bowed stem and a rising return. The other
+  // four stems are straight in front elevation (DOCX 71).
+  const radius = integrated ? 19 : 14;
+  const stem = (y: number) => {
+    const t = (y - lo) / (hi - lo);
+    return integrated ? -8 * (1 - t) ** 6 - 43 * t ** 2.45 : 0;
+  };
+  const skin = (angle: number, y: number) => {
+    const dir = new Vector3(Math.sin(angle), 0, Math.cos(angle));
+    const origin = new Vector3(0, y, centreZ).addScaledVector(dir, 900);
+    const hit = tree.raycastFirst(new Ray(origin, dir.clone().negate()));
+    if (!hit) throw new Error("Orbit inlay missed ceramic at " + y);
+    return hit.point.addScaledVector(dir, 0.55);
+  };
+  let previous: number[] = [];
+  function strip(x: number, y: number, bend: number, angle?: number) {
+    const distance = skin(0, y).z - centreZ;
+    const row = Array.from({ length: 5 }, (_, i) => {
+      // The gold narrows towards the ends and broadens at the elbow.
+      const taper = 0.55 + 0.75 * (angle !== undefined ? 1 - angle / turn : (y - lo) / (hi - lo));
+      const offset = width * taper * (i / 4 - 0.5);
+      const a = angle ?? Math.atan((stem(y) + sign * x + offset * Math.cos(bend)) / distance);
+      const p = skin(a, y - sign * offset * Math.sin(bend));
+      return shell.vertex([p.x, p.y, p.z], 1);
     });
-  });
-  for (let i = 1; i < edges.length; i++) {
-    const [l, r] = edges[i - 1],
-      [u, v] = edges[i];
-    shell.indices.push(l, r, u, r, v, u);
+    if (previous.length) {
+      for (let i = 1; i < row.length; i++) {
+        shell.indices.push(previous[i - 1], previous[i], row[i], previous[i - 1], row[i], row[i - 1]);
+      }
+    }
+    previous = row;
   }
-  a.part("Gold_Inlay", shell.geometry(), accent, root);
+  const count = Math.ceil((hi - radius - lo) / 3);
+  for (let i = 0; i <= count; i++) strip(0, lo + (hi - radius - lo) * i / count, 0);
+  for (let i = 1; i <= 20; i++) {
+    const a = i * Math.PI / 40;
+    strip(radius * (1 - Math.cos(a)), hi - radius * (1 - Math.sin(a)), a);
+  }
+  const start = Math.atan((stem(hi) + sign * radius) / (skin(0, hi).z - centreZ));
+  for (let i = 1; i <= 240; i++) {
+    const t = i / 240;
+    const rise = integrated ? 55 * t ** 2 * (2 - t) : 0;
+    strip(0, hi + rise, Math.PI / 2, start + (turn - start) * t);
+  }
+  c.a.part("Gold_Inlay", shell.geometry(), c.accent, c.root);
 }
 
 async function orbitBasin(c: Assembly, tall: boolean) {
@@ -351,15 +314,15 @@ async function orbitBasin(c: Assembly, tall: boolean) {
     d = tall ? 384 : 410,
     h = tall ? 850 : 845;
   const y = tall ? 0 : 684;
-  const row = (scale: number, height: number) => plan(w * scale, d * 0.5 * (1 - scale), d * 0.5 * (1 + scale), height, tall ? 0.29 : 0.83, 0.2);
+  const row = (scale: number, height: number) => plan(w * scale, 0, d * (0.32 + 0.68 * scale), height, tall ? 0.29 : 0.83, 0.2);
   const shell = new Shell();
   const outer = sweep(shell, [
-    row(0.61, y),
+    row(0.62, y),
     row(0.69, y),
     row(0.69, y + 6),
-    row(tall ? 0.71 : 0.84, tall ? 470 : 696),
-    row(0.91, h - 116),
-    row(1, h - 36),
+    row(tall ? 0.73 : 0.84, tall ? 425 : 709),
+    row(tall ? 0.86 : 0.96, h - 98),
+    row(1, h - 30),
     row(1, h),
     row(0.977, h),
   ]);
@@ -377,36 +340,29 @@ async function orbitBasin(c: Assembly, tall: boolean) {
         [55, h - 116],
         [25, h - 119],
         [22.5, h - 123],
-        [22.5, y + 5],
+        [22.5, y + 6],
+        [22.5, y + 1],
         [22.5, y],
-        [28, y],
+        [23, y],
+        [27, y],
       ].map(([r, Y]) => circle(0, Y, center, r, r, 120)),
     ],
     ([, Y]) => 0.05 + 0.95 * smooth((Y - h + 141) / 29),
   );
-  const bore = sweep(
-    shell,
-    [
-      [19, h],
-      [17.5, h],
-      [17.5, h - 6],
-      [17.5, h - 24],
-      [16, h - 25],
-    ].map(([r, Y]) => circle(0, Y, 42, r)),
-    ([, Y]) => 0.01 + 0.99 * smooth((Y - h + 19) / 18),
-  );
+  const tap = 42;
+  const bore = tapSocket(shell, tap, h, 17.5, y);
   shell.fill(outer.end, [inside.start, bore.start]);
-  shell.fill(bore.end);
-  shell.fill(outer.start, [inside.end], false);
+  shell.fill(outer.start, [inside.end, bore.end], false);
   const geo = shell.geometry();
-  a.part("Orbit_Basin", geo, china, root).setExtras({ waste_mm: [0, center] });
+  a.part("Orbit_Basin", geo, china, root).setExtras({ waste_mm: [0, center], tap_mm: [0, tap] });
   const part = { ...c, root };
-  gild(part, geo, y + 41, h - 49, w, d);
+  if (tall) gild(part, geo, 34, 704, d / 2, 2.02, 15, true);
+  else gild(part, geo, y + 22, h - 53, d / 2, 1.94, 12);
   if (!tall) {
     const row = (height: number, i: number) => plan(178 - 2 * i, 99 + i, 294 - i, height, 0.46, 0.24);
-    const post = hollowPedestal([row(0, 7), row(0, 0), row(7, 0), row(y - 5, 0), row(y + 2, 0), row(y + 2, 7)], center);
+    const post = hollowPedestal([row(0, 7), row(0, 0), row(7, 0), row(y - 5, 0), row(y, 0), row(y, 7)], center);
     a.part("Pedestal", post, china, root);
-    gild(part, post, 36, 563, 170, 294);
+    gild(part, post, 36, 547, 198, -1.35, 12);
   }
   await stamp(a.doc, root, geo, [-100, h, 44], "top", 42, true);
 }
@@ -432,13 +388,13 @@ export async function writeClosetModel(file: string, p: CatalogueProduct) {
   if (p.colours) {
     const defaultColor = p.colours.findIndex((col) => p.slug === "onix" ? col.name === "Black" : col.hex === p.modelColor);
     a.root.setExtras({ ...a.root.getExtras(), colors: p.colours, defaultColor });
-    if (p.slug === "onix" || p.slug === "opal") {
+    if (p.slug === "onix" || p.slug === "opal" || p.slug === "opera") {
       const { r, g, b } = new Color(p.colours[defaultColor].hex);
       a.china.setName("Ceramic_Body").setBaseColorFactor([r, g, b, 1]);
     }
   }
   if (hasOnePieceProfile(p.slug)) {
-    const button = p.slug === "opal" ? 70 : p.slug === "onix" ? 67 : onePieceProfiles[p.slug].tankDepth / 2;
+    const button = p.slug === "opal" || p.slug === "opera" ? 70 : p.slug === "onix" ? 67 : onePieceProfiles[p.slug].tankDepth / 2;
     flushButtons(a, a.root, h, button, 34);
     return writeOnePiece(file, a, p.slug, p.modelColor2);
   }
@@ -451,8 +407,8 @@ export async function writeClosetModel(file: string, p: CatalogueProduct) {
   } else {
     const tankBody = await cistern(c, h);
     if (set) {
-      gild(c, body, 21, c.rim - 65, w, d);
-      gild(c, tankBody, c.rim + 42, h - 51, w * 0.88, c.tank);
+      gild(c, body, 21, c.rim - 65, 337, 2.24, 12);
+      gild(c, tankBody, c.rim + 42, h - 51, 70, -1.32, 11);
     }
   }
   seat(c);

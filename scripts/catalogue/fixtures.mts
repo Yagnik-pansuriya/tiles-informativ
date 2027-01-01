@@ -1,17 +1,10 @@
+import { writeNanoLarge } from "./nano-large.mjs";
+import { writeFlatBack } from "./flat-back.mjs";
 import type { CatalogueProduct } from "../../prisma/catalogue";
 import { Shell, circle, type Ring } from "./profile.mjs";
-import { Ware, plan, solid, shift, stamp, sweep, sleeve } from "./ceramic.mjs";
+import { Ware, plan, solid, shift, stamp, sweep } from "./ceramic.mjs";
 
 const smooth = (v: number) => Math.min(1, Math.max(0, v)) ** 2 * (3 - 2 * Math.min(1, Math.max(0, v)));
-
-// The ceramic section goes from the bottom of the socket around the hull,
-// over the rim and back down inside the waste. There is no cap across the bore.
-function vessel(rows: Ring[], shade: (y: number) => number) {
-  const s = new Shell();
-  const { start, end } = sweep(s, rows, ([, y]) => shade(y), 4);
-  s.join(end, start);
-  return s.geometry();
-}
 
 export async function writePan(file: string, p: CatalogueProduct) {
   const [d, w, h] = p.mm!;
@@ -114,101 +107,8 @@ export async function writePan(file: string, p: CatalogueProduct) {
 
 export async function writeUrinal(file: string, p: CatalogueProduct) {
   const [w, d, h] = p.mm!;
-  const flat = p.slug === "flat-back";
   const a = new Ware(p.slug, w, d, h, "wall");
-  const drain = flat ? d * 0.4 : d * 0.46;
-  const floor = flat ? 63 : 72;
-  const cross = (r: number, y: number) => circle(0, y, drain, r, r, 120);
-  const section = (width: number, back: number, front: number, y: number) =>
-    flat ? circle(0, y, (back + front) / 2, width / 2, (front - back) / 2, 120) : plan(width, back, front, y, 0.98, 0.93);
-  // The front scoop turns down continuously as it meets the two tall wings.
-  const lip = (inset: number, drop: number): Ring => {
-    const row = section(w - 2 * inset, inset, d - inset, 0);
-    for (const v of row) {
-      const z = v[2] / d;
-      const t = flat ? 0.68 * z + 0.32 * smooth(z) + 0.145 * Math.sin(Math.PI * z) ** 2 : smooth((z - 0.33) / 0.58);
-      v[1] = (h - (flat ? 36 : 0)) * (1 - t) + (flat ? 104 : 106) * t - drop - (flat ? 0 : 88) * Math.abs(v[0] / (w * 0.5)) ** 2.8 * (1 - t);
-      v[0] *= 1 - (flat ? 0.12 : 0.22) * t;
-    }
-    // Preserve the specified width after rolling the lip towards the nose.
-    const span = Math.max(...row.map(([x]) => x));
-    for (const v of row) v[0] *= (w / 2 - inset) / span;
-    return row;
-  };
-  const basin = vessel(
-    [
-      cross(29, 0),
-      cross(39, 0),
-      cross(39, 16),
-      section(w * 0.56, 14, d * 0.7, 20),
-      section(w * 0.75, 5, d * 0.86, 33),
-      section(w * 0.8, 0, d * 0.97, 61),
-      lip(2, 24),
-      lip(0, 8),
-      lip(0, 2),
-      lip(6, 0),
-      lip(flat ? 24 : 12, 0),
-      lip(flat ? 30 : 19, 5),
-      lip(flat ? 31 : 22, 19),
-      lip(flat ? 32 : 21, 32),
-      section(w * 0.68, 37, d * 0.787, floor + 14),
-      section(w * 0.58, 49, d * 0.69, floor + 5),
-      cross(49, floor + 1),
-      cross(26, floor),
-      cross(22.5, floor - 3),
-      cross(22.5, 5),
-      cross(23, 0),
-    ],
-    (y) => 0.04 + 0.96 * smooth(y / (floor + 27)),
-  );
-  a.part("Urinal", basin);
-  if (flat) {
-    a.part(
-      "Inlet_Collar",
-      sleeve(
-        [
-          [13, h - 72],
-          [24, h - 72],
-          [24, h - 4],
-          [22, h],
-          [14, h],
-          [12.5, h - 4],
-          [12.5, h - 22, 0.05],
-          [13, h - 43, 0.025],
-        ],
-        0,
-        25,
-      ),
-    );
-    const strainer = new Shell();
-    const deck = strainer.ring(circle(0, floor - 2, drain, 23));
-    const holes = [
-      [0, 0],
-      [0, 13],
-      [0, -13],
-      [11, 6.5],
-      [-11, 6.5],
-      [11, -6.5],
-      [-11, -6.5],
-    ].map(([x, z]) => {
-      const top = strainer.ring(circle(x, floor - 2, drain + z, 3.6, 3.6, 20));
-      const bottom = strainer.ring(circle(x, floor - 8, drain + z, 3.4, 3.4, 20), 0.04);
-      strainer.join(top, bottom);
-      return { top, bottom };
-    });
-    const bottom = strainer.ring(circle(0, floor - 8, drain, 23));
-    strainer.join(bottom, deck);
-    strainer.fill(
-      deck,
-      holes.map((h) => h.top),
-    );
-    strainer.fill(
-      bottom,
-      holes.map((h) => h.bottom),
-      false,
-    );
-    a.part("Strainer", strainer.geometry());
-  }
-  await stamp(a.doc, a.root, basin, [0, h - (flat ? 82 : 51), d * 0.15], "front", 41);
-  return a.save(file);
+  if (p.slug === "flat-back") return writeFlatBack(file, a);
+  if (p.slug === "nano-large") return writeNanoLarge(file, a);
+  throw new Error("Missing urinal profile for " + p.slug);
 }

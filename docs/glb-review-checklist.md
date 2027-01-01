@@ -1,6 +1,6 @@
 # GLB review checklist
 
-**44 of 51 individual checks passed** · 7 remaining · Next **45 · Opera**.
+**48 of 51 individual checks passed** · 3 remaining · Next **49 · Orissa Pan – 23"**.
 
 Follow the order of the [catalogue comparison](catalogue-review.pdf). The [DOCX image index](catalogue-models.md#reference-checklist) groups the original notes by product family. Some notes apply to several models. The six archived accessories are outside the public 3D catalogue.
 
@@ -56,6 +56,10 @@ The viewer links open the local files in `storage/exports`. Record **Approved** 
 | 42 · Sendy | [Compare](../storage/exports/sendy/sendy-viewer.html) | Pending | Use **Outline** to compare the flared bowl, upright base and slim lid with the catalogue photo. Check the mounting face in **Straight back · DOCX 45** and the full outlet in **Rear outlet · DOCX 50**. [Photo comparison](sendy-comparison.webp) · [Outline](sendy-outline.webp) · [Side](sendy-side.webp) · [Front](sendy-front.webp) · [Rear](sendy-rear.webp) · [Bare top](sendy-top.webp) · [Open lid](sendy-lid.webp). |
 | 43 · Onix | [Compare](../storage/exports/onix/onix-viewer.html) | Pending | Check the foot against **Rear curve · DOCX 89**. Use **Outline** on the black product photo, then select **Catalogue colours** and try the ten finishes. [Photo comparison](onix-comparison.webp) · [Outline](onix-outline.webp) · [Side](onix-side.webp) · [Rear curve](onix-curve.webp) · [Finishes](onix-finishes.webp) · [Buttons](onix-buttons.webp) · [Bare top](onix-top.webp) · [Open lid](onix-lid.webp). |
 | 44 · Opal | [Compare](../storage/exports/opal/opal-viewer.html) | Pending | Select **Outline** to compare the arch and inlay with the wide photo. Check the estimated return on the **Left** side. Select **Hinge** and open the lid to check clearance. [Photo comparison](opal-comparison.webp) · [Outline](opal-outline.webp) · [Front inlay](opal-inlay.webp) · [Left side](opal-left.webp) · [Arch and buttons](opal-buttons.webp) · [Bare top](opal-top.webp) · [Open lid](opal-lid.webp) · [Finishes](opal-finishes.webp). |
+| 45 · Opera | [Compare](../storage/exports/opera/opera-viewer.html) | Pending | Select **Outline** to compare the hood and both waves with the wide photo. Check the mirrored return on the **Left** and the flush button against DOCX 66. [Photo comparison](opera-comparison.webp) · [Outline](opera-outline.webp) · [Side waves](opera-side.webp) · [Hood](opera-hood.webp) · [Flush button](opera-buttons.webp) · [Bare top](opera-top.webp) · [Open lid](opera-lid.webp) · [Finishes](opera-finishes.webp). |
+| 46 · Orbit Set | [Compare](../storage/exports/orbit-set/orbit-set-viewer.html) | Pending | Use **Outline** to compare the three profiles. Photo mode angles each piece separately. Select **Integrated basin · Detail** to compare the bowed inlay, low bend and rising right end with the [catalogue close-up](orbit-set-detail.webp). Check the other four inlays against DOCX 71 and both tap decks against DOCX 65. [Photo comparison](orbit-set-comparison.webp) · [Outline](orbit-set-outline.webp) · [Inlays](orbit-set-inlays.webp) · [Tap holes](orbit-set-top.webp) · [Pedestal](orbit-set-pedestal.webp) · [Closet](orbit-set-closet.webp) · [Integrated basin](orbit-set-integrated.webp) · [Underside](orbit-set-underside.webp) · [Open lid](orbit-set-lid.webp) · [Finishes](orbit-set-finishes.webp). |
+| 47 · Flat Back Urinal | [Compare](../storage/exports/flat-back/flat-back-viewer.html) | Pending | Select **Outline** on DOCX 20 to compare the deeper scoop and extended base. Check the integrated fixing holes against the drawing and the cover. [Dimensions](flat-back-dimensions.webp) · [Side outline](flat-back-side-outline.webp) · [Photo comparison](flat-back-comparison.webp) · [Outline](flat-back-outline.webp) · [Drawing](flat-back-drawing.webp) · [Factory front](flat-back-front.webp) · [Factory side](flat-back-side.webp) · [Lower lip](flat-back-lip.webp) · [Fixings](flat-back-fixings.webp) · [Inlet](flat-back-inlet.webp) · [Waste](flat-back-waste.webp) · [Outlet](flat-back-outlet.webp). |
+| 48 · Nano Large Urinal | [Compare](../storage/exports/nano-large/nano-large-viewer.html) | Pending | Select **Outline** on DOCX 84 and 82 to compare the wing spacing, bowl depth and curved front edge. Check the lip and outlet against the drawing. [Photo comparison](nano-large-comparison.webp) · [Outline](nano-large-outline.webp) · [Dimensions](nano-large-dimensions.webp) · [Drawing](nano-large-drawing.webp) · [Factory front](nano-large-front.webp) · [Factory angle](nano-large-angle.webp) · [Wing](nano-large-wing.webp) · [Lip](nano-large-lip.webp) · [Waste](nano-large-waste.webp) · [Outlet](nano-large-outlet.webp). |
 
 ## Individual checks
 
@@ -125,13 +129,13 @@ Use the first open box as the next model. For each product, compare the GLB with
 
 - [x] 43 · [Onix](../public/catalogue/models/onix.glb) · Compared the curved rear foot with DOCX image 89 and the rounded front with the catalogue photo. Verified the 655 × 380 × 750 mm body, 220 mm floor outlet, 4 mm seat gap and 98° lid travel. Tested all ten finishes with Black selected by default.
 - [x] 44 · [Opal](../public/catalogue/models/opal.glb) · Compared the old shape in DOCX 29 with the catalogue photo. Checked the low arch, curved inlay, 660 × 400 × 670 mm body and 220 mm floor outlet. Verified the 4 mm seat gap and 98° lid travel for shared notes 60 and 70. Tested all 13 finishes with Sky Blue & Black selected by default.
-- [ ] 45 · [Opera](../public/catalogue/models/opera.glb) · Lower hood, centred button and two flowing bands.
-- [ ] 46 · [Orbit Set](../public/catalogue/models/orbit-set.glb) · Centred inlays, tap holes and open drains on both basins.
+- [x] 45 · [Opera](../public/catalogue/models/opera.glb) · Compared the hood and centred button with DOCX 31 and 66. Checked both white waves, the 660 × 400 × 670 mm body and 220 mm floor outlet. Verified the 4 mm seat gap and 98° lid travel for shared notes 60 and 70. Tested all eight finishes with Navy Blue & White selected by default.
+- [x] 46 · [Orbit Set](../public/catalogue/models/orbit-set.glb) · Checked the four centred inlays against DOCX 71 and the curved integrated basin inlay against the catalogue photo. Verified both 35 mm tap holes and 45 mm drains are open through the bases. Checked the 4 mm seat gap, 92° lid travel and all ten finishes. Dimensions are estimates.
 
 ### Urinals
 
-- [ ] 47 · [Flat Back Urinal](../public/catalogue/models/flat-back.glb) · Rounded scoop, top inlet and perforated waste.
-- [ ] 48 · [Nano Large Urinal](../public/catalogue/models/nano-large.glb) · High side wings and a curved lower lip.
+- [x] 47 · [Flat Back Urinal](../public/catalogue/models/flat-back.glb) · Compared the rounded scoop with DOCX 20, 37 and 41. Checked the 330 × 270 × 465 mm envelope, shoulder and bowl widths, scoop depth, extended base, 25 mm inlet, four fixing holes, eight waste perforations and open bottom outlet.
+- [x] 48 · [Nano Large Urinal](../public/catalogue/models/nano-large.glb) · Compared the high wings and curved lip with factory photos 84 and 82 and earlier views 27, 28 and 35. Verified the 315 × 330 × 435 mm envelope, bowl and wing sections, 115 mm lip and open 45 mm waste centred 105 mm from the wall.
 
 ### Pans
 
