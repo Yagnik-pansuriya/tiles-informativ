@@ -603,6 +603,7 @@ function checkNanoLarge(nodes: Node[]) {
   const lip = 200 - hit(0, 200, 320, 0, -1, 0);
   assert(Math.abs(lip - 115) < 0.5 && front(0, 114) > 329, "Nano Large lip height and projection");
   assert(front(0, 80) < 322 && front(0, 35) < 306, "Nano Large rounded underside");
+  assert(front(0, 96) > 325 && front(0, 96) < front(0, 114), "Nano Large continuous roll into the lip");
   assert(front(0, 140) < 35 && front(0, 410) > 30, "Nano Large open bowl and crown");
   for (const side of [-1, 1]) {
     const half = (y: number, z: number) => 170 - hit(170 * side, y, z, -side, 0, 0);
@@ -624,6 +625,7 @@ function checkFlatBack(nodes: Node[]) {
   // narrow bowl the correct overall bounding box.
   const depth = (x: number, y: number) => 280 - hit(x, y, 280, 0, 0, -1);
   assert(Math.abs(depth(0, 35) - 235) < 3, "Flat Back extended base under scoop");
+  assert(Math.abs(depth(0, 20) - 206) < 3 && Math.abs(depth(0, 60) - 255) < 3, "Flat Back rounded underside");
   for (const side of [-1, 1]) {
     const halfWidth = (y: number, z: number) => 180 - hit(side * 180, y, z, -side, 0, 0);
     assert(Math.abs(halfWidth(315, 55) - 145) < 2, "Flat Back shoulder span");
@@ -699,6 +701,14 @@ function checkBasins(nodes: Node[], slug: string, expected: number) {
       }
     }
     if (slug === "motto") {
+      for (const side of [-1, 1]) {
+        const cheek = solids.find(({ node }) => node.getName() === (side < 0 ? "Left_Cheek" : "Right_Cheek"));
+        assert(cheek, "Motto missing side support");
+        for (const [height, depth] of [[12, 267], [43, 235], [90, 215]]) {
+          const ray = new Ray(new Vector3(side * 0.2, height / 1000, depth / 1000), new Vector3(-side, 0, 0));
+          assert(cheek.tree.raycastFirst(ray, DoubleSide), "Motto open side at " + height + " mm");
+        }
+      }
       for (const name of ["Left_Mounting_Plate", "Right_Mounting_Plate"]) {
         const plate = solids.find(({ node }) => node.getName() === name);
         assert(plate, "Motto missing " + name);
@@ -885,6 +895,8 @@ function checkClearance(nodes: Node[], slug: string) {
         const support = 200 - distance(side * 200, 150, 140, -side, 0, 0);
         const front = (x: number, y: number) => 700 - distance(x, y, 700, 0, 0, -1);
         assert(support - halfWidth(150) > 32, "Sonet recessed pedestal");
+        const wall = (z: number) => 200 - distance(side * 200, 150, z, -side, 0, 0);
+        assert(wall(191) - wall(196) > 29, "Sonet sharp rear step");
         assert(front(0, 12) - front(0, 210) > 15, "Sonet inclined foot");
         assert(front(0, 350) - front(0, 340) > 9 && halfWidth(350) > 174, "Sonet apron");
         assert(front(0, 380) - front(side * 150, 380) > 28, "Sonet rounded front");
@@ -892,6 +904,10 @@ function checkClearance(nodes: Node[], slug: string) {
       } else if (niyon) {
         const wall = (y: number, z: number) => 200 - distance(side * 200, y, z, -side, 0, 0);
         assert(Math.abs(halfWidth(150) - 108) < 2 && wall(150, 145) - halfWidth(150) > 35, "Niyon stepped rear support");
+        assert(wall(150, 178) - wall(150, 184) > 30, "Niyon narrow rear reveal");
+        for (const y of [230, 260, 300, 325]) {
+          assert(Math.abs(halfWidth(y) - (111 + (y - 220) * 0.625)) < 2, "Niyon straight shoulder at " + y + " mm");
+        }
         assert(Math.abs(halfWidth(280) - 146) < 2 && halfWidth(350) > 184 && halfWidth(401) > 184, "Niyon taper and wide apron");
         assert(Math.abs(distance(side * 165, 370, 700, 0, 0, -1) - 5) < 1, "Niyon square nose");
         assert(distance(side * 80, 440, 242, 0, -1, 0) > 45, "Niyon seat socket");
@@ -910,6 +926,7 @@ function checkClearance(nodes: Node[], slug: string) {
         // The groove in DOCX 58 separates the rear support from the bowl.
         const wall = (y: number, z: number) => 200 - distance(side * 200, y, z, -side, 0, 0);
         assert(wall(12, 130) - wall(12, 195) > 18, "Selon rear rib at the floor");
+        assert(wall(300, 165) < 123 && wall(190, 165) > 145, "Selon rib blends towards the rear");
         assert(wall(300, 130) > 170 && wall(300, 265) < 123 && wall(300, 410) > 155, "Selon recessed sides");
         assert(wall(250, 320) < 124 && wall(320, 320) > 160, "Selon diagonal shoulder");
         assert(wall(340, 265) > 178 && halfWidth(390) > 179, "Selon full-width rim band");
@@ -1032,6 +1049,8 @@ function checkClearance(nodes: Node[], slug: string) {
         const button = bounds(named("Flush_Bezel")).getCenter(new Vector3()).sub(new Vector3(...body.getWorldTranslation()));
         assert(Math.abs(button.x) < 0.0001 && Math.abs(button.z * 1000 - centre) < 0.1, slug + " centred flush button");
         assert(front(455) - front(630) > 55 && front(630) - capFront > 25, slug + " sloping tank and inset cap");
+        assert(Math.abs(front(565) - 176) < 2, slug + " rounded upper tank face");
+        if (slug === "opera") assert(front(10) < 602 && front(80) > 617, "Opera rolled white foot");
       } else {
         assert(Math.abs(front(top - 10) - front(455)) < 0.5 && front(top - 10) - capFront > 15, slug + " inset cap");
       }
@@ -1063,6 +1082,10 @@ function checkClearance(nodes: Node[], slug: string) {
     assert(Math.abs(Math.abs(posts[0] - posts[1]) - 0.16) < 0.0001, slug + " 160 mm fixing centres");
     assert(bounds(named("Seat_Ring")).min.z > bounds(named("Hinge_Barrel")).max.z, slug + " hinge behind seat");
     const tankFront = 250 - distance(0, 455, 250, 0, 0, -1);
+    if (selon) {
+      const capFront = (bounds(named("Cistern_Lid")).max.z - body.getWorldTranslation()[2]) * 1000;
+      assert(Math.abs(tankFront - 172) < 0.5 && Math.abs(capFront - tankFront) < 0.5, "Selon tank depth and flush cap");
+    }
     if (slug === "onix") {
       // Image 89 marks a continuous sweep from the foot into the tank.
       const rear = (y: number) => distance(0, y, -1, 0, 0, 1) - 1;

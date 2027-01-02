@@ -15,7 +15,7 @@ export const onePieceProfiles = {
   niyon: { base: niyonBase, rim: 410, tankDepth: 171, opening: 330, nose: 695, lidRadius: 11, lidDepth: 11, bow: 1, lift: 35 },
   arbo: { base: arboBase, rim: 400, tankDepth: 150, opening: 340, nose: 690, lidRadius: 169, lidDepth: 166, bow: 4, lift: 39 },
   skoda: { base: skodaBase, rim: 400, tankDepth: 145, opening: 340, nose: 660, lidRadius: 91, lidDepth: 72, bow: 12, lift: 34 },
-  selon: { base: selonBase, rim: 400, tankDepth: 165, opening: 330, nose: 700, lidRadius: 105, lidDepth: 95, bow: 19, lift: 36 },
+  selon: { base: selonBase, rim: 400, tankDepth: 172, opening: 330, nose: 700, lidRadius: 105, lidDepth: 95, bow: 19, lift: 36 },
   casio: { base: casioBase, rim: 405, tankDepth: 159, opening: 350, nose: 660, lidRadius: 105, lidDepth: 86, bow: 20, lift: 36 },
   spono: { base: sponoBase, rim: 420, tankDepth: 155, opening: 340, nose: 680, lidRadius: 98, lidDepth: 80, bow: 15, lift: 39 },
   asco: { base: ascoBase, rim: 405, tankDepth: 153, opening: 340, nose: 665, lidRadius: 86, lidDepth: 78, bow: 16, lift: 33 },
@@ -108,9 +108,10 @@ function sonetBase() {
     const t = Math.max(0, Math.min(1, (y - 210) / 135));
     const side = outline(y, width, back, front - inset, 39 + 57 * t - inset,
       35 + 50 * t - inset, 10, 5 + 4 * t).slice(0, corner + 1);
-    const rib = 154 + 29 * (1 - t);
+    // ONE PIECE image 6. Keep the rear step upright below the apron.
+    const rib = 154 + 34 * (1 - t);
     side.push([width, y, 340], [width, y, 255]);
-    for (const [dz, fraction] of [[25, 0], [17, 0.05], [12, 0.22], [9, 0.78], [5, 0.96], [0, 1]]) {
+    for (const [dz, fraction] of [[13, 0], [8, 0.04], [6, 0.16], [5, 0.84], [3, 0.96], [0, 1]]) {
       side.push([width + fraction * (support - width), y, rib + dz]);
     }
     side.push([support, y, 149], [support, y, 143]);
@@ -137,15 +138,14 @@ function niyonBase() {
     const width = half - inset;
     const side = wallOutline(width, back, front - inset, y, 14 - inset, 14 - inset, 11).slice(0, corner + 1);
     const step = support - width;
-    // Roll the return into the underside of the apron, leaving the
-    // upright rear surface uninterrupted across the tank joint.
+    // ONE PIECE images 1 and 3. Hold a narrow reveal up to the apron.
     const t = Math.max(0, Math.min(1, (y - 215) / 129));
     const rib = 174 - 5 * t;
     side.push(
       [width, y, front - 38], [width, y, 260],
-      [width, y, rib + 30], [width + step * 0.05, y, rib + 21],
-      [width + step * 0.23, y, rib + 16], [support - step * 0.23, y, rib + 12],
-      [support - step * 0.05, y, rib + 7], [support, y, rib],
+      [width, y, rib + 15], [width + step * 0.04, y, rib + 10],
+      [width + step * 0.16, y, rib + 8], [support - step * 0.16, y, rib + 7],
+      [support - step * 0.04, y, rib + 4], [support, y, rib],
       [support, y, 165], [support, y, 157],
     );
     const rear = wallOutline(support, back, front, y, 14, 14, 11).slice(corner + 1, -corner);
@@ -154,10 +154,10 @@ function niyonBase() {
   return [
     row(0, 103, 579, 139, 86), row(0, 108, 584, 144, 81), row(5, 109, 585, 145, 80),
     row(96, 108, 575, 145, 80), row(193, 107, 565, 145, 80),
-    row(211, 107, 564, 145, 79), row(218, 109, 567, 145, 78),
-    row(234, 118, 586, 147, 75), row(280, 146, 633, 163, 58),
-    row(322, 172, 674, 178, 33), row(337, 181, 690, 183, 24),
-    row(343, 184, 694, 184, 20), row(348, 185, 695, 185, 17),
+    row(211, 107, 564, 145, 79), row(215, 108, 565, 145, 78),
+    row(220, 111, 570, 146, 77), row(280, 147, 633, 163, 58),
+    row(332, 181, 689, 182, 27), row(337, 184, 694, 184, 24),
+    row(341, 185, 695, 185, 21), row(348, 185, 695, 185, 17),
     row(364, 185, 695, 185, 9), row(391, 185, 695, 185, 1),
     row(405, 185, 695, 185, 0), row(409, 185, 695, 185, 0, 2),
     row(410, 185, 695, 185, 0, 6), row(410, 185, 695, 185, 0, 10),
@@ -224,17 +224,20 @@ function selonBase() {
     // Soften both ends of the recess without rounding off the vertical rib.
     const shoulder = 358 - 56 * t;
     const slope = half - waist;
+    // ONE PIECE image 10. Blend the rib back into the support before
+    // the bowl shoulder reaches the underside of the rim.
+    const blend = Math.max(0, Math.min(1, (y - 196) / 136));
     const step = support - waist;
     // Leave room for the fillet where the cistern rises from the deck.
-    const offset = 28 * Math.max(0, Math.min(1, (y - 344) / 47));
+    const rib = 171 - 32 * blend + 39 * Math.max(0, Math.min(1, (y - 344) / 47));
     side.push(
       [half, y, shoulder + 60], [half, y, shoulder + 18],
       [half - slope * 0.04, y, shoulder + 8], [half - slope * 0.18, y, shoulder + 2],
       [waist + slope * 0.19, y, shoulder - 3], [waist + slope * 0.04, y, shoulder - 9],
-      [waist, y, shoulder - 21], [waist, y, 188 + offset],
-      [waist + step * 0.05, y, 179 + offset], [waist + step * 0.19, y, 174 + offset],
-      [support - step * 0.17, y, 171 + offset], [support - step * 0.04, y, 166 + offset],
-      [support, y, 159], [support, y, 146],
+      [waist, y, shoulder - 21], [waist, y, rib + 17],
+      [waist + step * 0.05, y, rib + 8], [waist + step * 0.19, y, rib + 3],
+      [support - step * 0.17, y, rib], [support - step * 0.04, y, rib - 5],
+      [support, y, rib - 12], [support, y, rib - 25],
     );
     const rear = wallOutline(support, back, front, y, 30, 30, 12).slice(corner + 1, -corner);
     return [...side, ...rear, ...side.slice(1).reverse().map(([x, h, z]): Point => [-x, h, z])];
@@ -566,7 +569,7 @@ function casting(shell: Shell, profile: Profile, half: number, height: number) {
     const section = (radius: number, side: number, rear: number) =>
       wallOutline(width, inset, front - inset, y, radius - inset, front - side - inset, rear - inset);
     if (sonet) return section(14, 143, 11);
-    if (selon) return section(18, 146, 12);
+    if (selon) return section(18, tankDepth - 19, 12);
     if (casio) return section(14, 144, 11);
     if (simon) return section(19, 137, 12);
     return square ? section(14, 161, 10) : section(34, 110, 21);
@@ -829,7 +832,9 @@ function seat(a: Ware, profile: Pick<Profile, "rim" | "nose" | "lidRadius" | "li
   for (let i = 0; i < pos.count; i++) {
     const bend = Math.max(0, (313 - pos.getZ(i)) / 69) ** 2;
     if (arched) pos.setX(i, pos.getX(i) * (1 - 0.073 * bend));
-    pos.setY(i, pos.getY(i) + 420 + lift * bend);
+    // The colour collection has a softer rolled edge above the hinge.
+    const riseAtBack = arched ? lift * bend * (1.4 - 0.4 * bend) : lift * bend;
+    pos.setY(i, pos.getY(i) + 420 + riseAtBack);
   }
   lid.computeVertexNormals();
   a.part("Lid", lid.translate(0, -pivotHeight, -axle), plastic, pivot);

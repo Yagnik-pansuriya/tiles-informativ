@@ -26,7 +26,9 @@ export function operaBase() {
     for (const p of row) {
       const t = Math.max(0, 1 - p[1] / 350);
       p[0] *= 1 + 0.035 * t - 0.05 * Math.max(0, 1 - p[1] / 68) ** 2;
-      p[2] += 17 * t * Math.max(0, 1 - p[2] / 250);
+      // The white foot rolls inward below the lower wave on Opera.
+      p[2] += 17 * t * Math.max(0, 1 - p[2] / 250)
+        - 13 * Math.max(0, 1 - p[1] / 95) ** 2 * Math.max(0, (p[2] - 350) / 258);
     }
     return sideSamples(sideSamples(row, 48), 44);
   });
@@ -35,11 +37,11 @@ export function operaBase() {
 // Three heights at each station describe the white foot and the two
 // edges of the upper white band. Mirror the visible sweep on the far side.
 const levels = spline([
-  [94, 160, 326], [94, 160, 326], [87, 168, 318], [71, 184, 301],
-  [59, 201, 280], [62, 211, 268], [66, 205, 270], [72, 195, 271],
-  [79, 180, 277], [85, 166, 285], [88, 155, 293], [86, 148, 297],
-  [81, 147, 295], [68, 150, 287], [68, 161, 271], [71, 171, 255],
-  [73, 181, 240],
+  [105, 173, 326], [105, 173, 326], [92, 177, 318], [70, 190, 301],
+  [55, 209, 280], [56, 216, 268], [63, 208, 271], [72, 193, 276],
+  [81, 179, 286], [85, 165, 299], [84, 151, 306], [76, 143, 306],
+  [62, 142, 297], [52, 149, 281], [49, 161, 266], [48, 171, 251],
+  [48, 181, 240],
 ], false, 128);
 
 export function operaCasting(s: Shell, rows: Ring[], white: number[]) {

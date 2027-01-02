@@ -1,4 +1,4 @@
-import { stamp, sweep, tapSocket, type Ware } from "./ceramic.mjs";
+import { solid, stamp, sweep, tapSocket, type Ware } from "./ceramic.mjs";
 import { addLowWasteCap, wasteProfile } from "./covered-waste.mjs";
 import { circle, mirror, Shell, spline, type Point, type Ring } from "./profile.mjs";
 import { mountingSlots } from "./wall-basin.mjs";
@@ -16,8 +16,8 @@ const mountingHeight = 86;
 function outline(width: number, depth: number) {
   const points = spline(mirror([
     [0, 0, 434], [63, 0, 427], [122, 0, 396], [155, 0, 349],
-    [164, 0, 306], [165, 0, 286], [167, 0, 274], [188, 0, 236],
-    [199, 0, 224], [199, 0, 220], [191, 0, 208], [125, 0, 140],
+    [164, 0, 306], [165, 0, 259], [166, 0, 238], [188, 0, 218],
+    [199, 0, 207], [199, 0, 201], [191, 0, 192], [125, 0, 125],
     [12, 0, 6], [0, 0, -5],
   ]), true, 10);
   const span = Math.max(...points.map(([x]) => x)) * 2;
@@ -45,9 +45,9 @@ function rayLengths(plan: Ring) {
 }
 
 function addCornerSupports(ware: Ware) {
-  const reach = Math.hypot(195, 222);
+  const reach = Math.hypot(195, 201);
   const across = 195 / reach;
-  const along = 222 / reach;
+  const along = 201 / reach;
   for (const side of [-1, 1]) {
     const shell = new Shell();
     const plate = (z: number) => shell.ring(spline([
@@ -66,17 +66,30 @@ function addCornerSupports(ware: Ware) {
     shell.fill(inside, [slot.end], false, "xy");
 
     const transform = ([x, y, z]: Point): Point => {
-      const straightRun = reach / 2 + side * x;
-      const lowerShoulder = (1 - y / 134) * (straightRun / reach) ** 2;
-      const run = straightRun + 11 * lowerShoulder;
-      const apron = 57 * lowerShoulder;
-      return [side * (run * across - (z + 5) * along), y, run * along + (z + 5) * across + apron];
+      const run = reach / 2 + side * x;
+      return [side * (run * across - (z + 5) * along), y, run * along + (z + 5) * across];
     };
     shell.points = shell.points.map(transform);
     ware.part(side === 1 ? "Right_Mounting_Plate" : "Left_Mounting_Plate", shell.geometry()).setExtras({
       slot_mm: transform([slotX, mountingHeight, 0]),
       slot_axis: [-side * along, 0, across],
     });
+
+    // Extend the wing to the collar at the foot, then follow the outside
+    // of the bowl. Leave both mounting slots accessible from below.
+    const cheek = (y: number, tip: number, depth: number, heel: number) => {
+      const row = spline([
+        [tip, y, depth], [tip + 7, y, depth], [heel, y, 214],
+        [heel, y, 202], [heel - 6, y, 199], [124, y, 151],
+        [117, y, 159], [tip - 8, y, depth - 14],
+      ], true, 4);
+      return side === 1 ? row : row.reverse().map(([x, h, z]): Point => [-x, h, z]);
+    };
+    ware.part(side === 1 ? "Right_Cheek" : "Left_Cheek", solid([
+      cheek(0, 61, 300, 180), cheek(3, 61, 300, 181), cheek(29, 64, 300, 183),
+      cheek(46, 84, 285, 184), cheek(70, 125, 262, 186),
+      cheek(98, 150, 241, 187), cheek(119, 155, 234, 188),
+    ]));
   }
 }
 
@@ -84,9 +97,10 @@ export async function writeMotto(file: string, ware: Ware) {
   const { width, depth, height } = ware;
   const shell = new Shell();
   const rays = rayLengths(outline(width, depth));
+  const span = Math.max(...rays.map((r, i) => r * Math.sin(2 * Math.PI * i / columns)));
   const deck = (y: number, inset: number) =>
     circle(0, y, 0, 1, 1, columns).map(([dx, h, dz], i): Point => [
-      dx * (rays[i] - inset), h, bowlCentre + dz * (rays[i] - inset),
+      dx * (rays[i] * width / (2 * span) - inset), h, bowlCentre + dz * (rays[i] - inset),
     ]);
   const body = (y: number, w: number, d: number, z: number) => circle(0, y, z, w, d, columns);
   const shoulders = (y: number, w: number, front: number, rear: number) =>

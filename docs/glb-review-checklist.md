@@ -19,6 +19,8 @@ Models without a decision below are **Pending**. Compare the GLBs linked under [
 
 ## Individual checks
 
+The [17-product comparison](product-review-checklist.md) pairs the exported views with the reference images for the EWC, wall basin, urinal and colour collections. It covers the later Motto, Flat Back, Nano Large, Opal and Opera revisions.
+
 If a model needs rework, resume with the first open box. For each product, compare the GLB with the DOCX and uploaded images, check the applicable dimensions and openings or moving parts, and record the results. Run `npm run catalogue:check` to validate the exported models.
 
 ### European closets
@@ -58,6 +60,8 @@ If a model needs rework, resume with the first open box. For each product, compa
 - [x] 24 · [Fine](../public/catalogue/models/fine.glb) · DOCX 48, 42 and shared drain example 32. Revision 2 checks the 360 × 390 mm plan, 255 mm estimated height, smooth shoulder, short lower wall, 35 mm tap hole, 45 mm waste, 75 mm recess, removable cover and 125 mm fixing centres. [Product drawing](../public/catalogue/products/fine/drawing.webp).
 
 ### One-piece closets
+
+See the [ONE PIECE design checklist](one-piece-review-checklist.md) for the later corrections to Selon, Niyon and Sonet, the Skoda and Arbo comparisons, and the outstanding visual decisions. Image numbers below refer to the earlier `issue.docx`.
 
 - [x] 25 · [Metro](../public/catalogue/models/metro.glb) · DOCX 60 and 70. Checked the 675 × 360 × 750 mm body, 400 mm rim, 260 × 350 mm bowl opening, 220 mm floor outlet offset, 160 mm fixing centres, 4 mm seat gap and 98° lid travel. [Product drawing](../public/catalogue/products/metro/drawing.webp).
 - [x] 26 · [Kolar](../public/catalogue/models/kolar.glb) · DOCX 11 and 2, plus shared seat notes 60 and 70. Checked the 670 × 360 × 750 mm body, 395 mm rim, 260 × 345 mm bowl opening, 220 mm floor outlet offset, 160 mm fixing centres, 4 mm seat gap and 98° lid travel. [Product drawing](../public/catalogue/products/kolar/drawing.webp).
