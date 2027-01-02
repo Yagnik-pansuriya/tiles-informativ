@@ -14,7 +14,7 @@ type HeaderProps = {
   logoUrl: string;
   // Menu links the admin has switched on (Admin → Header menu), in order.
   links: NavLink[];
-  cta: NavLink | null;
+  cta: (NavLink & { target?: string; rel?: string }) | null;
 };
 
 // usePathname() is URL data under Cache Components, so it must render inside <Suspense>.
@@ -101,7 +101,7 @@ function HeaderView({ siteName, logoUrl, links, cta, pathname }: HeaderProps & {
             {cta && (
               <span className="hidden sm:block">
                 <Magnetic>
-                  <Link href={cta.href} className="btn-primary !py-2.5">
+                  <Link href={cta.href} target={cta.target} rel={cta.rel} className="btn-primary !py-2.5">
                     {cta.label}
                   </Link>
                 </Magnetic>
@@ -152,6 +152,8 @@ function HeaderView({ siteName, logoUrl, links, cta, pathname }: HeaderProps & {
           {cta && (
             <Link
               href={cta.href}
+              target={cta.target}
+              rel={cta.rel}
               tabIndex={open ? 0 : -1}
               className={clsx("btn-primary mt-10 self-start transition-all duration-700", open ? "opacity-100" : "opacity-0")}
               style={{ transitionDelay: open ? `${150 + links.length * 70}ms` : "0ms" }}

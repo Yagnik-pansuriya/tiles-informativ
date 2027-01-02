@@ -2,6 +2,7 @@ import Link from "next/link";
 import { cacheLife } from "next/cache";
 import { getCategories, getSettings } from "@/lib/data";
 import { parseEmphasis } from "@/lib/emphasis";
+import { showroomLink } from "@/lib/map-embed";
 import { isNavEnabled, visibleNavLinks } from "@/lib/settings-schema";
 import BackToTop from "./BackToTop";
 import Logo from "./Logo";
@@ -71,7 +72,7 @@ export default async function Footer() {
           </div>
           {footer.ctaLabel && footer.ctaHref && (
             <Link
-              href={footer.ctaHref}
+              {...showroomLink(footer, contact)}
               className="group flex h-36 w-36 shrink-0 items-center justify-center rounded-full bg-primary p-5 text-center text-sm font-semibold text-bg transition-transform duration-700 ease-out-expo hover:scale-110 md:h-44 md:w-44"
               data-reveal="scale"
             >

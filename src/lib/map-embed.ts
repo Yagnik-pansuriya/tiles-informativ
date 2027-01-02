@@ -50,3 +50,15 @@ export function mapOpenHref(raw: string, address: string) {
   if (/^https?:\/\//i.test(v) && !/\/maps\/embed|output=embed/.test(v)) return v;
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address.replace(/\s*\n\s*/g, ", "))}`;
 }
+
+// The showroom buttons originally used the contact page as their destination.
+// Keep custom destinations and other contact actions (such as quote requests).
+export function showroomLink(
+  { ctaLabel, ctaHref }: { ctaLabel: string; ctaHref: string },
+  { mapEmbedUrl, address }: { mapEmbedUrl: string; address: string },
+) {
+  if (!/^\/contact\/?$/.test(ctaHref) || !/\bshowroom\b/i.test(ctaLabel) || (!address.trim() && !mapEmbedUrl.trim())) {
+    return { href: ctaHref };
+  }
+  return { href: mapOpenHref(mapEmbedUrl, address), target: "_blank", rel: "noopener noreferrer" };
+}

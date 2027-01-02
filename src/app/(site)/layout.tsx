@@ -6,12 +6,13 @@ import Preloader from "@/components/site/Preloader";
 import RevealObserver from "@/components/site/RevealObserver";
 import ScrollProgress from "@/components/site/ScrollProgress";
 import { getSettings } from "@/lib/data";
+import { showroomLink } from "@/lib/map-embed";
 import { visibleNavLinks } from "@/lib/settings-schema";
 
 export default async function SiteLayout({ children }: LayoutProps<"/">) {
-  const { brand, theme, seo, nav } = await getSettings();
+  const { brand, theme, seo, nav, contact } = await getSettings();
   const links = visibleNavLinks(nav).map(({ href, label }) => ({ href, label }));
-  const cta = nav.showCta && nav.ctaLabel && nav.ctaHref ? { href: nav.ctaHref, label: nav.ctaLabel } : null;
+  const cta = nav.showCta && nav.ctaLabel && nav.ctaHref ? { ...showroomLink(nav, contact), label: nav.ctaLabel } : null;
   const ga = /^G-[A-Z0-9]+$/.test(seo.gaMeasurementId) ? seo.gaMeasurementId : null;
   return (
     <div className={theme.grain ? "grain" : undefined}>
